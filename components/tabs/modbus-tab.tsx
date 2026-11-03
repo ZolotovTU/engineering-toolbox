@@ -1,15 +1,214 @@
 "use client"
 
-import { HexProbe } from "@/components/hex-probe"
+import { useMemo, useState } from "react"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
+import { bytesToHex, parseDirtyHex } from "@/lib/hex"
+import {
+  encodeRequest,
+  parseModbusRtu,
+  type ModbusFunction,
+  type ModbusKind,
+} from "@/lib/modbus"
 
-/** Modbus RTU frame inspector — placeholder, uses the shared hex parser demo. */
+const SAMPLES = [
+  { label: "чтение (OK)", hex: "01 03 00 00 00 02 C4 0B" },
+  { label: "ответ (OK)", hex: "01 03 04 00 E6 00 14 1B CB" },
+  { label: "битый CRC", hex: "01 03 00 00 00 02 C4 0C" },
+  { label: "исключение", hex: "01 83 02 C0 F1" },
+]
+
+const FN_OPTIONS: { value: ModbusFunction; label: string }[] = [
+  { value: 1, label: "0x01 — чтение катушек" },
+  { value: 2, label: "0x02 — чтение дискретных входов" },
+  { value: 3, label: "0x03 — чтение holding-регистров" },
+  { value: 4, label: "0x04 — чтение input-регистров" },
+  { value: 5, label: "0x05 — запись катушки" },
+  { value: 6, label: "0x06 — запись регистра" },
+]
+
+const KIND_LABELS: Record<ModbusKind, string> = {
+  request: "запрос",
+  response: "ответ",
+  echo: "запрос/ответ (эхо)",
+  exception: "исключение",
+  unknown: "неизвестно",
+}
+
+/** Modbus RTU inspector: frame parser with CRC check + request encoder. */
 export function ModbusTab() {
+  const [input, setInput] = useState(SAMPLES[0].hex)
+  const [copied, setCopied] = useState<string | null>(null)
+
+  // Encoder form state (kept as strings; parsed on use to allow "0x00" input).
+  const [slaveRaw, setSlaveRaw] = useState("1")
+  const [fn, setFn] = useState<ModbusFunction>(3)
+  const [addrRaw, setAddrRaw] = useState("0")
+  const [valueRaw, setValueRaw] = useState("2")
+
+  const parsed = useMemo(() => parseDirtyHex(input), [input])
+  const decoded = useMemo(() => parseModbusRtu(parsed.bytes), [parsed])
+
+  const encoded = useMemo(
+    () =>
+      encodeRequest({
+        slave: Number(slaveRaw),
+        fn,
+        addr: Number(addrRaw),
+        value: Number(valueRaw),
+      }),
+    [slaveRaw, fn, addrRaw, valueRaw]
+  )
+  const encodedHex = useMemo(
+    () => (encoded.bytes.length ? bytesToHex(encoded.bytes) : ""),
+    [encoded]
+  )
+
+  const valueLabel =
+    fn <= 4 ? "количество" : fn === 5 ? "значение (0/1)" : "значение (0–65535)"
+
+  async function copy(id: string, text: string) {
+    if (!text) return
+    try {
+      await navigator.clipboard.writeText(text)
+      setCopied(id)
+      setTimeout(() => setCopied((c) => (c === id ? null : c)), 1200)
+    } catch {
+      // Clipboard API may be unavailable outside secure contexts.
+    }
+  }
+
   return (
-    <div className="flex flex-col gap-3">
-      <p className="text-xs text-muted-foreground">
-        Разбор кадров Modbus RTU — в разработке. Демо общего hex-парсера:
-      </p>
-      <HexProbe sample="01 03 00 00 00 02 C4 0B" />
+    <div className="flex flex-col gap-5">
+      <section className="flex flex-col gap-2">
+        <h2 className="text-xs font-medium text-muted-foreground">
+          Разбор кадра
+        </h2>
+        <div className="flex flex-wrap gap-1.5">
+          {SAMPLES.map((s) => (
+            <Button
+              key={s.hex}
+              size="xs"
+              variant="outline"
+              onClick={() => setInput(s.hex)}
+            >
+              {s.label}
+            </Button>
+          ))}
+        </div>
+        <Textarea
+          className="font-mono text-sm"
+          rows={2}
+          spellCheck={false}
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+        />
+        <div className="flex flex-wrap items-center gap-1.5 text-xs">
+          <Badge variant={decoded.crcOk ? "default" : "destructive"}>
+            CRC: {decoded.crcOk ? "OK" : "BAD"}
+          </Badge>
+          <Badge variant="secondary">{KIND_LABELS[decoded.kind]}</Badge>
+          <span className="text-foreground">{decoded.summary}</span>
+        </div>
+        {decoded.error && (
+          <p className="text-xs text-destructive">{decoded.error}</p>
+        )}
+        {parsed.bytes.length > 0 && (
+          <table className="w-full border-collapse font-mono text-xs">
+            <thead>
+              <tr className="text-left text-muted-foreground">
+                <th className="border-b border-border/60 py-1 pr-3 font-normal">
+                  Смещ.
+                </th>
+                <th className="border-b border-border/60 py-1 pr-3 font-normal">
+                  Байты
+                </th>
+                <th className="border-b border-border/60 py-1 font-normal">
+                  Поле
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {decoded.fields.map((f, i) => (
+                <tr key={i}>
+                  <td className="border-b border-border/30 py-1 pr-3 text-muted-foreground">
+                    {f.offset}
+                  </td>
+                  <td className="border-b border-border/30 py-1 pr-3 text-foreground">
+                    {f.bytes}
+                  </td>
+                  <td className="border-b border-border/30 py-1">{f.name}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </section>
+
+      <section className="flex flex-col gap-2">
+        <h2 className="text-xs font-medium text-muted-foreground">
+          Кодировщик запроса
+        </h2>
+        <div className="grid grid-cols-2 gap-2 text-xs">
+          <label className="flex flex-col gap-1">
+            <span className="text-muted-foreground">slave (1–247)</span>
+            <Input
+              className="h-8 font-mono text-sm"
+              value={slaveRaw}
+              onChange={(e) => setSlaveRaw(e.target.value)}
+              spellCheck={false}
+            />
+          </label>
+          <label className="flex flex-col gap-1">
+            <span className="text-muted-foreground">функция</span>
+            <select
+              className="h-8 w-full rounded-md border border-input bg-transparent px-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
+              value={fn}
+              onChange={(e) => setFn(Number(e.target.value) as ModbusFunction)}
+            >
+              {FN_OPTIONS.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex flex-col gap-1">
+            <span className="text-muted-foreground">адрес (0–65535)</span>
+            <Input
+              className="h-8 font-mono text-sm"
+              value={addrRaw}
+              onChange={(e) => setAddrRaw(e.target.value)}
+              spellCheck={false}
+            />
+          </label>
+          <label className="flex flex-col gap-1">
+            <span className="text-muted-foreground">{valueLabel}</span>
+            <Input
+              className="h-8 font-mono text-sm"
+              value={valueRaw}
+              onChange={(e) => setValueRaw(e.target.value)}
+              spellCheck={false}
+            />
+          </label>
+        </div>
+        {encoded.error ? (
+          <p className="text-xs text-destructive">{encoded.error}</p>
+        ) : (
+          <div className="flex items-center gap-2 font-mono text-xs">
+            <span className="text-foreground">{encodedHex}</span>
+            <Button
+              size="xs"
+              variant="ghost"
+              onClick={() => copy("encoder", encodedHex)}
+            >
+              {copied === "encoder" ? "✓ скопировано" : "копировать"}
+            </Button>
+          </div>
+        )}
+      </section>
     </div>
   )
 }
