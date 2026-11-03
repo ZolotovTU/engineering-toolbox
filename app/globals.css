@@ -125,5 +125,7 @@
     }
   html {
     @apply font-sans;
+    /* Scale the whole rem-based UI up for comfortable reading. */
+    font-size: 120%;
     }
 }
