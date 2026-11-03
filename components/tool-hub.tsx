@@ -17,37 +17,40 @@ const TABS = [
 type TabValue = (typeof TABS)[number]["value"]
 
 /**
- * Hub with the four tool tabs. Panels are keepMounted so user input survives
- * switching between tabs (acceptance requirement).
+ * Hub with the four tool tabs: vertical menu on the left, content on the right.
+ * Panels are keepMounted so user input survives switching between tabs
+ * (acceptance requirement).
  */
 export function ToolHub() {
   const [active, setActive] = useState<TabValue>("protobuf")
   return (
     <Tabs
+      orientation="vertical"
       value={active}
       onValueChange={(value) => {
         if (typeof value === "string" && TABS.some((t) => t.value === value)) {
           setActive(value as TabValue)
         }
       }}
+      className="items-start"
     >
-      <TabsList>
+      <TabsList className="w-44 shrink-0">
         {TABS.map((t) => (
           <TabsTrigger key={t.value} value={t.value}>
             {t.label}
           </TabsTrigger>
         ))}
       </TabsList>
-      <TabsContent value="protobuf" keepMounted>
+      <TabsContent value="protobuf" keepMounted className="min-w-0">
         <ProtobufTab />
       </TabsContent>
-      <TabsContent value="crc" keepMounted>
+      <TabsContent value="crc" keepMounted className="min-w-0">
         <CrcTab />
       </TabsContent>
-      <TabsContent value="modbus" keepMounted>
+      <TabsContent value="modbus" keepMounted className="min-w-0">
         <ModbusTab />
       </TabsContent>
-      <TabsContent value="calc" keepMounted>
+      <TabsContent value="calc" keepMounted className="min-w-0">
         <CalcTab />
       </TabsContent>
     </Tabs>
