@@ -1,17 +1,30 @@
+import type { Metadata } from "next"
 import { Geist_Mono, Roboto, Noto_Sans } from "next/font/google"
 
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/utils"
 
-const notoSansHeading = Noto_Sans({subsets:['latin'],variable:'--font-heading'});
+const notoSansHeading = Noto_Sans({
+  subsets: ["latin"],
+  variable: "--font-heading",
+})
 
-const roboto = Roboto({subsets:['latin'],variable:'--font-sans'})
+const roboto = Roboto({ subsets: ["latin"], variable: "--font-sans" })
 
 const fontMono = Geist_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
 })
+
+export const metadata: Metadata = {
+  title: {
+    default: "Инженерный комбайн",
+    template: "%s — Инженерный комбайн",
+  },
+  description:
+    "Декодер protobuf, CRC-калькулятор, разбор кадров Modbus RTU и электронные калькуляторы в одном окне.",
+}
 
 export default function RootLayout({
   children,
@@ -20,9 +33,15 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
+      lang="ru"
       suppressHydrationWarning
-      className={cn("antialiased", fontMono.variable, "font-sans", roboto.variable, notoSansHeading.variable)}
+      className={cn(
+        "antialiased",
+        fontMono.variable,
+        "font-sans",
+        roboto.variable,
+        notoSansHeading.variable
+      )}
     >
       <body>
         <ThemeProvider>{children}</ThemeProvider>

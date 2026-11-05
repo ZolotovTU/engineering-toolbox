@@ -1,10 +1,13 @@
-import { ToolHub } from "@/components/tool-hub"
+import { LandingFeatures } from "@/components/landing/features"
+import { LandingFooter } from "@/components/landing/footer"
+import { LandingHero } from "@/components/landing/hero"
 
 export default function Home() {
   return (
-    <main className="max-w-3xl p-6">
-      <h1 className="mb-4 text-lg font-medium">Инженерный комбайн</h1>
-      <ToolHub />
-    </main>
+    <div className="min-h-svh">
+      <LandingHero />
+      <LandingFeatures />
+      <LandingFooter />
+    </div>
   )
 }
