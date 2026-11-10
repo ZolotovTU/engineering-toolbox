@@ -16,30 +16,9 @@ function PcbScene() {
     let cancelled = false
 
     loader.load(
-      "/models/pcb.glb",
+      "/models/pcb.glb?v=2",
       (gltf) => {
         if (cancelled) return
-
-        gltf.scene.traverse((object) => {
-          if (!(object instanceof THREE.Mesh)) return
-          const mesh = object
-          mesh.material = new THREE.MeshStandardMaterial({
-            color: 0x2f9e74,
-            metalness: 0.35,
-            roughness: 0.42,
-            flatShading: true,
-          })
-          const edges = new THREE.LineSegments(
-            new THREE.EdgesGeometry(mesh.geometry, 25),
-            new THREE.LineBasicMaterial({
-              color: 0x6ee7b7,
-              transparent: true,
-              opacity: 0.28,
-            })
-          )
-          mesh.add(edges)
-        })
-
         setScene(gltf.scene)
       },
       undefined,
@@ -91,7 +70,11 @@ export function PcbModel() {
         dpr={[1, 1.5]}
         camera={{ position: [1.1, 0.95, 1.5], fov: 35 }}
         gl={{ antialias: true, alpha: true }}
-        onCreated={({ gl }) => gl.setClearColor(0x000000, 0)}
+        onCreated={({ gl }) => {
+          gl.setClearColor(0x000000, 0)
+          gl.toneMapping = THREE.ACESFilmicToneMapping
+          gl.toneMappingExposure = 1
+        }}
         style={{ width: "100%", height: "100%" }}
       >
         <ambientLight intensity={0.55} />

@@ -10,7 +10,8 @@
     "lint": "eslint",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
     "typecheck": "tsc --noEmit",
-    "model:pcb": "node scripts/stl-to-glb.mjs resourse/Plate.stl .tmp/pcb.glb 0.1 && npx -y @gltf-transform/cli optimize .tmp/pcb.glb public/models/pcb.glb --compress meshopt --simplify --simplify-ratio 0.3 --simplify-error 0.001"
+    "model:pcb": "node scripts/step-to-glb.mjs resourse/Plate.stp .tmp/pcb-step.glb && npx -y @gltf-transform/cli optimize .tmp/pcb-step.glb public/models/pcb.glb --compress meshopt --simplify true --simplify-ratio 0.5 --simplify-error 0.001 --palette false",
+    "model:pcb:stl": "node scripts/stl-to-glb.mjs resourse/Plate.stl .tmp/pcb.glb 0.1 && npx -y @gltf-transform/cli optimize .tmp/pcb.glb public/models/pcb.glb --compress meshopt --simplify --simplify-ratio 0.3 --simplify-error 0.001"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -34,6 +35,7 @@
     "@types/three": "^0.187.0",
     "eslint": "^9",
     "eslint-config-next": "16.4.3",
+    "occt-import-js": "^0.0.23",
     "prettier": "^3.9.10",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "^4",

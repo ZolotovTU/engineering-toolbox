@@ -216,13 +216,19 @@ primitive  →  semantic  →  component
 
 ### 3D-ассеты
 
-- Источник: `resourse/Plate.stl` (ASCII, 37 МБ) — **не коммитить**.
-- Пайплайн: сварка вершин 0.1 мм → GLB → `gltf-transform optimize`
-  (`--compress meshopt`, simplify 0.3, error 0.001).
-- Результат: `public/models/pcb.glb` — 304 КБ, 48 228 треугольников.
-- Fallback: `public/models/pcb.png` — 183 КБ, прозрачный фон.
+- Основной источник: `resourse/Plate.stp` — STEP AP242 с цветами, 34.2 МБ;
+  **не коммитить**.
+- Резервный источник: `resourse/Plate.stl` — ASCII STL без цветов, 37 МБ.
+- Пайплайн STEP: `occt-import-js` → GLB с материалами → `gltf-transform
+  optimize` (`--compress meshopt`, simplify 0.5, error 0.001, palette false).
+- Результат: `public/models/pcb.glb` — 1.14 МБ, 75 678 треугольников,
+  14 материалов.
+- Цвета: компоненты — из STEP; бесцветные оболочки классифицируются как
+  медь (`#b08d57`), шелкография (`#e5e7eb`) и графит (`#1f2937`).
+  Маска платы — тёмно-зелёная из STEP.
+- Fallback: `public/models/pcb-color.png` — 146 КБ, прозрачный фон.
 - Рантайм: `three` + `@react-three/fiber`, один canvas, `dpr ≤ 1.5`,
-  пауза через `IntersectionObserver`, без теней и текстур.
+  ACES tone mapping, пауза через `IntersectionObserver`, без теней и текстур.
 - Показывать только на `≥ 1024 px`; на мобильном hero остаётся текстовым.
 - `prefers-reduced-motion` или нет WebGL → статичный PNG.
 - В `/tools` 3D не использовать.

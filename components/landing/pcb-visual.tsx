@@ -65,7 +65,7 @@ export function PcbVisual({ className }: PcbVisualProps) {
     <div className={className} aria-hidden>
       {reducedMotion || !webgl ? (
         <Image
-          src="/models/pcb.png"
+          src="/models/pcb-color.png"
           alt=""
           width={1200}
           height={800}

@@ -81,15 +81,18 @@ Desktop-контейнер: `mx-auto grid w-full max-w-5xl gap-10 px-6 pt-32 pb-
 
 - Только `≥ 1024 px`; на мобильном не рендерится.
 - `three` + `@react-three/fiber`, один canvas, `dpr [1, 1.5]`.
-- Модель: `public/models/pcb.glb` — 304 КБ, 48 228 треугольников, meshopt.
-- Материал: emerald `#2f9e74`, metalness 0.35, roughness 0.42, flat shading;
-  рёбра — `#6ee7b7` с opacity 0.28.
+- Модель: `public/models/pcb.glb` — 1.14 МБ, 75 678 треугольников,
+  14 материалов, meshopt.
+- Цвета компонентов — из STEP AP242; бесцветные оболочки — медь
+  `#b08d57`, шелкография `#e5e7eb`, графит `#1f2937`. Маска платы —
+  тёмно-зелёная из STEP.
+- Материалы заданы в GLB; рантайм их не переопределяет.
 - Вращение ~0.18 рад/с; пауза через `IntersectionObserver` вне экрана.
-- `prefers-reduced-motion` или нет WebGL → `public/models/pcb.png`
-  (183 КБ, прозрачный фон).
-- Без теней, текстур, bloom и постобработки.
-- Исходный `resourse/Plate.stl` (37 МБ) не коммитится; в git только
-  оптимизированный GLB и PNG.
+- `prefers-reduced-motion` или нет WebGL → `public/models/pcb-color.png`
+  (146 КБ, прозрачный фон).
+- Без теней, текстур, bloom и постобработки, ACES tone mapping.
+- Исходники `resourse/Plate.stp` (34 МБ) и `Plate.stl` (37 МБ) не
+  коммитятся; в git только оптимизированный GLB и PNG.
 
 ## 6. Bento
 
