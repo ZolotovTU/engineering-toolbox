@@ -32,9 +32,9 @@ export function ToolHub() {
           setActive(value as TabValue)
         }
       }}
-      className="items-start"
+      className="items-start gap-4"
     >
-      <TabsList className="w-44 shrink-0">
+      <TabsList className="w-44 shrink-0 font-mono">
         {TABS.map((t) => (
           <TabsTrigger key={t.value} value={t.value}>
             {t.label}

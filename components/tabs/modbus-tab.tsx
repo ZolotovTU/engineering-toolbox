@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
+import { ToolPanel } from "@/components/tool-panel"
 import { bytesToHex, parseDirtyHex } from "@/lib/hex"
 import {
   encodeRequest,
@@ -81,11 +82,8 @@ export function ModbusTab() {
   }
 
   return (
-    <div className="flex flex-col gap-5">
-      <section className="flex flex-col gap-2">
-        <h2 className="text-xs font-medium text-muted-foreground">
-          Разбор кадра
-        </h2>
+    <div className="flex flex-col gap-4">
+      <ToolPanel index="01" title="Разбор кадра">
         <div className="flex flex-wrap gap-1.5">
           {SAMPLES.map((s) => (
             <Button
@@ -99,7 +97,6 @@ export function ModbusTab() {
           ))}
         </div>
         <Textarea
-          className="font-mono text-sm"
           rows={2}
           spellCheck={false}
           value={input}
@@ -113,58 +110,63 @@ export function ModbusTab() {
           <span className="text-foreground">{decoded.summary}</span>
         </div>
         {decoded.error && (
-          <p className="text-xs text-destructive">{decoded.error}</p>
+          <p role="alert" className="text-xs text-destructive">
+            {decoded.error}
+          </p>
         )}
         {parsed.bytes.length > 0 && (
-          <table className="w-full border-collapse font-mono text-xs">
-            <thead>
-              <tr className="text-left text-muted-foreground">
-                <th className="border-b border-border/60 py-1 pr-3 font-normal">
-                  Смещ.
-                </th>
-                <th className="border-b border-border/60 py-1 pr-3 font-normal">
-                  Байты
-                </th>
-                <th className="border-b border-border/60 py-1 font-normal">
-                  Поле
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {decoded.fields.map((f, i) => (
-                <tr key={i}>
-                  <td className="border-b border-border/30 py-1 pr-3 text-muted-foreground">
-                    {f.offset}
-                  </td>
-                  <td className="border-b border-border/30 py-1 pr-3 text-foreground">
-                    {f.bytes}
-                  </td>
-                  <td className="border-b border-border/30 py-1">{f.name}</td>
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse font-mono text-xs">
+              <thead>
+                <tr className="text-left font-mono text-[0.6rem] tracking-[0.12em] text-muted-foreground uppercase">
+                  <th className="border-b border-border/60 py-1 pr-3 font-normal">
+                    Смещ.
+                  </th>
+                  <th className="border-b border-border/60 py-1 pr-3 font-normal">
+                    Байты
+                  </th>
+                  <th className="border-b border-border/60 py-1 font-normal">
+                    Поле
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {decoded.fields.map((f, i) => (
+                  <tr key={i}>
+                    <td className="border-b border-border/30 py-1 pr-3 text-muted-foreground">
+                      {f.offset}
+                    </td>
+                    <td className="border-b border-border/30 py-1 pr-3 text-foreground">
+                      {f.bytes}
+                    </td>
+                    <td className="border-b border-border/30 py-1">{f.name}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
-      </section>
+      </ToolPanel>
 
-      <section className="flex flex-col gap-2">
-        <h2 className="text-xs font-medium text-muted-foreground">
-          Кодировщик запроса
-        </h2>
+      <ToolPanel index="02" title="Кодировщик запроса">
         <div className="grid grid-cols-2 gap-2 text-xs">
           <label className="flex flex-col gap-1">
-            <span className="text-muted-foreground">slave (1–247)</span>
+            <span className="font-mono text-[0.65rem] text-muted-foreground">
+              slave (1–247)
+            </span>
             <Input
-              className="h-8 font-mono text-sm"
+              className="h-8"
               value={slaveRaw}
               onChange={(e) => setSlaveRaw(e.target.value)}
               spellCheck={false}
             />
           </label>
           <label className="flex flex-col gap-1">
-            <span className="text-muted-foreground">функция</span>
+            <span className="font-mono text-[0.65rem] text-muted-foreground">
+              функция
+            </span>
             <select
-              className="h-8 w-full rounded-md border border-input bg-transparent px-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
+              className="h-8 w-full rounded-md border border-input bg-transparent px-2 font-mono text-sm outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
               value={fn}
               onChange={(e) => setFn(Number(e.target.value) as ModbusFunction)}
             >
@@ -176,18 +178,22 @@ export function ModbusTab() {
             </select>
           </label>
           <label className="flex flex-col gap-1">
-            <span className="text-muted-foreground">адрес (0–65535)</span>
+            <span className="font-mono text-[0.65rem] text-muted-foreground">
+              адрес (0–65535)
+            </span>
             <Input
-              className="h-8 font-mono text-sm"
+              className="h-8"
               value={addrRaw}
               onChange={(e) => setAddrRaw(e.target.value)}
               spellCheck={false}
             />
           </label>
           <label className="flex flex-col gap-1">
-            <span className="text-muted-foreground">{valueLabel}</span>
+            <span className="font-mono text-[0.65rem] text-muted-foreground">
+              {valueLabel}
+            </span>
             <Input
-              className="h-8 font-mono text-sm"
+              className="h-8"
               value={valueRaw}
               onChange={(e) => setValueRaw(e.target.value)}
               spellCheck={false}
@@ -195,7 +201,9 @@ export function ModbusTab() {
           </label>
         </div>
         {encoded.error ? (
-          <p className="text-xs text-destructive">{encoded.error}</p>
+          <p role="alert" className="text-xs text-destructive">
+            {encoded.error}
+          </p>
         ) : (
           <div className="flex items-center gap-2 font-mono text-xs">
             <span className="text-foreground">{encodedHex}</span>
@@ -208,7 +216,7 @@ export function ModbusTab() {
             </Button>
           </div>
         )}
-      </section>
+      </ToolPanel>
     </div>
   )
 }
