@@ -13,13 +13,12 @@ const CRC_ROWS = [
 export function AppPreview() {
   return (
     <div aria-hidden className="relative mt-14 w-full max-w-3xl">
-      <div className="absolute -inset-6 -z-10 rounded-[2rem] bg-primary/5 blur-2xl" />
-      <div className="overflow-hidden rounded-2xl border bg-card text-left shadow-2xl shadow-foreground/10">
+      <div className="overflow-hidden rounded-2xl border bg-card text-left shadow-xl shadow-foreground/5">
         <div className="flex items-center gap-2 border-b bg-muted/40 px-4 py-2.5">
-          <span className="size-2 rounded-full bg-destructive/60" />
-          <span className="size-2 rounded-full bg-chart-1" />
-          <span className="size-2 rounded-full bg-primary/60" />
-          <span className="ml-2 text-[0.7rem] text-muted-foreground">
+          <span className="size-2 rounded-full bg-foreground/15" />
+          <span className="size-2 rounded-full bg-foreground/25" />
+          <span className="size-2 rounded-full bg-foreground/35" />
+          <span className="ml-2 font-mono text-[0.65rem] tracking-wide text-muted-foreground">
             engineering-toolbox / CRC
           </span>
         </div>
@@ -31,8 +30,8 @@ export function AppPreview() {
                 key={tab}
                 className={
                   tab === "CRC"
-                    ? "rounded-md bg-primary/10 px-2.5 py-1.5 text-xs font-medium text-primary"
-                    : "rounded-md px-2.5 py-1.5 text-xs text-muted-foreground"
+                    ? "rounded-md bg-foreground/5 px-2.5 py-1.5 font-mono text-[0.7rem] font-medium text-foreground"
+                    : "rounded-md px-2.5 py-1.5 font-mono text-[0.7rem] text-muted-foreground"
                 }
               >
                 {tab}
@@ -41,14 +40,14 @@ export function AppPreview() {
           </div>
 
           <div className="min-w-0 p-4">
-            <div className="text-[0.7rem] text-muted-foreground">
+            <div className="font-mono text-[0.6rem] tracking-[0.16em] text-muted-foreground uppercase">
               Входные байты
             </div>
             <div className="mt-1 rounded-md border bg-muted/40 px-3 py-2 font-mono text-xs">
               01 03 00 00 00 02
             </div>
 
-            <div className="mt-3 flex items-center gap-2 text-[0.7rem]">
+            <div className="mt-3 flex items-center gap-2 font-mono text-[0.65rem]">
               <span className="rounded-full bg-primary/10 px-2 py-0.5 font-medium text-primary">
                 CRC: OK
               </span>
@@ -57,7 +56,7 @@ export function AppPreview() {
 
             <div className="mt-3 overflow-x-auto">
               <table className="w-full text-[0.7rem] whitespace-nowrap">
-                <thead className="text-muted-foreground">
+                <thead className="font-mono text-[0.6rem] tracking-[0.12em] text-muted-foreground uppercase">
                   <tr>
                     <th className="text-left font-medium">Алгоритм</th>
                     <th className="text-right font-medium">BE</th>

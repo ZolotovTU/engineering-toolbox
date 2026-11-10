@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { Geist_Mono, Roboto, Noto_Sans } from "next/font/google"
+import { JetBrains_Mono, Roboto, Noto_Sans } from "next/font/google"
 
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
@@ -12,8 +12,8 @@ const notoSansHeading = Noto_Sans({
 
 const roboto = Roboto({ subsets: ["latin"], variable: "--font-sans" })
 
-const fontMono = Geist_Mono({
-  subsets: ["latin"],
+const fontMono = JetBrains_Mono({
+  subsets: ["latin", "cyrillic"],
   variable: "--font-mono",
 })
 

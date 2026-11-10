@@ -1,34 +1,94 @@
+import type { ReactNode } from "react"
 import Link from "next/link"
 import { Binary, Cable, Calculator, Hash, type LucideIcon } from "lucide-react"
 
-const FEATURES: {
+import { cn } from "@/lib/utils"
+
+type Feature = {
   icon: LucideIcon
+  index: string
   title: string
   description: string
-}[] = [
+  span: string
+  preview: ReactNode
+}
+
+const FEATURES: Feature[] = [
   {
     icon: Binary,
+    index: "01 / protobuf",
     title: "Protobuf wire decoder",
     description:
-      "Разбор tag/varint и wire types 0/1/2/5, дерево интерпретаций, 64-битные значения через BigInt.",
+      "Tag/varint, wire types 0/1/2/5 и 64-битные значения через BigInt. Ошибки показываются со смещением.",
+    span: "sm:col-span-2 lg:row-span-2",
+    preview: (
+      <div className="space-y-1.5 rounded-lg border bg-muted/30 p-3 font-mono text-[0.62rem] sm:text-[0.68rem]">
+        <div className="flex items-center justify-between gap-3">
+          <span className="shrink-0 text-muted-foreground">08 96 01</span>
+          <span className="truncate">#1 · varint · 150</span>
+        </div>
+        <div className="flex items-center justify-between gap-3">
+          <span className="shrink-0 text-muted-foreground">12 03 61 62 63</span>
+          <span className="truncate">#2 · string · &quot;abc&quot;</span>
+        </div>
+        <div className="flex items-center justify-between gap-3">
+          <span className="shrink-0 text-muted-foreground">25 00 00 C0 3F</span>
+          <span className="truncate">#4 · fixed32 · 1.5</span>
+        </div>
+      </div>
+    ),
   },
   {
     icon: Hash,
+    index: "02 / crc",
     title: "CRC и контрольные суммы",
     description:
-      "Девять алгоритмов: CRC-16/Modbus, ARC, CCITT, XMODEM, CRC-32, суммы, XOR и LRC.",
+      "Девять алгоритмов — от CRC-16/Modbus до CRC-32, сумм, XOR и LRC.",
+    span: "sm:col-span-2",
+    preview: (
+      <div className="grid grid-cols-3 gap-2 font-mono text-[0.6rem]">
+        {[
+          ["Modbus", "C4 0B"],
+          ["ARC", "C4 10"],
+          ["CRC-32", "FA 69 30 D3"],
+        ].map(([label, value]) => (
+          <div key={label} className="rounded-md border bg-card px-2 py-1.5">
+            <div className="text-[0.55rem] tracking-[0.12em] text-muted-foreground uppercase">
+              {label}
+            </div>
+            <div className="mt-0.5 truncate">{value}</div>
+          </div>
+        ))}
+      </div>
+    ),
   },
   {
     icon: Cable,
+    index: "03 / modbus",
     title: "Modbus RTU",
-    description:
-      "Разбор кадров 0x01–0x06 с проверкой CRC, таблица полей и кодировщик запросов.",
+    description: "Кадры 0x01–0x06, проверка CRC и кодировщик запросов.",
+    span: "",
+    preview: (
+      <div className="flex items-center justify-between gap-2 rounded-lg border bg-muted/30 px-3 py-2 font-mono text-[0.6rem]">
+        <span className="truncate">01 03 00 00 00 02</span>
+        <span className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-primary">
+          CRC OK
+        </span>
+      </div>
+    ),
   },
   {
     icon: Calculator,
+    index: "04 / calc",
     title: "Электронные калькуляторы",
-    description:
-      "Закон Ома, делитель напряжения, LED с рядами Е24, RC-цепь и цветовая маркировка.",
+    description: "Ом, делитель, LED + Е24, RC и цветовая маркировка.",
+    span: "",
+    preview: (
+      <div className="flex items-center justify-between gap-2 rounded-lg border bg-muted/30 px-3 py-2 font-mono text-[0.6rem]">
+        <span>5 В / 250 Ом</span>
+        <span className="font-medium">20 мА</span>
+      </div>
+    ),
   },
 ]
 
@@ -36,32 +96,53 @@ export function LandingFeatures() {
   return (
     <section id="features" className="border-t">
       <div className="mx-auto w-full max-w-5xl px-6 py-20">
-        <div className="max-w-2xl">
-          <h2 className="font-heading text-2xl font-medium tracking-tight sm:text-3xl">
-            Четыре инструмента — один экран
-          </h2>
-          <p className="mt-3 text-balance text-muted-foreground">
-            Вкладки сохраняют введённые данные при переключении, поэтому можно
-            разбирать кадр и параллельно считать CRC, не теряя контекст.
-          </p>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="max-w-2xl">
+            <div className="font-mono text-[0.65rem] tracking-[0.18em] text-muted-foreground uppercase">
+              02 / Инструменты
+            </div>
+            <h2 className="mt-3 font-mono text-2xl font-medium tracking-[-0.03em] sm:text-3xl">
+              Четыре инструмента — один экран
+            </h2>
+            <p className="mt-3 text-balance text-muted-foreground">
+              Вкладки сохраняют введённые данные при переключении, поэтому можно
+              разбирать кадр и параллельно считать CRC, не теряя контекст.
+            </p>
+          </div>
+          <div className="font-mono text-[0.65rem] text-muted-foreground">
+            4 модуля · 0 серверных вызовов
+          </div>
         </div>
 
-        <div className="mt-10 grid gap-4 sm:grid-cols-2">
-          {FEATURES.map(({ icon: Icon, title, description }) => (
-            <Link
-              key={title}
-              href="/tools"
-              className="group rounded-xl border bg-card p-5 transition-colors hover:border-primary/40"
-            >
-              <div className="flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                <Icon className="size-4.5" />
-              </div>
-              <h3 className="mt-4 font-medium">{title}</h3>
-              <p className="mt-2 text-sm text-muted-foreground">
-                {description}
-              </p>
-            </Link>
-          ))}
+        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:auto-rows-[minmax(11rem,auto)] lg:grid-cols-4">
+          {FEATURES.map(
+            ({ icon: Icon, index, title, description, span, preview }) => (
+              <Link
+                key={title}
+                href="/tools"
+                className={cn(
+                  "group relative flex flex-col overflow-hidden rounded-xl border bg-card p-5 transition-colors hover:border-foreground/20 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none",
+                  span
+                )}
+              >
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-[0.6rem] tracking-[0.18em] text-muted-foreground uppercase">
+                    {index}
+                  </span>
+                  <div className="flex size-8 items-center justify-center rounded-md bg-muted text-foreground">
+                    <Icon className="size-4" />
+                  </div>
+                </div>
+                <h3 className="mt-4 font-medium">{title}</h3>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  {description}
+                </p>
+                <div aria-hidden className="mt-auto pt-5">
+                  {preview}
+                </div>
+              </Link>
+            )
+          )}
         </div>
       </div>
     </section>

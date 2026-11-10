@@ -15,20 +15,35 @@ export function LandingHero() {
     <section className="relative overflow-hidden">
       <div
         aria-hidden
-        className="pointer-events-none absolute -top-48 left-1/2 -z-10 h-96 w-[48rem] -translate-x-1/2 rounded-full bg-primary/10 blur-3xl"
+        className="pointer-events-none absolute inset-0 -z-10"
+        style={{
+          backgroundImage:
+            "linear-gradient(to right, var(--border) 1px, transparent 1px), linear-gradient(to bottom, var(--border) 1px, transparent 1px)",
+          backgroundSize: "56px 56px",
+          maskImage:
+            "radial-gradient(ellipse 80% 60% at 50% 0%, black, transparent 75%)",
+          WebkitMaskImage:
+            "radial-gradient(ellipse 80% 60% at 50% 0%, black, transparent 75%)",
+        }}
       />
 
       <header className="fixed inset-x-0 top-4 z-50 mx-auto w-fit">
         <div className="flex items-center gap-3 rounded-full bg-background/70 py-1.5 pr-1.5 pl-2 shadow-sm ring-1 ring-foreground/10 backdrop-blur">
-          <Link href="/" className="flex items-center gap-2 px-2">
-            <span className="flex size-6 items-center justify-center rounded-full bg-primary text-primary-foreground">
+          <Link
+            href="/"
+            className="flex items-center gap-2 rounded-full px-2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          >
+            <span className="flex size-6 items-center justify-center rounded-full bg-foreground text-background">
               <Wrench className="size-3.5" />
             </span>
-            <span className="text-sm font-medium">Инженерный комбайн</span>
+            <span className="font-mono text-xs font-medium tracking-tight">
+              Инженерный комбайн
+            </span>
           </Link>
           <Button
             nativeButton={false}
             size="sm"
+            className="font-mono"
             render={
               <Link href="/tools">
                 Открыть
@@ -40,12 +55,12 @@ export function LandingHero() {
       </header>
 
       <div className="mx-auto flex w-full max-w-5xl flex-col items-center px-6 pt-32 pb-20 text-center">
-        <div className="inline-flex items-center gap-2 rounded-full border bg-card/60 px-3 py-1 text-xs text-muted-foreground">
+        <div className="inline-flex items-center gap-2 rounded-full border bg-card/60 px-3 py-1 font-mono text-[0.65rem] tracking-[0.18em] text-muted-foreground uppercase">
           <span className="size-1.5 rounded-full bg-primary" />
           Protobuf · CRC · Modbus RTU · Калькуляторы
         </div>
 
-        <h1 className="mt-6 max-w-3xl font-heading text-4xl font-medium tracking-tight text-balance sm:text-6xl">
+        <h1 className="mt-6 max-w-3xl font-mono text-4xl font-medium tracking-[-0.04em] text-balance sm:text-5xl lg:text-6xl">
           Инженерный комбайн
         </h1>
 
@@ -75,7 +90,7 @@ export function LandingHero() {
           />
         </div>
 
-        <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-muted-foreground">
+        <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 font-mono text-[0.7rem] text-muted-foreground">
           {HIGHLIGHTS.map((item) => (
             <li key={item} className="flex items-center gap-1.5">
               <Check className="size-3.5 text-primary" />
