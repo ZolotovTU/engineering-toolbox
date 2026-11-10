@@ -18,8 +18,9 @@ Embedded-разработчик или электронщик, который п
 
 ```text
 Pill-header (fixed)
-Hero
-  eyebrow → H1 → описание → CTA ×2 → преимущества → AppPreview
+Hero (desktop: текст слева + 3D-плата справа)
+  eyebrow → H1 → описание → CTA ×2 → преимущества
+AppPreview (по центру под hero)
 Bento «Четыре инструмента — один экран»
 Footer
 ```
@@ -35,19 +36,22 @@ Footer
 
 ## 4. Hero
 
-Контейнер: `mx-auto flex w-full max-w-5xl flex-col items-center px-6 pt-32 pb-20 text-center`.
+Desktop-контейнер: `mx-auto grid w-full max-w-5xl gap-10 px-6 pt-32 pb-12 lg:grid-cols-[1.05fr_0.95fr] lg:items-center`.
+Левая колонка — текст, правая — `PcbVisual`. На мобильном сетка в одну
+колонку, текст по центру, 3D скрыт.
 
 Фон: декоративная сетка 56×56 px, `var(--border)`, радиальная маска
 `ellipse 80% 60% at 50% 0%`, `aria-hidden`.
 
 | Элемент | Спецификация |
 |---|---|
-| Eyebrow | `font-mono text-[0.65rem] uppercase tracking-[0.18em] text-muted-foreground`, точка `bg-primary` |
-| H1 | `font-mono text-4xl sm:text-5xl lg:text-6xl font-medium tracking-[-0.04em] text-balance`, max-w-3xl |
-| Описание | `text-base sm:text-lg text-muted-foreground text-balance`, max-w-2xl |
+| Eyebrow | `font-mono text-[0.65rem] uppercase tracking-[0.18em] text-muted-foreground`, точка `bg-success` |
+| H1 | `font-mono text-4xl sm:text-5xl lg:text-6xl font-medium tracking-[-0.04em] text-balance`, max-w-xl |
+| Описание | `text-base sm:text-lg text-muted-foreground text-balance`, max-w-xl |
 | CTA primary | `Button size="lg" className="h-10 px-5 text-sm"` → `/tools` |
 | CTA secondary | `variant="outline"` → `#features` |
-| Преимущества | `font-mono text-[0.7rem] text-muted-foreground`, иконка `Check` в `text-primary` |
+| Выравнивание | mobile — центр, desktop — `lg:text-left` / `lg:justify-start` |
+| Преимущества | `font-mono text-[0.7rem] text-muted-foreground`, иконка `Check` в `text-success` |
 
 Текст:
 
@@ -59,15 +63,33 @@ Footer
 
 ## 5. AppPreview
 
-Декоративный мокап окна комбайна, `aria-hidden`.
+Декоративный мокап окна комбайна, `aria-hidden`, по центру под hero
+(`mx-auto w-full max-w-3xl`).
 
 - `rounded-2xl border bg-card shadow-xl shadow-foreground/5`.
 - Chrome: три нейтральные точки `bg-foreground/15…35`, заголовок
   `engineering-toolbox / CRC` моно 0.65 rem.
 - Sidebar: вкладки моно, активная — `bg-foreground/5 text-foreground`.
-- Контент: входные байты `01 03 00 00 00 02`, статус `CRC: OK`, таблица
-  BE/LE с реальными значениями.
+- Контент: входные байты `01 03 00 00 00 02`, статус `CRC: OK` в `success`,
+  таблица BE/LE с реальными значениями.
+- На < 640 px колонка BE скрыта, таблица показывает алгоритм и LE.
 - Мокап не является скриншотом и не должен содержать внешних изображений.
+
+## 5a. PcbVisual
+
+Декоративная 3D-модель печатной платы, `aria-hidden`.
+
+- Только `≥ 1024 px`; на мобильном не рендерится.
+- `three` + `@react-three/fiber`, один canvas, `dpr [1, 1.5]`.
+- Модель: `public/models/pcb.glb` — 304 КБ, 48 228 треугольников, meshopt.
+- Материал: emerald `#2f9e74`, metalness 0.35, roughness 0.42, flat shading;
+  рёбра — `#6ee7b7` с opacity 0.28.
+- Вращение ~0.18 рад/с; пауза через `IntersectionObserver` вне экрана.
+- `prefers-reduced-motion` или нет WebGL → `public/models/pcb.png`
+  (183 КБ, прозрачный фон).
+- Без теней, текстур, bloom и постобработки.
+- Исходный `resourse/Plate.stl` (37 МБ) не коммитится; в git только
+  оптимизированный GLB и PNG.
 
 ## 6. Bento
 
@@ -115,9 +137,9 @@ Footer
 
 | Ширина | Поведение |
 |---|---|
-| 375 | H1 `text-4xl`, CTA в колонку при необходимости, bento 1 колонка, мокап скроллится внутри |
-| 640 | bento 2 колонки, Protobuf и CRC на всю ширину |
-| 1024 | bento 4 колонки, Protobuf 2×2, H1 `text-6xl` |
+| 375 | H1 `text-4xl`, текст по центру, 3D скрыт, bento 1 колонка, AppPreview показывает алгоритм + LE |
+| 640 | bento 2 колонки, Protobuf и CRC на всю ширину, AppPreview показывает BE + LE |
+| 1024 | hero 2 колонки, 3D-плата справа, bento 4 колонки, Protobuf 2×2 |
 | 1440 | контент ограничен `max-w-5xl`, лишнее — воздух |
 
 ## 9. Доступность
@@ -131,7 +153,8 @@ Footer
 ## 10. Чек-лист
 
 - [ ] H1 и H2 набраны моно, описания — Roboto.
-- [ ] Изумруд только у CTA и `CRC: OK`.
+- [ ] `primary` только у CTA, `success` — у `CRC: OK` и галочек.
+- [ ] 3D-плата только на desktop; reduced-motion/без WebGL → PNG.
 - [ ] Нет внешних изображений и blur-подсветок.
 - [ ] Bento spans совпадают с таблицей.
 - [ ] Проверены light/dark и 375/768/1024/1440.

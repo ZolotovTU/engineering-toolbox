@@ -78,6 +78,7 @@ primitive  →  semantic  →  component
 |---|---|---|
 | `emerald-600` | `oklch(0.508 0.118 165.612)` | primary в light |
 | `emerald-700` | `oklch(0.432 0.095 166.913)` | primary в dark |
+| `emerald-400` | `oklch(0.696 0.17 162.48)` | success в dark |
 | `slate-950` | `oklch(0.148 0.004 228.8)` | foreground light / background dark |
 | `slate-50` | `oklch(0.987 0.002 197.1)` | foreground dark |
 | `slate-500` | `oklch(0.56 0.021 213.5)` | muted foreground light |
@@ -94,6 +95,8 @@ primitive  →  semantic  →  component
 | `--card-foreground` | `oklch(0.148 0.004 228.8)` | `oklch(0.987 0.002 197.1)` |
 | `--primary` | `oklch(0.508 0.118 165.612)` | `oklch(0.432 0.095 166.913)` |
 | `--primary-foreground` | `oklch(0.979 0.021 166.113)` | `oklch(0.979 0.021 166.113)` |
+| `--success` | `oklch(0.508 0.118 165.612)` | `oklch(0.696 0.17 162.48)` |
+| `--success-foreground` | `oklch(0.262 0.051 172.552)` | `oklch(0.262 0.051 172.552)` |
 | `--secondary` | `oklch(0.967 0.001 286.375)` | `oklch(0.274 0.006 286.033)` |
 | `--muted` | `oklch(0.963 0.002 197.1)` | `oklch(0.275 0.011 216.9)` |
 | `--muted-foreground` | `oklch(0.56 0.021 213.5)` | `oklch(0.723 0.014 214.4)` |
@@ -104,7 +107,8 @@ primitive  →  semantic  →  component
 
 ### Правила
 
-- `primary` — CTA, активный режим, `OK`.
+- `primary` — CTA и активный режим.
+- `success` — статусы `OK`, успешный self-test, галочки преимуществ.
 - `destructive` — ошибки, `BAD`, `FAIL`.
 - `muted` / `card` — панели и вторичные поверхности.
 - Запрещено: изумрудные иконки-украшения, цветные фоны секций, произвольные
@@ -187,8 +191,10 @@ primitive  →  semantic  →  component
 | Bento card | `components/landing/features.tsx` | `rounded-xl border bg-card p-5`, hover `border-foreground/20` |
 | Pill-header | `components/landing/hero.tsx` | fixed, `rounded-full`, backdrop-blur |
 | Data table | вкладки | `font-mono text-xs`, mono uppercase head, правые числа |
-| Status badge | Badge | `OK` → primary, `BAD/FAIL` → destructive |
+| Status badge | Badge | `OK` → success, `BAD/FAIL` → destructive |
 | AppPreview | `components/landing/app-preview.tsx` | декоративный мокап, `aria-hidden` |
+| PcbVisual | `components/landing/pcb-visual.tsx` | декоративная 3D-плата, desktop-only, fallback PNG |
+| PcbModel | `components/landing/pcb-model.tsx` | R3F canvas: GLB + meshopt, пауза вне экрана |
 
 ### Анатомия ToolPanel
 
@@ -207,6 +213,19 @@ primitive  →  semantic  →  component
 - focus-visible — `ring-2 ring-ring`;
 - disabled — `opacity-50`, без pointer events;
 - ошибка — `text-destructive` + `role="alert"`.
+
+### 3D-ассеты
+
+- Источник: `resourse/Plate.stl` (ASCII, 37 МБ) — **не коммитить**.
+- Пайплайн: сварка вершин 0.1 мм → GLB → `gltf-transform optimize`
+  (`--compress meshopt`, simplify 0.3, error 0.001).
+- Результат: `public/models/pcb.glb` — 304 КБ, 48 228 треугольников.
+- Fallback: `public/models/pcb.png` — 183 КБ, прозрачный фон.
+- Рантайм: `three` + `@react-three/fiber`, один canvas, `dpr ≤ 1.5`,
+  пауза через `IntersectionObserver`, без теней и текстур.
+- Показывать только на `≥ 1024 px`; на мобильном hero остаётся текстовым.
+- `prefers-reduced-motion` или нет WebGL → статичный PNG.
+- В `/tools` 3D не использовать.
 
 ## 10. Паттерны страниц
 

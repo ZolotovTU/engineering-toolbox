@@ -2,6 +2,7 @@ import Link from "next/link"
 import { ArrowRight, Check, Wrench } from "lucide-react"
 
 import { AppPreview } from "@/components/landing/app-preview"
+import { PcbVisual } from "@/components/landing/pcb-visual"
 import { Button } from "@/components/ui/button"
 
 const HIGHLIGHTS = [
@@ -54,51 +55,58 @@ export function LandingHero() {
         </div>
       </header>
 
-      <div className="mx-auto flex w-full max-w-5xl flex-col items-center px-6 pt-32 pb-20 text-center">
-        <div className="inline-flex items-center gap-2 rounded-full border bg-card/60 px-3 py-1 font-mono text-[0.65rem] tracking-[0.18em] text-muted-foreground uppercase">
-          <span className="size-1.5 rounded-full bg-primary" />
-          Protobuf · CRC · Modbus RTU · Калькуляторы
+      <div className="mx-auto grid w-full max-w-5xl gap-10 px-6 pt-32 pb-12 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
+        <div className="text-center lg:text-left">
+          <div className="inline-flex items-center gap-2 rounded-full border bg-card/60 px-3 py-1 font-mono text-[0.65rem] tracking-[0.18em] text-muted-foreground uppercase">
+            <span className="size-1.5 rounded-full bg-success" />
+            Protobuf · CRC · Modbus RTU · Калькуляторы
+          </div>
+
+          <h1 className="mt-6 max-w-xl font-mono text-4xl font-medium tracking-[-0.04em] text-balance sm:text-5xl lg:text-6xl">
+            Инженерный комбайн
+          </h1>
+
+          <p className="mt-5 max-w-xl text-base text-balance text-muted-foreground sm:text-lg">
+            Декодер protobuf, контрольные суммы, разбор кадров Modbus RTU и
+            электронные расчёты — в одном окне. Всё считается локально в
+            браузере.
+          </p>
+
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
+            <Button
+              nativeButton={false}
+              size="lg"
+              className="h-10 px-5 text-sm"
+              render={
+                <Link href="/tools">
+                  Открыть инструменты
+                  <ArrowRight />
+                </Link>
+              }
+            />
+            <Button
+              nativeButton={false}
+              size="lg"
+              variant="outline"
+              className="h-10 px-5 text-sm"
+              render={<Link href="#features">Что внутри</Link>}
+            />
+          </div>
+
+          <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 font-mono text-[0.7rem] text-muted-foreground lg:justify-start">
+            {HIGHLIGHTS.map((item) => (
+              <li key={item} className="flex items-center gap-1.5">
+                <Check className="size-3.5 text-success" />
+                {item}
+              </li>
+            ))}
+          </ul>
         </div>
 
-        <h1 className="mt-6 max-w-3xl font-mono text-4xl font-medium tracking-[-0.04em] text-balance sm:text-5xl lg:text-6xl">
-          Инженерный комбайн
-        </h1>
+        <PcbVisual className="relative aspect-3/2 w-full" />
+      </div>
 
-        <p className="mt-5 max-w-2xl text-base text-balance text-muted-foreground sm:text-lg">
-          Декодер protobuf, контрольные суммы, разбор кадров Modbus RTU и
-          электронные расчёты — в одном окне. Всё считается локально в браузере.
-        </p>
-
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <Button
-            nativeButton={false}
-            size="lg"
-            className="h-10 px-5 text-sm"
-            render={
-              <Link href="/tools">
-                Открыть инструменты
-                <ArrowRight />
-              </Link>
-            }
-          />
-          <Button
-            nativeButton={false}
-            size="lg"
-            variant="outline"
-            className="h-10 px-5 text-sm"
-            render={<Link href="#features">Что внутри</Link>}
-          />
-        </div>
-
-        <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 font-mono text-[0.7rem] text-muted-foreground">
-          {HIGHLIGHTS.map((item) => (
-            <li key={item} className="flex items-center gap-1.5">
-              <Check className="size-3.5 text-primary" />
-              {item}
-            </li>
-          ))}
-        </ul>
-
+      <div className="mx-auto w-full max-w-5xl px-6 pb-20">
         <AppPreview />
       </div>
     </section>

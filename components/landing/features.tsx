@@ -10,6 +10,7 @@ type Feature = {
   title: string
   description: string
   span: string
+  extra?: ReactNode
   preview: ReactNode
 }
 
@@ -21,6 +22,35 @@ const FEATURES: Feature[] = [
     description:
       "Tag/varint, wire types 0/1/2/5 и 64-битные значения через BigInt. Ошибки показываются со смещением.",
     span: "sm:col-span-2 lg:row-span-2",
+    extra: (
+      <div className="mt-4 space-y-2">
+        <div className="grid grid-cols-2 gap-1.5 font-mono text-[0.58rem]">
+          {[
+            ["0", "varint"],
+            ["1", "fixed64"],
+            ["2", "length"],
+            ["5", "fixed32"],
+          ].map(([code, label]) => (
+            <div
+              key={code}
+              className="flex items-center gap-2 rounded-md border bg-muted/30 px-2 py-1"
+            >
+              <span className="text-foreground">{code}</span>
+              <span className="text-muted-foreground">{label}</span>
+            </div>
+          ))}
+        </div>
+        <div className="rounded-md border bg-muted/30 p-3 font-mono text-[0.58rem]">
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-foreground">0E 00</span>
+            <span className="text-destructive">invalid wire type</span>
+          </div>
+          <div className="mt-1 text-muted-foreground">
+            offset 0 · поле не разобрано
+          </div>
+        </div>
+      </div>
+    ),
     preview: (
       <div className="space-y-1.5 rounded-lg border bg-muted/30 p-3 font-mono text-[0.62rem] sm:text-[0.68rem]">
         <div className="flex items-center justify-between gap-3">
@@ -71,7 +101,7 @@ const FEATURES: Feature[] = [
     preview: (
       <div className="flex items-center justify-between gap-2 rounded-lg border bg-muted/30 px-3 py-2 font-mono text-[0.6rem]">
         <span className="truncate">01 03 00 00 00 02</span>
-        <span className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-primary">
+        <span className="shrink-0 rounded-full bg-success/10 px-2 py-0.5 text-success">
           CRC OK
         </span>
       </div>
@@ -116,7 +146,15 @@ export function LandingFeatures() {
 
         <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:auto-rows-[minmax(11rem,auto)] lg:grid-cols-4">
           {FEATURES.map(
-            ({ icon: Icon, index, title, description, span, preview }) => (
+            ({
+              icon: Icon,
+              index,
+              title,
+              description,
+              span,
+              extra,
+              preview,
+            }) => (
               <Link
                 key={title}
                 href="/tools"
@@ -137,6 +175,7 @@ export function LandingFeatures() {
                 <p className="mt-2 text-sm text-muted-foreground">
                   {description}
                 </p>
+                {extra}
                 <div aria-hidden className="mt-auto pt-5">
                   {preview}
                 </div>

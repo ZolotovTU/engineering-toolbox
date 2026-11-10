@@ -27,7 +27,7 @@ export default function ToolsPage() {
           </p>
         </div>
         <span className="mt-0.5 inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[0.6rem] tracking-[0.16em] text-muted-foreground uppercase">
-          <span className="size-1.5 rounded-full bg-primary" />
+          <span className="size-1.5 rounded-full bg-success" />
           local · no server
         </span>
       </div>

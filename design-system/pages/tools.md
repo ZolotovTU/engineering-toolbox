@@ -30,7 +30,7 @@ main.max-w-3xl.p-6
 - H1: `font-mono text-lg font-medium tracking-tight`.
 - Подзаголовок: `4 модуля · локальный расчёт`, моно 0.65 rem, muted.
 - Статус-чип: `rounded-full border px-2.5 py-1 font-mono text-[0.6rem] uppercase tracking-[0.16em]`,
-  зелёная точка `bg-primary`, текст `local · no server`.
+  зелёная точка `bg-success`, текст `local · no server`.
 - На мобильном чип переносится под заголовок, если не хватает ширины.
 
 ## 3. Вкладки
@@ -91,10 +91,10 @@ main.max-w-3xl.p-6
 
 | Статус | Компонент | Цвет |
 |---|---|---|
-| `CRC: OK` | Badge default | primary |
+| `CRC: OK` | Badge default | success |
 | `CRC: BAD` | Badge destructive | destructive |
 | Тип кадра | Badge secondary | neutral |
-| `self-test: OK` | Badge default | primary |
+| `self-test: OK` | Badge default | success |
 | `self-test: FAIL` | Badge destructive | destructive |
 
 Смысл всегда дублируется текстом, не только цветом.
@@ -126,7 +126,7 @@ main.max-w-3xl.p-6
 
 - [ ] Все секции обёрнуты в `ToolPanel` с номером.
 - [ ] Данные и подписи — моно, описания — sans.
-- [ ] Изумруд только у CTA и `OK`.
+- [ ] `primary` только у CTA, `success` — у `OK`.
 - [ ] Ошибки с `role="alert"`.
 - [ ] На < 768 px вкладки горизонтальные и скроллятся.
 - [ ] `keepMounted` сохраняет ввод.
