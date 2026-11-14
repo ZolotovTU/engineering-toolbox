@@ -62,6 +62,10 @@ main.max-w-3xl.p-6
 ## 5. Доступность
 
 - У полей видимые `<label>`; ошибка связана через `aria-describedby`.
+- Тип обращения — Base UI `Select` (`components/ui/select.tsx`), а не нативный
+  `select`: выбранный пункт подсвечивается `bg-primary` +
+  `text-primary-foreground` с галочкой, список оформлен в токенах проекта
+  (`bg-popover`, без blur).
 - Нативные `select` следуют теме: `color-scheme` переключается вместе с
   классом `.dark`, а `option` получает `--popover` / `--popover-foreground`
   (иначе список белый на белом в тёмной теме).

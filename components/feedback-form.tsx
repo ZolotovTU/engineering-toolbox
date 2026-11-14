@@ -5,6 +5,13 @@ import { Check, Send } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { ToolPanel } from "@/components/tool-panel"
 
@@ -24,6 +31,8 @@ const KINDS = [
   { value: "idea", label: "Идея" },
   { value: "question", label: "Вопрос" },
 ] as const
+
+const KIND_ITEMS = KINDS.map((k) => ({ value: k.value, label: k.label }))
 
 type Kind = (typeof KINDS)[number]["value"]
 type Status = "idle" | "sending" | "ok" | "error"
@@ -153,23 +162,37 @@ export function FeedbackForm() {
   return (
     <ToolPanel index="01" title="Сообщение">
       <form className="flex flex-col gap-3" onSubmit={submit} noValidate>
-        <label className="flex flex-col gap-1">
+        <div className="flex flex-col gap-1">
           <span className="font-mono text-[0.65rem] text-muted-foreground">
             тип обращения
           </span>
-          <select
-            className="h-8 w-full rounded-md border border-input bg-transparent px-2 font-mono text-sm outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
+          <Select
+            items={KIND_ITEMS}
             value={kind}
-            onChange={(e) => setKind(e.target.value as Kind)}
+            onValueChange={(value) => {
+              if (value) setKind(value as Kind)
+            }}
             disabled={sending}
           >
-            {KINDS.map((k) => (
-              <option key={k.value} value={k.value}>
-                {k.label}
-              </option>
-            ))}
-          </select>
-        </label>
+            <SelectTrigger
+              className="h-8 w-full font-mono text-sm"
+              aria-label="Тип обращения"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {KINDS.map((k) => (
+                <SelectItem
+                  key={k.value}
+                  value={k.value}
+                  className="font-mono text-sm"
+                >
+                  {k.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
 
         <label className="flex flex-col gap-1">
           <span className="font-mono text-[0.65rem] text-muted-foreground">
