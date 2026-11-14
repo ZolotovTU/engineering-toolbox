@@ -1,9 +1,9 @@
 # MASTER — глобальная дизайн-система
 
 **Проект:** Инженерный комбайн (Engineering Toolbox)
-**Версия:** 1.0
-**Обновлено:** 2026-11-10
-**Область:** лендинг `/`, комбайн `/tools`
+**Версия:** 1.1
+**Обновлено:** 2026-11-14
+**Область:** лендинг `/`, комбайн `/tools`, форма `/feedback`
 
 ## 1. Контекст
 
@@ -38,7 +38,7 @@ protobuf wire decoder, CRC/контрольные суммы, разбор ка�
 | Dark Mode (OLED), light не рекомендуется | Light + dark равноправны | Инструмент должен работать в обеих темах |
 | Primary — slate, accent — green | Primary — emerald, accent совпадает | Сохранён существующий бренд проекта |
 | Body — IBM Plex Sans | Body — Roboto | Уже подключён, поддерживает кириллицу, не раздувает бандл |
-| GSAP scroll reveal | CSS transitions 150–250 мс | Прототип, меньше JS и сюрпризов |
+| GSAP scroll reveal | Motion для секций + GSAP в hero | Motion покрывает 90 % случаев, GSAP — только сцена заголовка; всё под `prefers-reduced-motion` |
 | Паттерн FAQ/Documentation | Product Demo + Features | Лендинг показывает продукт, а не базу знаний |
 
 ## 3. Принципы
@@ -236,7 +236,8 @@ primitive  →  semantic  →  component
 ## 10. Паттерны страниц
 
 - `pages/landing.md` — hero, bento, футер.
-- `pages/tools.md` — заголовок, вкладки, панели, формы, таблицы.
+- `pages/tools.md` — заголовок, вкладки, панели, формы, таблицы, share-link.
+- `pages/feedback.md` — форма обратной связи, состояния, серверная отправка.
 
 ## 11. Контент
 
@@ -249,10 +250,24 @@ primitive  →  semantic  →  component
 
 ## 12. Движение
 
-- Только `color`, `border-color`, `opacity`.
-- 150–250 мс, без layout shift и масштабирования.
-- `motion-reduce:transition-none` для карточек и ссылок.
-- Scroll-reveal, параллакс и GSAP не используются.
+Два уровня, оба обязаны уважать `prefers-reduced-motion`:
+
+| Уровень | Инструмент | Где | Параметры |
+|---|---|---|---|
+| Микро | CSS transitions | кнопки, ссылки, карточки | `color`/`border-color`/`opacity`, 150–250 мс |
+| Секции | `motion/react` | лендинг, reveal блоков | `once`, `amount 0.3`, `y ≤ 16 px`, 300–500 мс |
+| Сцена | `gsap` + `@gsap/react` | только текстовый блок hero | `SplitText` по строкам, `ScrollTrigger` параллакс ≤ 15 % |
+
+Правила:
+
+- `MotionConfig reducedMotion="user"` в корневом layout; GSAP — только внутри
+  `gsap.matchMedia("(prefers-reduced-motion: no-preference)")`.
+- Серверная разметка не должна отдавать постоянный `opacity: 0` — контент
+  виден без JS, анимация только улучшает появление.
+- Не анимировать размеры, `height`, `width`, `top`; не блокировать CTA.
+- Один reveal на секцию, без каскадов длиннее 3 элементов на мобильном.
+- 3D-плата — единственная WebGL-сцена; GSAP её не трогает.
+- В `/tools` анимаций входа нет: инструмент должен открываться мгновенно.
 
 ## 13. Доступность
 
@@ -291,3 +306,4 @@ primitive  →  semantic  →  component
 | Дата | Версия | Что |
 |---|---|---|
 | 2026-11-10 | 1.0 | Первая версия: Terminal Precision + Bento, токены, компоненты, page-паттерны |
+| 2026-11-14 | 1.1 | MVP-рамка курса: Motion + GSAP вместо «без scroll-reveal», страница `/feedback`, область применения |
