@@ -1,20 +1,20 @@
-import { Globe, Lock, PanelsTopLeft } from "lucide-react"
+import { Cpu, ShieldCheck, WifiOff } from "lucide-react"
 
 import { Reveal } from "@/components/landing/reveal"
 
 const FACTS = [
   {
-    icon: Globe,
-    label: "0 серверных вызовов",
+    icon: ShieldCheck,
+    label: "0 запросов при расчёте",
     text: "CRC, кадры Modbus, protobuf и расчёты считаются в браузере: рабочий hex-дамп не уходит на сервер.",
   },
   {
-    icon: Lock,
+    icon: WifiOff,
     label: "без регистрации",
     text: "Нет аккаунта, подписки и лимита на количество разборов — открыли вкладку и работаете.",
   },
   {
-    icon: PanelsTopLeft,
+    icon: Cpu,
     label: "4 модуля · один экран",
     text: "Кадр, контрольная сумма и номинал считаются рядом, без переключения между окнами и сервисами.",
   },
@@ -29,11 +29,11 @@ export function LandingTrust() {
             03 / Доверие
           </div>
           <h2 className="mt-3 font-mono text-2xl font-medium tracking-[-0.03em] sm:text-3xl">
-            Инженерный инструмент, а не демо
+            Как устроен PROBE
           </h2>
           <p className="mt-3 text-balance text-muted-foreground">
-            Ниже — только проверяемые факты о том, как устроен комбайн. Отзывов
-            и цифр «нам доверяют» здесь нет.
+            Расчёты идут в браузере, на сервер уходит только то, что вы сами
+            отправите через форму обратной связи. Отзывов и рейтингов здесь нет.
           </p>
         </div>
 

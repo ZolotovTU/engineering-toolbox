@@ -1,33 +1,22 @@
-import type { Metadata } from "next"
-import { JetBrains_Mono, Roboto, Noto_Sans } from "next/font/google"
+import type { Metadata, Viewport } from "next"
 
 import "./globals.css"
 import { MotionProvider } from "@/components/motion-provider"
+import { PwaRegister } from "@/components/pwa-register"
 import { ThemeProvider } from "@/components/theme-provider"
 import { cn } from "@/lib/utils"
 
-const notoSansHeading = Noto_Sans({
-  subsets: ["latin"],
-  variable: "--font-heading",
-})
-
-const roboto = Roboto({
-  subsets: ["latin", "cyrillic"],
-  variable: "--font-sans",
-})
-
-const fontMono = JetBrains_Mono({
-  subsets: ["latin", "cyrillic"],
-  variable: "--font-mono",
-})
-
 export const metadata: Metadata = {
   title: {
-    default: "Инженерный комбайн",
-    template: "%s — Инженерный комбайн",
+    default: "PROBE",
+    template: "%s · PROBE",
   },
   description:
-    "Декодер protobuf, CRC-калькулятор, разбор кадров Modbus RTU и электронные калькуляторы в одном окне.",
+    "Hex, контрольные суммы, кадры Modbus RTU и электронные расчёты в одном окне. Локально, без регистрации.",
+}
+
+export const viewport: Viewport = {
+  themeColor: "#0f766e",
 }
 
 export default function RootLayout({
@@ -39,15 +28,10 @@ export default function RootLayout({
     <html
       lang="ru"
       suppressHydrationWarning
-      className={cn(
-        "antialiased",
-        fontMono.variable,
-        "font-sans",
-        roboto.variable,
-        notoSansHeading.variable
-      )}
+      className={cn("antialiased", "font-sans")}
     >
       <body>
+        <PwaRegister />
         <noscript>
           <style>{`.reveal{opacity:1!important;transform:none!important}`}</style>
         </noscript>

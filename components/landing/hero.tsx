@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button"
 
 const HIGHLIGHTS = [
   "Без регистрации",
-  "Данные не покидают браузер",
+  "Расчёты не уходят на сервер",
   "Работает в тёмной теме",
 ]
 
@@ -93,7 +93,7 @@ export function LandingHero() {
               <Wrench className="size-3.5" />
             </span>
             <span className="font-mono text-xs font-medium tracking-tight">
-              Инженерный комбайн
+              PROBE
             </span>
           </Link>
           <Button
@@ -118,13 +118,12 @@ export function LandingHero() {
           </div>
 
           <h1 className="hero-title mt-6 max-w-xl font-mono text-4xl font-medium tracking-[-0.04em] text-balance sm:text-5xl lg:text-6xl">
-            Инженерный комбайн
+            PROBE
           </h1>
 
           <p className="mt-5 max-w-xl text-base text-balance text-muted-foreground sm:text-lg">
-            Декодер protobuf, контрольные суммы, разбор кадров Modbus RTU и
-            электронные расчёты — в одном окне. Всё считается локально в
-            браузере.
+            Hex, контрольные суммы, кадры Modbus RTU и электронные расчёты в
+            одном окне. Всё считается локально, в браузере.
           </p>
 
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3 lg:justify-start">

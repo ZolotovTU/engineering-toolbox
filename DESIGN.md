@@ -1,10 +1,10 @@
-# DESIGN.md — дизайн-система «Инженерного комбайна»
+# DESIGN.md — дизайн-система «PROBE»
 
 Краткий обзор визуального стиля проекта. Детальная реализация и контракт:
 
 - `engineering-toolbox/design-system/MASTER.md` — токены, компоненты;
 - `engineering-toolbox/design-system/pages/landing.md` — лендинг `/`;
-- `engineering-toolbox/design-system/pages/tools.md` — комбайн `/tools`;
+- `engineering-toolbox/design-system/pages/tools.md` — инструмент `/tools`;
 - `engineering-toolbox/design-system/tokens.json` — машиночитаемые токены.
 
 При расхождении приоритет у `design-system/`. Статус и история решений — в
@@ -33,13 +33,13 @@
 
 ## 3. Шрифты
 
-| Роль | Шрифт | Где |
-|---|---|---|
-| Display / H1 | JetBrains Mono | hero-заголовок |
-| H2 / section | JetBrains Mono | заголовки секций |
-| UI / метки | JetBrains Mono | кнопки, бейджи, табы, подписи полей |
-| Данные | JetBrains Mono | hex, CRC, таблицы, кадры |
-| Длинный текст | Roboto (`--font-sans`) | описания, абзацы |
+| Роль           | Шрифт                        | Где                                    |
+| -------------- | ---------------------------- | -------------------------------------- |
+| Display / H1   | JetBrains Mono               | hero-заголовок                         |
+| H2 / section   | JetBrains Mono               | заголовки секций                       |
+| UI / метки     | JetBrains Mono               | кнопки, бейджи, табы, подписи полей    |
+| Данные         | JetBrains Mono               | hex, CRC, таблицы, кадры               |
+| Длинный текст  | Roboto (`--font-sans`)       | описания, абзацы                       |
 | Legacy heading | Noto Sans (`--font-heading`) | резерв, в новых блоках не использовать |
 
 Правила:
@@ -56,19 +56,19 @@
 (`bg-background`, `text-muted-foreground`, `border-border` и т.д.).
 Хардкод цветов в компонентах запрещён.
 
-| Токен | Light | Dark |
-|---|---|---|
-| `--background` | `oklch(1 0 0)` | `oklch(0.148 0.004 228.8)` |
-| `--foreground` | `oklch(0.148 0.004 228.8)` | `oklch(0.987 0.002 197.1)` |
-| `--card` | `oklch(1 0 0)` | `oklch(0.218 0.008 223.9)` |
-| `--primary` | `oklch(0.508 0.118 165.612)` | `oklch(0.432 0.095 166.913)` |
+| Токен                  | Light                        | Dark                         |
+| ---------------------- | ---------------------------- | ---------------------------- |
+| `--background`         | `oklch(1 0 0)`               | `oklch(0.148 0.004 228.8)`   |
+| `--foreground`         | `oklch(0.148 0.004 228.8)`   | `oklch(0.987 0.002 197.1)`   |
+| `--card`               | `oklch(1 0 0)`               | `oklch(0.218 0.008 223.9)`   |
+| `--primary`            | `oklch(0.508 0.118 165.612)` | `oklch(0.432 0.095 166.913)` |
 | `--primary-foreground` | `oklch(0.979 0.021 166.113)` | `oklch(0.979 0.021 166.113)` |
-| `--muted` | `oklch(0.963 0.002 197.1)` | `oklch(0.275 0.011 216.9)` |
-| `--muted-foreground` | `oklch(0.56 0.021 213.5)` | `oklch(0.723 0.014 214.4)` |
-| `--border` | `oklch(0.925 0.005 214.3)` | `oklch(1 0 0 / 10%)` |
-| `--input` | `oklch(0.925 0.005 214.3)` | `oklch(1 0 0 / 15%)` |
-| `--ring` | `oklch(0.723 0.014 214.4)` | `oklch(0.56 0.021 213.5)` |
-| `--destructive` | `oklch(0.577 0.245 27.325)` | `oklch(0.704 0.191 22.216)` |
+| `--muted`              | `oklch(0.963 0.002 197.1)`   | `oklch(0.275 0.011 216.9)`   |
+| `--muted-foreground`   | `oklch(0.56 0.021 213.5)`    | `oklch(0.723 0.014 214.4)`   |
+| `--border`             | `oklch(0.925 0.005 214.3)`   | `oklch(1 0 0 / 10%)`         |
+| `--input`              | `oklch(0.925 0.005 214.3)`   | `oklch(1 0 0 / 15%)`         |
+| `--ring`               | `oklch(0.723 0.014 214.4)`   | `oklch(0.56 0.021 213.5)`    |
+| `--destructive`        | `oklch(0.577 0.245 27.325)`  | `oklch(0.704 0.191 22.216)`  |
 
 Правила использования:
 
@@ -84,7 +84,7 @@
 - `--radius: 0.625rem`; `rounded-md` — контролы, `rounded-xl` — карточки и
   панели, `rounded-full` — бейджи и pill-header.
 - Контент лендинга: `max-w-5xl`, горизонтальные отступы `px-6`.
-- Контент комбайна: `max-w-3xl`, `p-6`.
+- Контент инструмента: `max-w-3xl`, `p-6`.
 - Внутренние отступы: `p-4` — панели инструментов, `p-5` — карточки лендинга.
 - Вертикальный ритм: `gap-4` между панелями, `py-20` между секциями лендинга.
 - Декоративная сетка hero: 56×56 px, радиальная маска сверху.
@@ -124,7 +124,9 @@
 Единый каркас секции инструмента:
 
 ```tsx
-<ToolPanel index="01" title="Разбор кадра">…</ToolPanel>
+<ToolPanel index="01" title="Разбор кадра">
+  …
+</ToolPanel>
 ```
 
 - `rounded-xl border bg-card p-4`, `flex flex-col gap-3`.
@@ -155,10 +157,10 @@
 
 1. Pill-header.
 2. Hero: eyebrow → H1 (mono) → описание → два CTA → преимущества → мокап окна.
-3. Bento-секция «Четыре инструмента — один экран».
+3. Bento-секция «Четыре инструмента в одном окне».
 4. Футер с переходом в `/tools`.
 
-### Комбайн `/tools`
+### Инструмент `/tools`
 
 1. Ссылка «На главную».
 2. Заголовок + строка `4 модуля · локальный расчёт` + статус `local · no server`.
@@ -191,33 +193,33 @@
 
 ## 10. Do / Don't
 
-| Do | Don't |
-|---|---|
-| Моно для данных, меток, контролов | Моно для длинных абзацев |
-| Изумруд для CTA и `OK` | Изумруд для декора и фонов |
-| Семантические токены | Хардкод `#hex` / `bg-blue-500` |
-| `rounded-xl` для карточек | Смешивать радиусы без причины |
-| Обе темы проверять отдельно | Предполагать, что light-значения подойдут для dark |
-| `role="alert"` для ошибок | Показывать ошибку только цветом |
-| lucide-иконки | Emoji вместо иконок |
+| Do                                | Don't                                              |
+| --------------------------------- | -------------------------------------------------- |
+| Моно для данных, меток, контролов | Моно для длинных абзацев                           |
+| Изумруд для CTA и `OK`            | Изумруд для декора и фонов                         |
+| Семантические токены              | Хардкод `#hex` / `bg-blue-500`                     |
+| `rounded-xl` для карточек         | Смешивать радиусы без причины                      |
+| Обе темы проверять отдельно       | Предполагать, что light-значения подойдут для dark |
+| `role="alert"` для ошибок         | Показывать ошибку только цветом                    |
+| lucide-иконки                     | Emoji вместо иконок                                |
 
 ## 11. Карта файлов
 
-| Файл | Ответственность |
-|---|---|
-| `app/globals.css` | токены, темы, шрифтовой масштаб |
-| `app/layout.tsx` | шрифты, metadata, `lang="ru"` |
-| `app/page.tsx` | лендинг |
-| `app/tools/page.tsx` | страница комбайна |
-| `app/feedback/page.tsx` | форма обратной связи (MVP) |
-| `app/api/feedback/route.ts` | серверная отправка заявки |
-| `components/landing/*` | hero, bento, footer, мокап окна, 3D-плата |
-| `public/models/` | `pcb.glb` (meshopt) и `pcb-color.png` (fallback) |
-| `components/tool-hub.tsx` | вкладки |
-| `components/tool-panel.tsx` | каркас секции инструмента |
-| `components/tabs/*` | Protobuf, CRC, Modbus, калькуляторы |
-| `components/ui/*` | shadcn-примитивы (Button, Badge, Input, Textarea, Tabs) |
-| `components/hex-probe.tsx`, `si-probe.tsx` | демо утилит |
+| Файл                                       | Ответственность                                         |
+| ------------------------------------------ | ------------------------------------------------------- |
+| `app/globals.css`                          | токены, темы, шрифтовой масштаб                         |
+| `app/layout.tsx`                           | шрифты, metadata, `lang="ru"`                           |
+| `app/page.tsx`                             | лендинг                                                 |
+| `app/tools/page.tsx`                       | страница инструмента                                    |
+| `app/feedback/page.tsx`                    | форма обратной связи (MVP)                              |
+| `app/api/feedback/route.ts`                | серверная отправка заявки                               |
+| `components/landing/*`                     | hero, bento, footer, мокап окна, 3D-плата               |
+| `public/models/`                           | `pcb.glb` (meshopt) и `pcb-color.png` (fallback)        |
+| `components/tool-hub.tsx`                  | вкладки                                                 |
+| `components/tool-panel.tsx`                | каркас секции инструмента                               |
+| `components/tabs/*`                        | Protobuf, CRC, Modbus, калькуляторы                     |
+| `components/ui/*`                          | shadcn-примитивы (Button, Badge, Input, Textarea, Tabs) |
+| `components/hex-probe.tsx`, `si-probe.tsx` | демо утилит                                             |
 
 ## 12. Проверки перед сдачей
 

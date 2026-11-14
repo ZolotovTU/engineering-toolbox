@@ -5,6 +5,13 @@ import { Check, Send } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { ToolPanel } from "@/components/tool-panel"
 
@@ -25,6 +32,8 @@ const KINDS = [
   { value: "question", label: "Вопрос" },
 ] as const
 
+const KIND_ITEMS = KINDS.map((k) => ({ value: k.value, label: k.label }))
+
 type Kind = (typeof KINDS)[number]["value"]
 type Status = "idle" | "sending" | "ok" | "error"
 
@@ -44,7 +53,7 @@ function mailtoHref(kind: Kind, message: string, contact: string): string {
     .join("\n")
     .trim()
   return `mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent(
-    `Инженерный комбайн · ${kindLabel(kind)}`
+    `PROBE · ${kindLabel(kind)}`
   )}&body=${encodeURIComponent(body)}`
 }
 
@@ -67,7 +76,7 @@ export function FeedbackForm() {
     event.preventDefault()
     const trimmed = message.trim()
     if (trimmed.length < MIN_MESSAGE) {
-      setFieldError(`Опишите в ${MIN_MESSAGE}–${MAX_MESSAGE} символах`)
+      setFieldError(`Опишите проблему: ${MIN_MESSAGE}–${MAX_MESSAGE} символов`)
       return
     }
     if (trimmed.length > MAX_MESSAGE) {
@@ -87,8 +96,8 @@ export function FeedbackForm() {
         },
         body: JSON.stringify({
           access_key: WEB3FORMS_KEY,
-          subject: `Инженерный комбайн · ${kindLabel(kind)}`,
-          from_name: "Инженерный комбайн",
+          subject: `PROBE · ${kindLabel(kind)}`,
+          from_name: "PROBE",
           kind: kindLabel(kind),
           message: trimmed,
           contact: contact.trim() || "не указан",
@@ -153,23 +162,37 @@ export function FeedbackForm() {
   return (
     <ToolPanel index="01" title="Сообщение">
       <form className="flex flex-col gap-3" onSubmit={submit} noValidate>
-        <label className="flex flex-col gap-1">
+        <div className="flex flex-col gap-1">
           <span className="font-mono text-[0.65rem] text-muted-foreground">
             тип обращения
           </span>
-          <select
-            className="h-8 w-full rounded-md border border-input bg-transparent px-2 font-mono text-sm outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
+          <Select
+            items={KIND_ITEMS}
             value={kind}
-            onChange={(e) => setKind(e.target.value as Kind)}
+            onValueChange={(value) => {
+              if (value) setKind(value as Kind)
+            }}
             disabled={sending}
           >
-            {KINDS.map((k) => (
-              <option key={k.value} value={k.value}>
-                {k.label}
-              </option>
-            ))}
-          </select>
-        </label>
+            <SelectTrigger
+              className="h-8 w-full font-mono text-sm"
+              aria-label="Тип обращения"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {KINDS.map((k) => (
+                <SelectItem
+                  key={k.value}
+                  value={k.value}
+                  className="font-mono text-sm"
+                >
+                  {k.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
 
         <label className="flex flex-col gap-1">
           <span className="font-mono text-[0.65rem] text-muted-foreground">

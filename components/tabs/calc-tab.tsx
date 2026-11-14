@@ -1,9 +1,23 @@
 "use client"
 
-import { useMemo } from "react"
+import { useId, useMemo } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { ToolPanel } from "@/components/tool-panel"
+import {
+  DividerSchema,
+  LedSchema,
+  OhmSchema,
+  RcSchema,
+  ResistorBandsSchema,
+} from "@/components/calc-schemas"
 import { useStoredState } from "@/hooks/use-persisted"
 import {
   BAND_COLORS,
@@ -20,42 +34,87 @@ import {
   rcResistance,
   solveOhm,
   type BandColor,
+  type OhmKey,
   type Result,
 } from "@/lib/calc"
-import { formatSIUnit, parseSI } from "@/lib/si"
+import { formatSIUnit } from "@/lib/si"
+import {
+  CAPACITANCE_UNITS,
+  CURRENT_UNITS,
+  FREQUENCY_UNITS,
+  POWER_UNITS,
+  RESISTANCE_UNITS,
+  VOLTAGE_UNITS,
+  readValue,
+  sanitizeDecimal,
+  unitFactor,
+  type Unit,
+} from "@/lib/units"
 
 type Parsed = { value: number | null; invalid: boolean }
 
-/** Parses an SI value ("4.7k", "100n", "1k5"); empty input means "not set". */
-function parseField(raw: string): Parsed {
-  if (raw.trim() === "") return { value: null, invalid: false }
-  const value = parseSI(raw)
-  return { value, invalid: value === null }
-}
-
-function Field({
+/** Number input with a unit picker; the value is converted to base units. */
+function UnitField({
   label,
+  units,
+  unit,
   value,
   onChange,
+  onUnitChange,
 }: {
   label: string
+  units: Unit[]
+  unit: string
   value: string
   onChange: (value: string) => void
+  onUnitChange: (unit: string) => void
 }) {
+  const items = units.map((u) => ({ value: u.id, label: u.label }))
+  const inputId = useId()
+
   return (
-    <label className="flex flex-col gap-1">
-      <span className="font-mono text-[0.65rem] text-muted-foreground">
+    <div className="flex flex-col gap-1">
+      <label
+        htmlFor={inputId}
+        className="font-mono text-[0.65rem] text-muted-foreground"
+      >
         {label}
-      </span>
-      <Input
-        className="h-8"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        spellCheck={false}
-      />
-    </label>
+      </label>
+      <div className="flex gap-1">
+        <Input
+          id={inputId}
+          className="h-8 min-w-0 flex-1"
+          value={value}
+          onChange={(e) => onChange(sanitizeDecimal(e.target.value))}
+          spellCheck={false}
+          inputMode="decimal"
+        />
+        <Select
+          items={items}
+          value={unit}
+          onValueChange={(next) => {
+            if (next) onUnitChange(next)
+          }}
+        >
+          <SelectTrigger
+            className="h-8 w-20 shrink-0 font-mono text-xs"
+            aria-label={`${label}: единица измерения`}
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {units.map((u) => (
+              <SelectItem key={u.id} value={u.id} className="font-mono text-xs">
+                {u.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+    </div>
   )
 }
+
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
@@ -126,30 +185,49 @@ function BandSelect({
   options: BandColor[]
   onChange: (value: BandColor) => void
 }) {
+  const items = options.map((c) => ({ value: c, label: DIGIT_LABELS[c] }))
+
   return (
-    <label className="flex flex-col gap-1">
+    <div className="flex flex-col gap-1">
       <span className="font-mono text-[0.65rem] text-muted-foreground">
         {label}
       </span>
-      <span className="flex items-center gap-1">
-        <span
-          aria-hidden
-          className="inline-block size-3 shrink-0 rounded-full border border-border"
-          style={{ backgroundColor: BAND_COLORS[value].hex }}
-        />
-        <select
-          className="h-8 w-full rounded-md border border-input bg-transparent px-2 font-mono text-xs outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
-          value={value}
-          onChange={(e) => onChange(e.target.value as BandColor)}
+      <Select
+        items={items}
+        value={value}
+        onValueChange={(next) => {
+          if (next) onChange(next as BandColor)
+        }}
+      >
+        <SelectTrigger
+          className="h-8 w-full font-mono text-xs"
+          aria-label={label}
         >
+          <span className="flex items-center gap-2">
+            <span
+              aria-hidden
+              className="inline-block size-3 shrink-0 rounded-full border border-border"
+              style={{ backgroundColor: BAND_COLORS[value].hex }}
+            />
+            <SelectValue />
+          </span>
+        </SelectTrigger>
+        <SelectContent>
           {options.map((c) => (
-            <option key={c} value={c}>
-              {DIGIT_LABELS[c]}
-            </option>
+            <SelectItem key={c} value={c} className="font-mono text-xs">
+              <span className="flex items-center gap-2">
+                <span
+                  aria-hidden
+                  className="inline-block size-3 shrink-0 rounded-full border border-border"
+                  style={{ backgroundColor: BAND_COLORS[c].hex }}
+                />
+                {DIGIT_LABELS[c]}
+              </span>
+            </SelectItem>
           ))}
-        </select>
-      </span>
-    </label>
+        </SelectContent>
+      </Select>
+    </div>
   )
 }
 
@@ -161,17 +239,27 @@ export function CalcTab() {
     i: "",
     r: "250",
     p: "",
+    uUnit: "v",
+    iUnit: "a",
+    rUnit: "ohm",
+    pUnit: "w",
   })
   const ohmParsed = useMemo(
     () => ({
-      u: parseField(ohm.u),
-      i: parseField(ohm.i),
-      r: parseField(ohm.r),
-      p: parseField(ohm.p),
+      u: readValue(ohm.u, unitFactor(VOLTAGE_UNITS, ohm.uUnit ?? "v")),
+      i: readValue(ohm.i, unitFactor(CURRENT_UNITS, ohm.iUnit ?? "a")),
+      r: readValue(ohm.r, unitFactor(RESISTANCE_UNITS, ohm.rUnit ?? "ohm")),
+      p: readValue(ohm.p, unitFactor(POWER_UNITS, ohm.pUnit ?? "w")),
     }),
     [ohm]
   )
   const ohmInvalid = Object.values(ohmParsed).some((p) => p.invalid)
+  const ohmComputed = useMemo(() => {
+    const given = (Object.entries(ohmParsed) as Array<[OhmKey, Parsed]>)
+      .filter(([, parsed]) => parsed.value !== null)
+      .map(([field]) => field)
+    return (["u", "i", "r", "p"] as OhmKey[]).filter((k) => !given.includes(k))
+  }, [ohmParsed])
   const ohmResult = useMemo(
     () =>
       solveOhm({
@@ -190,16 +278,29 @@ export function CalcTab() {
   )
   const [div, setDiv] = useStoredState("calc:div", {
     vin: "5",
-    r1: "10k",
-    r2: "10k",
+    r1: "10",
+    r2: "10",
     vout: "2.5",
+    vinUnit: "v",
+    r1Unit: "kohm",
+    r2Unit: "kohm",
+    voutUnit: "v",
   })
   const divResult = useMemo(() => {
-    const vin = parseField(div.vin)
-    const r1 = parseField(div.r1)
+    const vin = readValue(
+      div.vin,
+      unitFactor(VOLTAGE_UNITS, div.vinUnit ?? "v")
+    )
+    const r1 = readValue(
+      div.r1,
+      unitFactor(RESISTANCE_UNITS, div.r1Unit ?? "kohm")
+    )
     if (vin.invalid || r1.invalid) return null
     if (divMode === "forward") {
-      const r2 = parseField(div.r2)
+      const r2 = readValue(
+        div.r2,
+        unitFactor(RESISTANCE_UNITS, div.r2Unit ?? "kohm")
+      )
       if (
         r2.invalid ||
         vin.value === null ||
@@ -210,7 +311,10 @@ export function CalcTab() {
       }
       return dividerForward(vin.value, r1.value, r2.value)
     }
-    const vout = parseField(div.vout)
+    const vout = readValue(
+      div.vout,
+      unitFactor(VOLTAGE_UNITS, div.voutUnit ?? "v")
+    )
     if (
       vout.invalid ||
       vin.value === null ||
@@ -227,29 +331,42 @@ export function CalcTab() {
     vin: "5",
     vf: "2",
     ifMa: "20",
+    vinUnit: "v",
+    vfUnit: "v",
+    ifUnit: "ma",
   })
   const ledResult = useMemo(() => {
-    const vin = parseField(led.vin)
-    const vf = parseField(led.vf)
-    const ifMa = parseField(led.ifMa)
-    if (vin.invalid || vf.invalid || ifMa.invalid) return null
-    if (vin.value === null || vf.value === null || ifMa.value === null) {
+    const vin = readValue(
+      led.vin,
+      unitFactor(VOLTAGE_UNITS, led.vinUnit ?? "v")
+    )
+    const vf = readValue(led.vf, unitFactor(VOLTAGE_UNITS, led.vfUnit ?? "v"))
+    const current = readValue(
+      led.ifMa,
+      unitFactor(CURRENT_UNITS, led.ifUnit ?? "ma")
+    )
+    if (vin.invalid || vf.invalid || current.invalid) return null
+    if (vin.value === null || vf.value === null || current.value === null) {
       return null
     }
-    return ledResistor(vin.value, vf.value, ifMa.value)
+    // ledResistor expects milliamps.
+    return ledResistor(vin.value, vf.value, current.value * 1000)
   }, [led])
 
   // 04 — RC filter
   const [rcMode, setRcMode] = useStoredState<RcMode>("calc:rc-mode", "fc")
   const [rc, setRc] = useStoredState("calc:rc", {
-    r: "1k",
-    c: "100n",
-    fc: "1.59k",
+    r: "1",
+    c: "100",
+    fc: "1.59",
+    rUnit: "kohm",
+    cUnit: "nf",
+    fcUnit: "khz",
   })
   const rcResult = useMemo(() => {
-    const r = parseField(rc.r)
-    const c = parseField(rc.c)
-    const fc = parseField(rc.fc)
+    const r = readValue(rc.r, unitFactor(RESISTANCE_UNITS, rc.rUnit ?? "kohm"))
+    const c = readValue(rc.c, unitFactor(CAPACITANCE_UNITS, rc.cUnit ?? "nf"))
+    const fc = readValue(rc.fc, unitFactor(FREQUENCY_UNITS, rc.fcUnit ?? "khz"))
     if (r.invalid || c.invalid || fc.invalid) return null
     if (rcMode === "fc") {
       if (r.value === null || c.value === null) return null
@@ -296,232 +413,302 @@ export function CalcTab() {
   return (
     <div className="flex flex-col gap-4">
       <ToolPanel index="01" title="Закон Ома">
-        <div className="grid grid-cols-2 gap-2">
-          <Field
-            label="U (В)"
-            value={ohm.u}
-            onChange={(u) => setOhm((s) => ({ ...s, u }))}
-          />
-          <Field
-            label="I (А)"
-            value={ohm.i}
-            onChange={(i) => setOhm((s) => ({ ...s, i }))}
-          />
-          <Field
-            label="R (Ом)"
-            value={ohm.r}
-            onChange={(r) => setOhm((s) => ({ ...s, r }))}
-          />
-          <Field
-            label="P (Вт)"
-            value={ohm.p}
-            onChange={(p) => setOhm((s) => ({ ...s, p }))}
-          />
+        <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_220px] sm:items-start">
+          <div className="flex flex-col gap-2">
+            <div className="grid grid-cols-2 gap-2">
+              <UnitField
+                label="U"
+                units={VOLTAGE_UNITS}
+                unit={ohm.uUnit ?? "v"}
+                value={ohm.u}
+                onChange={(u) => setOhm((s) => ({ ...s, u }))}
+                onUnitChange={(uUnit) => setOhm((s) => ({ ...s, uUnit }))}
+              />
+              <UnitField
+                label="I"
+                units={CURRENT_UNITS}
+                unit={ohm.iUnit ?? "a"}
+                value={ohm.i}
+                onChange={(i) => setOhm((s) => ({ ...s, i }))}
+                onUnitChange={(iUnit) => setOhm((s) => ({ ...s, iUnit }))}
+              />
+              <UnitField
+                label="R"
+                units={RESISTANCE_UNITS}
+                unit={ohm.rUnit ?? "ohm"}
+                value={ohm.r}
+                onChange={(r) => setOhm((s) => ({ ...s, r }))}
+                onUnitChange={(rUnit) => setOhm((s) => ({ ...s, rUnit }))}
+              />
+              <UnitField
+                label="P"
+                units={POWER_UNITS}
+                unit={ohm.pUnit ?? "w"}
+                value={ohm.p}
+                onChange={(p) => setOhm((s) => ({ ...s, p }))}
+                onUnitChange={(pUnit) => setOhm((s) => ({ ...s, pUnit }))}
+              />
+            </div>
+            <p className="font-mono text-[0.65rem] text-muted-foreground">
+              Заполните ровно два поля. Единицы выбираются списком.
+            </p>
+            {ohmInvalid ? (
+              <Alert text="Не удалось разобрать значение. Введите число, например 4,7." />
+            ) : (
+              <ResultBlock
+                result={ohmResult}
+                rows={(v) => [
+                  ["U", formatSIUnit(v.u, "В")],
+                  ["I", formatSIUnit(v.i, "А")],
+                  ["R", formatSIUnit(v.r, "Ом")],
+                  ["P", formatSIUnit(v.p, "Вт")],
+                ]}
+              />
+            )}
+          </div>
+          <OhmSchema highlight={ohmComputed} />
         </div>
-        <p className="font-mono text-[0.65rem] text-muted-foreground">
-          Заполните ровно два поля; поддержка 4.7k, 250, 20m.
-        </p>
-        {ohmInvalid ? (
-          <Alert text="Не удалось разобрать значение: используйте 4.7k, 20m, 100n." />
-        ) : (
-          <ResultBlock
-            result={ohmResult}
-            rows={(v) => [
-              ["U", formatSIUnit(v.u, "В")],
-              ["I", formatSIUnit(v.i, "А")],
-              ["R", formatSIUnit(v.r, "Ом")],
-              ["P", formatSIUnit(v.p, "Вт")],
-            ]}
-          />
-        )}
       </ToolPanel>
 
       <ToolPanel index="02" title="Делитель напряжения">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <Button
-            size="xs"
-            variant={divMode === "forward" ? "default" : "outline"}
-            onClick={() => setDivMode("forward")}
-          >
-            Vout из R1, R2
-          </Button>
-          <Button
-            size="xs"
-            variant={divMode === "reverse" ? "default" : "outline"}
-            onClick={() => setDivMode("reverse")}
-          >
-            R2 из Vout
-          </Button>
-        </div>
-        <div className="grid grid-cols-2 gap-2">
-          <Field
-            label="Vin (В)"
-            value={div.vin}
-            onChange={(vin) => setDiv((s) => ({ ...s, vin }))}
-          />
-          <Field
-            label="R1 (Ом)"
-            value={div.r1}
-            onChange={(r1) => setDiv((s) => ({ ...s, r1 }))}
-          />
-          {divMode === "forward" ? (
-            <Field
-              label="R2 (Ом)"
-              value={div.r2}
-              onChange={(r2) => setDiv((s) => ({ ...s, r2 }))}
-            />
-          ) : (
-            <Field
-              label="Vout (В)"
-              value={div.vout}
-              onChange={(vout) => setDiv((s) => ({ ...s, vout }))}
-            />
-          )}
-        </div>
-        {divResult === null ? (
-          <Alert text="Проверьте значения: нужны числа в SI-нотации." />
-        ) : divResult.ok ? (
-          divMode === "forward" ? (
-            <div className="flex flex-col">
-              <Row
-                label="Vout"
-                value={formatSIUnit(
-                  (divResult.value as { vout: number }).vout,
-                  "В"
-                )}
-              />
-              <Row
-                label="ток"
-                value={formatSIUnit(
-                  (divResult.value as { current: number }).current,
-                  "А"
-                )}
-              />
-              <Row
-                label="P(R1)"
-                value={formatSIUnit(
-                  (divResult.value as { p1: number }).p1,
-                  "Вт"
-                )}
-              />
-              <Row
-                label="P(R2)"
-                value={formatSIUnit(
-                  (divResult.value as { p2: number }).p2,
-                  "Вт"
-                )}
-              />
+        <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_220px] sm:items-start">
+          <div className="flex flex-col gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <Button
+                size="xs"
+                variant={divMode === "forward" ? "default" : "outline"}
+                onClick={() => setDivMode("forward")}
+              >
+                Vout из R1, R2
+              </Button>
+              <Button
+                size="xs"
+                variant={divMode === "reverse" ? "default" : "outline"}
+                onClick={() => setDivMode("reverse")}
+              >
+                R2 из Vout
+              </Button>
             </div>
-          ) : (
-            <Row
-              label="R2"
-              value={formatSIUnit((divResult.value as { r2: number }).r2, "Ом")}
-            />
-          )
-        ) : (
-          <Alert text={divResult.error} />
-        )}
+            <div className="grid grid-cols-2 gap-2">
+              <UnitField
+                label="Vin"
+                units={VOLTAGE_UNITS}
+                unit={div.vinUnit ?? "v"}
+                value={div.vin}
+                onChange={(vin) => setDiv((s) => ({ ...s, vin }))}
+                onUnitChange={(vinUnit) => setDiv((s) => ({ ...s, vinUnit }))}
+              />
+              <UnitField
+                label="R1"
+                units={RESISTANCE_UNITS}
+                unit={div.r1Unit ?? "kohm"}
+                value={div.r1}
+                onChange={(r1) => setDiv((s) => ({ ...s, r1 }))}
+                onUnitChange={(r1Unit) => setDiv((s) => ({ ...s, r1Unit }))}
+              />
+              {divMode === "forward" ? (
+                <UnitField
+                  label="R2"
+                  units={RESISTANCE_UNITS}
+                  unit={div.r2Unit ?? "kohm"}
+                  value={div.r2}
+                  onChange={(r2) => setDiv((s) => ({ ...s, r2 }))}
+                  onUnitChange={(r2Unit) => setDiv((s) => ({ ...s, r2Unit }))}
+                />
+              ) : (
+                <UnitField
+                  label="Vout"
+                  units={VOLTAGE_UNITS}
+                  unit={div.voutUnit ?? "v"}
+                  value={div.vout}
+                  onChange={(vout) => setDiv((s) => ({ ...s, vout }))}
+                  onUnitChange={(voutUnit) =>
+                    setDiv((s) => ({ ...s, voutUnit }))
+                  }
+                />
+              )}
+            </div>
+            {divResult === null ? (
+              <Alert text="Заполните нужные поля числами вида 4.7k, 100n." />
+            ) : divResult.ok ? (
+              divMode === "forward" ? (
+                <div className="flex flex-col">
+                  <Row
+                    label="Vout"
+                    value={formatSIUnit(
+                      (divResult.value as { vout: number }).vout,
+                      "В"
+                    )}
+                  />
+                  <Row
+                    label="ток"
+                    value={formatSIUnit(
+                      (divResult.value as { current: number }).current,
+                      "А"
+                    )}
+                  />
+                  <Row
+                    label="P(R1)"
+                    value={formatSIUnit(
+                      (divResult.value as { p1: number }).p1,
+                      "Вт"
+                    )}
+                  />
+                  <Row
+                    label="P(R2)"
+                    value={formatSIUnit(
+                      (divResult.value as { p2: number }).p2,
+                      "Вт"
+                    )}
+                  />
+                </div>
+              ) : (
+                <Row
+                  label="R2"
+                  value={formatSIUnit(
+                    (divResult.value as { r2: number }).r2,
+                    "Ом"
+                  )}
+                />
+              )
+            ) : (
+              <Alert text={divResult.error} />
+            )}
+          </div>
+          <DividerSchema highlight={divMode === "forward" ? "vout" : "r2"} />
+        </div>
       </ToolPanel>
 
       <ToolPanel index="03" title="Резистор для светодиода">
-        <div className="grid grid-cols-2 gap-2">
-          <Field
-            label="Vin (В)"
-            value={led.vin}
-            onChange={(vin) => setLed((s) => ({ ...s, vin }))}
-          />
-          <Field
-            label="Vf (В)"
-            value={led.vf}
-            onChange={(vf) => setLed((s) => ({ ...s, vf }))}
-          />
-          <Field
-            label="If (мА)"
-            value={led.ifMa}
-            onChange={(ifMa) => setLed((s) => ({ ...s, ifMa }))}
-          />
+        <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_220px] sm:items-start">
+          <div className="flex flex-col gap-2">
+            <div className="grid grid-cols-2 gap-2">
+              <UnitField
+                label="Vin"
+                units={VOLTAGE_UNITS}
+                unit={led.vinUnit ?? "v"}
+                value={led.vin}
+                onChange={(vin) => setLed((s) => ({ ...s, vin }))}
+                onUnitChange={(vinUnit) => setLed((s) => ({ ...s, vinUnit }))}
+              />
+              <UnitField
+                label="Vf"
+                units={VOLTAGE_UNITS}
+                unit={led.vfUnit ?? "v"}
+                value={led.vf}
+                onChange={(vf) => setLed((s) => ({ ...s, vf }))}
+                onUnitChange={(vfUnit) => setLed((s) => ({ ...s, vfUnit }))}
+              />
+              <UnitField
+                label="If"
+                units={CURRENT_UNITS}
+                unit={led.ifUnit ?? "ma"}
+                value={led.ifMa}
+                onChange={(ifMa) => setLed((s) => ({ ...s, ifMa }))}
+                onUnitChange={(ifUnit) => setLed((s) => ({ ...s, ifUnit }))}
+              />
+            </div>
+            {ledResult === null ? (
+              <Alert text="Заполните нужные поля числами вида 4.7k, 100n." />
+            ) : (
+              <ResultBlock
+                result={ledResult}
+                rows={(v) => [
+                  ["R расчётный", formatSIUnit(v.resistor, "Ом")],
+                  ["E24", formatSIUnit(v.nearest, "Ом")],
+                  ["P резистора", formatSIUnit(v.power, "Вт")],
+                ]}
+              />
+            )}
+          </div>
+          <LedSchema />
         </div>
-        {ledResult === null ? (
-          <Alert text="Проверьте значения: нужны числа в SI-нотации." />
-        ) : (
-          <ResultBlock
-            result={ledResult}
-            rows={(v) => [
-              ["R расчётный", formatSIUnit(v.resistor, "Ом")],
-              ["E24", formatSIUnit(v.nearest, "Ом")],
-              ["P резистора", formatSIUnit(v.power, "Вт")],
-            ]}
-          />
-        )}
       </ToolPanel>
 
       <ToolPanel index="04" title="RC-фильтр">
-        <div className="flex flex-wrap items-center gap-1.5">
-          {MODES.map((m) => (
-            <Button
-              key={m.value}
-              size="xs"
-              variant={rcMode === m.value ? "default" : "outline"}
-              onClick={() => setRcMode(m.value)}
-            >
-              {m.label}
-            </Button>
-          ))}
-        </div>
-        <div className="grid grid-cols-2 gap-2">
-          <Field
-            label="R (Ом)"
-            value={rc.r}
-            onChange={(r) => setRc((s) => ({ ...s, r }))}
-          />
-          <Field
-            label="C (Ф)"
-            value={rc.c}
-            onChange={(c) => setRc((s) => ({ ...s, c }))}
-          />
-          <Field
-            label="fc (Гц)"
-            value={rc.fc}
-            onChange={(fc) => setRc((s) => ({ ...s, fc }))}
-          />
-        </div>
-        {rcMode === "fc" && (
-          <span className="font-mono text-[0.65rem] text-muted-foreground">
-            Для fc заполните R и C.
-          </span>
-        )}
-        {rcResult === null ? (
-          <Alert text="Недостаточно данных или неверный формат." />
-        ) : rcResult.ok && rcMode === "fc" ? (
-          <div className="flex flex-col">
-            <Row
-              label="fc"
-              value={formatSIUnit((rcResult.value as { fc: number }).fc, "Гц")}
-            />
-            <Row
-              label="период"
-              value={formatSIUnit(
-                (rcResult.value as { period: number }).period,
-                "с"
-              )}
-            />
+        <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_220px] sm:items-start">
+          <div className="flex flex-col gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {MODES.map((m) => (
+                <Button
+                  key={m.value}
+                  size="xs"
+                  variant={rcMode === m.value ? "default" : "outline"}
+                  onClick={() => setRcMode(m.value)}
+                >
+                  {m.label}
+                </Button>
+              ))}
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <UnitField
+                label="R"
+                units={RESISTANCE_UNITS}
+                unit={rc.rUnit ?? "kohm"}
+                value={rc.r}
+                onChange={(r) => setRc((s) => ({ ...s, r }))}
+                onUnitChange={(rUnit) => setRc((s) => ({ ...s, rUnit }))}
+              />
+              <UnitField
+                label="C"
+                units={CAPACITANCE_UNITS}
+                unit={rc.cUnit ?? "nf"}
+                value={rc.c}
+                onChange={(c) => setRc((s) => ({ ...s, c }))}
+                onUnitChange={(cUnit) => setRc((s) => ({ ...s, cUnit }))}
+              />
+              <UnitField
+                label="fc"
+                units={FREQUENCY_UNITS}
+                unit={rc.fcUnit ?? "khz"}
+                value={rc.fc}
+                onChange={(fc) => setRc((s) => ({ ...s, fc }))}
+                onUnitChange={(fcUnit) => setRc((s) => ({ ...s, fcUnit }))}
+              />
+            </div>
+            {rcMode === "fc" && (
+              <span className="font-mono text-[0.65rem] text-muted-foreground">
+                Для fc заполните R и C.
+              </span>
+            )}
+            {rcResult === null ? (
+              <Alert text="Заполните нужные поля числами вида 1k, 100n, 1.59k." />
+            ) : rcResult.ok && rcMode === "fc" ? (
+              <div className="flex flex-col">
+                <Row
+                  label="fc"
+                  value={formatSIUnit(
+                    (rcResult.value as { fc: number }).fc,
+                    "Гц"
+                  )}
+                />
+                <Row
+                  label="период"
+                  value={formatSIUnit(
+                    (rcResult.value as { period: number }).period,
+                    "с"
+                  )}
+                />
+              </div>
+            ) : rcResult.ok && rcMode === "c" ? (
+              <Row
+                label="C"
+                value={formatSIUnit((rcResult.value as { c: number }).c, "Ф")}
+              />
+            ) : rcResult.ok ? (
+              <Row
+                label="R"
+                value={formatSIUnit((rcResult.value as { r: number }).r, "Ом")}
+              />
+            ) : (
+              <Alert text={rcResult.error} />
+            )}
+            <p className="font-mono text-[0.65rem] text-muted-foreground">
+              fc = 1 / (2πRC). Единицы выбираются списком.
+            </p>
           </div>
-        ) : rcResult.ok && rcMode === "c" ? (
-          <Row
-            label="C"
-            value={formatSIUnit((rcResult.value as { c: number }).c, "Ф")}
-          />
-        ) : rcResult.ok ? (
-          <Row
-            label="R"
-            value={formatSIUnit((rcResult.value as { r: number }).r, "Ом")}
-          />
-        ) : (
-          <Alert text={rcResult.error} />
-        )}
-        <p className="font-mono text-[0.65rem] text-muted-foreground">
-          fc = 1 / (2πRC); поддержка 1k, 100n, 1.59k.
-        </p>
+          <RcSchema highlight={rcMode} />
+        </div>
       </ToolPanel>
 
       <ToolPanel index="05" title="Цветовая маркировка резистора">
@@ -568,6 +755,7 @@ export function CalcTab() {
             )
           })}
         </div>
+        <ResistorBandsSchema bands={activeBands} className="max-w-80" />
         {bandResult.ok ? (
           <div className="flex flex-col">
             <Row

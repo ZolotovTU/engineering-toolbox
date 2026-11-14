@@ -87,7 +87,7 @@ export function solveOhm(input: OhmInput): Result<OhmResult> {
     if (!Number.isFinite(v) || v < 0) {
       return {
         ok: false,
-        error: "Комбинация значений не даёт физичного результата",
+        error: "Комбинация значений не даёт физически корректного результата",
       }
     }
   }
@@ -307,24 +307,24 @@ export interface ResistorCode {
 /** Decodes 4-band (d1 d2 mult tol) or 5-band (d1 d2 d3 mult tol) colour code. */
 export function decodeResistorBands(bands: BandColor[]): Result<ResistorCode> {
   if (bands.length !== 4 && bands.length !== 5) {
-    return { ok: false, error: "Нужно 4 или 5 полос" }
+    return { ok: false, error: "Выберите 4 или 5 полос" }
   }
   const digitCount = bands.length - 2
   let digits = ""
   for (let i = 0; i < digitCount; i++) {
     const spec = BAND_COLORS[bands[i]]
     if (spec.digit === undefined) {
-      return { ok: false, error: `Полоса ${i + 1} не может быть цифрой` }
+      return { ok: false, error: `Полоса ${i + 1} должна быть цифровой` }
     }
     digits += String(spec.digit)
   }
   const multSpec = BAND_COLORS[bands[digitCount]]
   if (multSpec.multiplier === undefined) {
-    return { ok: false, error: "Неверная полоса множителя" }
+    return { ok: false, error: "Недопустимая полоса множителя" }
   }
   const tolSpec = BAND_COLORS[bands[bands.length - 1]]
   if (tolSpec.tolerance === undefined) {
-    return { ok: false, error: "Неверная полоса допуска" }
+    return { ok: false, error: "Недопустимая полоса допуска" }
   }
   const ohms = Number(digits) * multSpec.multiplier
   if (!Number.isFinite(ohms) || ohms <= 0) {

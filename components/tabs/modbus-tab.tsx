@@ -4,8 +4,17 @@ import { useMemo, useState } from "react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { ToolPanel } from "@/components/tool-panel"
+import { ModbusFrameSchema } from "@/components/modbus-frame-schema"
+import { sanitizeInteger } from "@/lib/units"
 import { usePersistedInput } from "@/hooks/use-persisted"
 import { bytesToHex, parseDirtyHex } from "@/lib/hex"
 import {
@@ -110,6 +119,15 @@ export function ModbusTab() {
           <Badge variant="secondary">{KIND_LABELS[decoded.kind]}</Badge>
           <span className="text-foreground">{decoded.summary}</span>
         </div>
+        <ModbusFrameSchema
+          className="max-w-lg"
+          kind={decoded.kind === "response" ? "response" : "request"}
+          bytes={
+            parsed.bytes.length
+              ? bytesToHex(parsed.bytes).split(" ")
+              : undefined
+          }
+        />
         {decoded.error && (
           <p role="alert" className="text-xs text-destructive">
             {decoded.error}
@@ -158,26 +176,44 @@ export function ModbusTab() {
             <Input
               className="h-8"
               value={slaveRaw}
-              onChange={(e) => setSlaveRaw(e.target.value)}
+              onChange={(e) => setSlaveRaw(sanitizeInteger(e.target.value))}
               spellCheck={false}
+              inputMode="numeric"
             />
           </label>
-          <label className="flex flex-col gap-1">
+          <div className="flex flex-col gap-1">
             <span className="font-mono text-[0.65rem] text-muted-foreground">
               функция
             </span>
-            <select
-              className="h-8 w-full rounded-md border border-input bg-transparent px-2 font-mono text-sm outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
-              value={fn}
-              onChange={(e) => setFn(Number(e.target.value) as ModbusFunction)}
+            <Select
+              items={FN_OPTIONS.map((o) => ({
+                value: String(o.value),
+                label: o.label,
+              }))}
+              value={String(fn)}
+              onValueChange={(next) => {
+                if (next) setFn(Number(next) as ModbusFunction)
+              }}
             >
-              {FN_OPTIONS.map((o) => (
-                <option key={o.value} value={o.value}>
-                  {o.label}
-                </option>
-              ))}
-            </select>
-          </label>
+              <SelectTrigger
+                className="h-8 w-full font-mono text-sm"
+                aria-label="Функция Modbus"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {FN_OPTIONS.map((o) => (
+                  <SelectItem
+                    key={o.value}
+                    value={String(o.value)}
+                    className="font-mono text-xs"
+                  >
+                    {o.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
           <label className="flex flex-col gap-1">
             <span className="font-mono text-[0.65rem] text-muted-foreground">
               адрес (0–65535)
@@ -185,8 +221,9 @@ export function ModbusTab() {
             <Input
               className="h-8"
               value={addrRaw}
-              onChange={(e) => setAddrRaw(e.target.value)}
+              onChange={(e) => setAddrRaw(sanitizeInteger(e.target.value))}
               spellCheck={false}
+              inputMode="numeric"
             />
           </label>
           <label className="flex flex-col gap-1">
@@ -196,8 +233,9 @@ export function ModbusTab() {
             <Input
               className="h-8"
               value={valueRaw}
-              onChange={(e) => setValueRaw(e.target.value)}
+              onChange={(e) => setValueRaw(sanitizeInteger(e.target.value))}
               spellCheck={false}
+              inputMode="numeric"
             />
           </label>
         </div>

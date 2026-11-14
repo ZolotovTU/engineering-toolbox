@@ -112,7 +112,7 @@ const FEATURES: Feature[] = [
     icon: Calculator,
     index: "04 / calc",
     title: "Электронные калькуляторы",
-    description: "Ом, делитель, LED + Е24, RC и цветовая маркировка.",
+    description: "Ом, делитель, светодиод + E24, RC и цветовая маркировка.",
     span: "",
     preview: (
       <div className="flex items-center justify-between gap-2 rounded-lg border bg-muted/30 px-3 py-2 font-mono text-[0.6rem]">
@@ -133,7 +133,7 @@ export function LandingFeatures() {
               02 / Инструменты
             </div>
             <h2 className="mt-3 font-mono text-2xl font-medium tracking-[-0.03em] sm:text-3xl">
-              Четыре инструмента — один экран
+              Четыре инструмента в одном окне
             </h2>
             <p className="mt-3 text-balance text-muted-foreground">
               Вкладки сохраняют введённые данные при переключении, поэтому можно
@@ -141,7 +141,7 @@ export function LandingFeatures() {
             </p>
           </div>
           <div className="font-mono text-[0.65rem] text-muted-foreground">
-            4 модуля · 0 серверных вызовов
+            4 модуля · 0 запросов при расчёте
           </div>
         </div>
 

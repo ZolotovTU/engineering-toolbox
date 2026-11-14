@@ -7,13 +7,13 @@ import { LandingTrust } from "@/components/landing/trust"
 
 export default function Home() {
   return (
-    <div className="min-h-svh">
+    <main className="min-h-svh">
       <LandingHero />
       <LandingFeatures />
       <LandingTrust />
       <LandingPricing />
       <LandingCta />
       <LandingFooter />
-    </div>
+    </main>
   )
 }

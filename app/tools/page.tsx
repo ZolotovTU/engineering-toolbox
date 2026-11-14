@@ -20,7 +20,7 @@ export default function ToolsPage() {
       <div className="mb-4 flex items-start justify-between gap-4">
         <div>
           <h1 className="font-mono text-lg font-medium tracking-tight">
-            Инженерный комбайн
+            PROBE
           </h1>
           <p className="mt-1 font-mono text-[0.65rem] text-muted-foreground">
             4 модуля · локальный расчёт
