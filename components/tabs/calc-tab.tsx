@@ -38,6 +38,14 @@ import {
   type Result,
 } from "@/lib/calc"
 import { formatSIUnit, parseSI } from "@/lib/si"
+import {
+  CAPACITANCE_UNITS,
+  FREQUENCY_UNITS,
+  RESISTANCE_UNITS,
+  readValue,
+  unitFactor,
+  type Unit,
+} from "@/lib/units"
 
 type Parsed = { value: number | null; invalid: boolean }
 
@@ -46,6 +54,63 @@ function parseField(raw: string): Parsed {
   if (raw.trim() === "") return { value: null, invalid: false }
   const value = parseSI(raw)
   return { value, invalid: value === null }
+}
+
+/** Number input with a unit picker; the value is converted to base units. */
+function UnitField({
+  label,
+  units,
+  unit,
+  value,
+  onChange,
+  onUnitChange,
+}: {
+  label: string
+  units: Unit[]
+  unit: string
+  value: string
+  onChange: (value: string) => void
+  onUnitChange: (unit: string) => void
+}) {
+  const items = units.map((u) => ({ value: u.id, label: u.label }))
+
+  return (
+    <div className="flex flex-col gap-1">
+      <span className="font-mono text-[0.65rem] text-muted-foreground">
+        {label}
+      </span>
+      <div className="flex gap-1">
+        <Input
+          className="h-8 min-w-0 flex-1"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          spellCheck={false}
+          inputMode="decimal"
+        />
+        <Select
+          items={items}
+          value={unit}
+          onValueChange={(next) => {
+            if (next) onUnitChange(next)
+          }}
+        >
+          <SelectTrigger
+            className="h-8 w-20 shrink-0 font-mono text-xs"
+            aria-label={`${label}: единица измерения`}
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {units.map((u) => (
+              <SelectItem key={u.id} value={u.id} className="font-mono text-xs">
+                {u.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+    </div>
+  )
 }
 
 function Field({
@@ -195,12 +260,13 @@ export function CalcTab() {
     i: "",
     r: "250",
     p: "",
+    rUnit: "ohm",
   })
   const ohmParsed = useMemo(
     () => ({
       u: parseField(ohm.u),
       i: parseField(ohm.i),
-      r: parseField(ohm.r),
+      r: readValue(ohm.r, unitFactor(RESISTANCE_UNITS, ohm.rUnit ?? "ohm")),
       p: parseField(ohm.p),
     }),
     [ohm]
@@ -230,16 +296,24 @@ export function CalcTab() {
   )
   const [div, setDiv] = useStoredState("calc:div", {
     vin: "5",
-    r1: "10k",
-    r2: "10k",
+    r1: "10",
+    r2: "10",
     vout: "2.5",
+    r1Unit: "kohm",
+    r2Unit: "kohm",
   })
   const divResult = useMemo(() => {
     const vin = parseField(div.vin)
-    const r1 = parseField(div.r1)
+    const r1 = readValue(
+      div.r1,
+      unitFactor(RESISTANCE_UNITS, div.r1Unit ?? "kohm")
+    )
     if (vin.invalid || r1.invalid) return null
     if (divMode === "forward") {
-      const r2 = parseField(div.r2)
+      const r2 = readValue(
+        div.r2,
+        unitFactor(RESISTANCE_UNITS, div.r2Unit ?? "kohm")
+      )
       if (
         r2.invalid ||
         vin.value === null ||
@@ -282,14 +356,17 @@ export function CalcTab() {
   // 04 — RC filter
   const [rcMode, setRcMode] = useStoredState<RcMode>("calc:rc-mode", "fc")
   const [rc, setRc] = useStoredState("calc:rc", {
-    r: "1k",
-    c: "100n",
-    fc: "1.59k",
+    r: "1",
+    c: "100",
+    fc: "1.59",
+    rUnit: "kohm",
+    cUnit: "nf",
+    fcUnit: "khz",
   })
   const rcResult = useMemo(() => {
-    const r = parseField(rc.r)
-    const c = parseField(rc.c)
-    const fc = parseField(rc.fc)
+    const r = readValue(rc.r, unitFactor(RESISTANCE_UNITS, rc.rUnit ?? "kohm"))
+    const c = readValue(rc.c, unitFactor(CAPACITANCE_UNITS, rc.cUnit ?? "nf"))
+    const fc = readValue(rc.fc, unitFactor(FREQUENCY_UNITS, rc.fcUnit ?? "khz"))
     if (r.invalid || c.invalid || fc.invalid) return null
     if (rcMode === "fc") {
       if (r.value === null || c.value === null) return null
@@ -349,10 +426,13 @@ export function CalcTab() {
                 value={ohm.i}
                 onChange={(i) => setOhm((s) => ({ ...s, i }))}
               />
-              <Field
-                label="R (Ом)"
+              <UnitField
+                label="R"
+                units={RESISTANCE_UNITS}
+                unit={ohm.rUnit ?? "ohm"}
                 value={ohm.r}
                 onChange={(r) => setOhm((s) => ({ ...s, r }))}
+                onUnitChange={(rUnit) => setOhm((s) => ({ ...s, rUnit }))}
               />
               <Field
                 label="P (Вт)"
@@ -361,10 +441,10 @@ export function CalcTab() {
               />
             </div>
             <p className="font-mono text-[0.65rem] text-muted-foreground">
-              Заполните ровно два поля; поддержка 4.7k, 250, 20m.
+              Заполните ровно два поля. Единицы выбираются списком.
             </p>
             {ohmInvalid ? (
-              <Alert text="Не удалось разобрать значение: используйте 4.7k, 20m, 100n." />
+              <Alert text="Не удалось разобрать значение. Введите число, например 4,7." />
             ) : (
               <ResultBlock
                 result={ohmResult}
@@ -406,16 +486,22 @@ export function CalcTab() {
                 value={div.vin}
                 onChange={(vin) => setDiv((s) => ({ ...s, vin }))}
               />
-              <Field
-                label="R1 (Ом)"
+              <UnitField
+                label="R1"
+                units={RESISTANCE_UNITS}
+                unit={div.r1Unit ?? "kohm"}
                 value={div.r1}
                 onChange={(r1) => setDiv((s) => ({ ...s, r1 }))}
+                onUnitChange={(r1Unit) => setDiv((s) => ({ ...s, r1Unit }))}
               />
               {divMode === "forward" ? (
-                <Field
-                  label="R2 (Ом)"
+                <UnitField
+                  label="R2"
+                  units={RESISTANCE_UNITS}
+                  unit={div.r2Unit ?? "kohm"}
                   value={div.r2}
                   onChange={(r2) => setDiv((s) => ({ ...s, r2 }))}
+                  onUnitChange={(r2Unit) => setDiv((s) => ({ ...s, r2Unit }))}
                 />
               ) : (
                 <Field
@@ -529,20 +615,29 @@ export function CalcTab() {
               ))}
             </div>
             <div className="grid grid-cols-2 gap-2">
-              <Field
-                label="R (Ом)"
+              <UnitField
+                label="R"
+                units={RESISTANCE_UNITS}
+                unit={rc.rUnit ?? "kohm"}
                 value={rc.r}
                 onChange={(r) => setRc((s) => ({ ...s, r }))}
+                onUnitChange={(rUnit) => setRc((s) => ({ ...s, rUnit }))}
               />
-              <Field
-                label="C (Ф)"
+              <UnitField
+                label="C"
+                units={CAPACITANCE_UNITS}
+                unit={rc.cUnit ?? "nf"}
                 value={rc.c}
                 onChange={(c) => setRc((s) => ({ ...s, c }))}
+                onUnitChange={(cUnit) => setRc((s) => ({ ...s, cUnit }))}
               />
-              <Field
-                label="fc (Гц)"
+              <UnitField
+                label="fc"
+                units={FREQUENCY_UNITS}
+                unit={rc.fcUnit ?? "khz"}
                 value={rc.fc}
                 onChange={(fc) => setRc((s) => ({ ...s, fc }))}
+                onUnitChange={(fcUnit) => setRc((s) => ({ ...s, fcUnit }))}
               />
             </div>
             {rcMode === "fc" && (
@@ -583,7 +678,7 @@ export function CalcTab() {
               <Alert text={rcResult.error} />
             )}
             <p className="font-mono text-[0.65rem] text-muted-foreground">
-              fc = 1 / (2πRC); поддержка 1k, 100n, 1.59k.
+              fc = 1 / (2πRC). Единицы выбираются списком.
             </p>
           </div>
           <RcSchema highlight={rcMode} />

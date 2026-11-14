@@ -1,0 +1,54 @@
+// Unit catalogs for the calculators: the user types a number and picks a unit
+// from the list, instead of appending an SI suffix to the value.
+
+import { parseSI } from "./si"
+
+export interface Unit {
+  id: string
+  label: string
+  factor: number
+}
+
+export const RESISTANCE_UNITS: Unit[] = [
+  { id: "ohm", label: "Ом", factor: 1 },
+  { id: "kohm", label: "кОм", factor: 1e3 },
+  { id: "mohm", label: "МОм", factor: 1e6 },
+]
+
+export const CAPACITANCE_UNITS: Unit[] = [
+  { id: "pf", label: "пФ", factor: 1e-12 },
+  { id: "nf", label: "нФ", factor: 1e-9 },
+  { id: "uf", label: "мкФ", factor: 1e-6 },
+  { id: "mf", label: "мФ", factor: 1e-3 },
+  { id: "f", label: "Ф", factor: 1 },
+]
+
+export const FREQUENCY_UNITS: Unit[] = [
+  { id: "hz", label: "Гц", factor: 1 },
+  { id: "khz", label: "кГц", factor: 1e3 },
+  { id: "mhz", label: "МГц", factor: 1e6 },
+]
+
+export function unitFactor(units: Unit[], id: string | undefined): number {
+  return units.find((unit) => unit.id === id)?.factor ?? 1
+}
+
+/**
+ * Reads a number typed for a selected unit. Legacy values with an SI suffix
+ * ("4.7k", "100n") are still accepted so stored state keeps working; in that
+ * case the selected unit is ignored.
+ */
+export function readValue(
+  raw: string,
+  factor: number
+): { value: number | null; invalid: boolean } {
+  const trimmed = raw.trim()
+  if (trimmed === "") return { value: null, invalid: false }
+  if (/[a-zа-яёµ]/i.test(trimmed)) {
+    const legacy = parseSI(trimmed)
+    return { value: legacy, invalid: legacy === null }
+  }
+  const numeric = Number(trimmed.replace(",", "."))
+  if (!Number.isFinite(numeric)) return { value: null, invalid: true }
+  return { value: numeric * factor, invalid: false }
+}
