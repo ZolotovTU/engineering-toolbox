@@ -3,6 +3,13 @@
 import { useMemo } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { ToolPanel } from "@/components/tool-panel"
 import {
   DividerSchema,
@@ -134,30 +141,49 @@ function BandSelect({
   options: BandColor[]
   onChange: (value: BandColor) => void
 }) {
+  const items = options.map((c) => ({ value: c, label: DIGIT_LABELS[c] }))
+
   return (
-    <label className="flex flex-col gap-1">
+    <div className="flex flex-col gap-1">
       <span className="font-mono text-[0.65rem] text-muted-foreground">
         {label}
       </span>
-      <span className="flex items-center gap-1">
-        <span
-          aria-hidden
-          className="inline-block size-3 shrink-0 rounded-full border border-border"
-          style={{ backgroundColor: BAND_COLORS[value].hex }}
-        />
-        <select
-          className="h-8 w-full rounded-md border border-input bg-transparent px-2 font-mono text-xs outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
-          value={value}
-          onChange={(e) => onChange(e.target.value as BandColor)}
+      <Select
+        items={items}
+        value={value}
+        onValueChange={(next) => {
+          if (next) onChange(next as BandColor)
+        }}
+      >
+        <SelectTrigger
+          className="h-8 w-full font-mono text-xs"
+          aria-label={label}
         >
+          <span className="flex items-center gap-2">
+            <span
+              aria-hidden
+              className="inline-block size-3 shrink-0 rounded-full border border-border"
+              style={{ backgroundColor: BAND_COLORS[value].hex }}
+            />
+            <SelectValue />
+          </span>
+        </SelectTrigger>
+        <SelectContent>
           {options.map((c) => (
-            <option key={c} value={c}>
-              {DIGIT_LABELS[c]}
-            </option>
+            <SelectItem key={c} value={c} className="font-mono text-xs">
+              <span className="flex items-center gap-2">
+                <span
+                  aria-hidden
+                  className="inline-block size-3 shrink-0 rounded-full border border-border"
+                  style={{ backgroundColor: BAND_COLORS[c].hex }}
+                />
+                {DIGIT_LABELS[c]}
+              </span>
+            </SelectItem>
           ))}
-        </select>
-      </span>
-    </label>
+        </SelectContent>
+      </Select>
+    </div>
   )
 }
 

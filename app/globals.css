@@ -139,11 +139,6 @@
   html.dark {
     color-scheme: dark;
   }
-  /* Native dropdown lists otherwise render white-on-white in dark mode. */
-  select option {
-    background-color: var(--popover);
-    color: var(--popover-foreground);
-  }
 }
 
 /* Motion reveals (landing only). Without JS the <noscript> rule in

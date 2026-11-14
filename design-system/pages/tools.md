@@ -109,7 +109,9 @@ main.max-w-3xl.p-6
 - Подпись всегда над полем: `font-mono text-[0.65rem] text-muted-foreground`.
 - Поля: `Input` / `Textarea` с моно-базой.
 - Hex-поля — `spellCheck={false}`, uppercase-байты через пробел.
-- Select — моно, `h-8`, focus-ring.
+- Select — Base UI (`components/ui/select.tsx`), моно, `h-8`, focus-ring;
+  выбранный пункт подсвечивается `bg-primary` + `text-primary-foreground`
+  с галочкой; цветные полосы показывают кружок цвета рядом с названием.
 - Ошибка: `<p role="alert" className="text-destructive text-xs">`.
 - Кнопки режимов (`hex` / `ASCII`) — `size="xs"`; активная — `default`,
   неактивная — `outline`.
