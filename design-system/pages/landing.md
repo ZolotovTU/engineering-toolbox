@@ -21,7 +21,7 @@ Pill-header (fixed)
 Hero (desktop: текст слева + 3D-плата справа)
   eyebrow → H1 → описание → CTA ×2 → преимущества
 AppPreview (по центру под hero)
-Bento «Четыре инструмента — один экран»
+Bento «Четыре инструмента в одном окне»
 Доверие «Почему этому можно верить» (факты, без отзывов)
 Цены / FAQ (что входит, чего нет)
 Заявка (CTA + форма или переход на /feedback)
@@ -50,27 +50,27 @@ Desktop-контейнер: `mx-auto grid w-full max-w-5xl gap-10 px-6 pt-32 pb-
 Фон: декоративная сетка 56×56 px, `var(--border)`, радиальная маска
 `ellipse 80% 60% at 50% 0%`, `aria-hidden`.
 
-| Элемент | Спецификация |
-|---|---|
-| Eyebrow | `font-mono text-[0.65rem] uppercase tracking-[0.18em] text-muted-foreground`, точка `bg-success` |
-| H1 | `font-mono text-4xl sm:text-5xl lg:text-6xl font-medium tracking-[-0.04em] text-balance`, max-w-xl |
-| Описание | `text-base sm:text-lg text-muted-foreground text-balance`, max-w-xl |
-| CTA primary | `Button size="lg" className="h-10 px-5 text-sm"` → `/tools` |
-| CTA secondary | `variant="outline"` → `#features` |
-| Выравнивание | mobile — центр, desktop — `lg:text-left` / `lg:justify-start` |
-| Преимущества | `font-mono text-[0.7rem] text-muted-foreground`, иконка `Check` в `text-success` |
+| Элемент       | Спецификация                                                                                       |
+| ------------- | -------------------------------------------------------------------------------------------------- |
+| Eyebrow       | `font-mono text-[0.65rem] uppercase tracking-[0.18em] text-muted-foreground`, точка `bg-success`   |
+| H1            | `font-mono text-4xl sm:text-5xl lg:text-6xl font-medium tracking-[-0.04em] text-balance`, max-w-xl |
+| Описание      | `text-base sm:text-lg text-muted-foreground text-balance`, max-w-xl                                |
+| CTA primary   | `Button size="lg" className="h-10 px-5 text-sm"` → `/tools`                                        |
+| CTA secondary | `variant="outline"` → `#features`                                                                  |
+| Выравнивание  | mobile — центр, desktop — `lg:text-left` / `lg:justify-start`                                      |
+| Преимущества  | `font-mono text-[0.7rem] text-muted-foreground`, иконка `Check` в `text-success`                   |
 
 Текст:
 
-- H1: «Инженерный комбайн».
+- H1: PROBE.
 - Описание: «Декодер protobuf, контрольные суммы, разбор кадров Modbus RTU и
   электронные расчёты — в одном окне. Всё считается локально в браузере».
-- Преимущества: «Без регистрации», «Данные не покидают браузер»,
+- Преимущества: «Без регистрации», «Расчёты не уходят на сервер»,
   «Работает в тёмной теме».
 
 ## 5. AppPreview
 
-Декоративный мокап окна комбайна, `aria-hidden`, по центру под hero
+Декоративный мокап окна инструмента, `aria-hidden`, по центру под hero
 (`mx-auto w-full max-w-3xl`).
 
 - `rounded-2xl border bg-card shadow-xl shadow-foreground/5`.
@@ -110,16 +110,16 @@ Desktop-контейнер: `mx-auto grid w-full max-w-5xl gap-10 px-6 pt-32 pb-
 - микро-метка `02 / Инструменты`;
 - H2 `font-mono text-2xl sm:text-3xl tracking-[-0.03em]`;
 - описание `text-muted-foreground`;
-- метаданные `4 модуля · 0 серверных вызовов` моно 0.65 rem.
+- метаданные `4 модуля · 0 запросов при расчёте` моно 0.65 rem.
 
 Сетка: `grid gap-4 sm:grid-cols-2 lg:auto-rows-[minmax(11rem,auto)] lg:grid-cols-4`.
 
-| Карточка | Span | Превью |
-|---|---|---|
-| Protobuf | `sm:col-span-2 lg:row-span-2` | три строки hex → интерпретация |
-| CRC | `sm:col-span-2` | три алгоритма + BE/LE |
-| Modbus RTU | — | кадр + `CRC OK` |
-| Калькуляторы | — | `5 В / 250 Ом → 20 мА` |
+| Карточка     | Span                          | Превью                         |
+| ------------ | ----------------------------- | ------------------------------ |
+| Protobuf     | `sm:col-span-2 lg:row-span-2` | три строки hex → интерпретация |
+| CRC          | `sm:col-span-2`               | три алгоритма + BE/LE          |
+| Modbus RTU   | —                             | кадр + `CRC OK`                |
+| Калькуляторы | —                             | `5 В / 250 Ом → 20 мА`         |
 
 Анатомия карточки:
 
@@ -190,12 +190,12 @@ Desktop-контейнер: `mx-auto grid w-full max-w-5xl gap-10 px-6 pt-32 pb-
 
 ## 8. Адаптив
 
-| Ширина | Поведение |
-|---|---|
-| 375 | H1 `text-4xl`, текст по центру, 3D скрыт, bento 1 колонка, AppPreview показывает алгоритм + LE |
-| 640 | bento 2 колонки, Protobuf и CRC на всю ширину, AppPreview показывает BE + LE |
-| 1024 | hero 2 колонки, 3D-плата справа, bento 4 колонки, Protobuf 2×2 |
-| 1440 | контент ограничен `max-w-5xl`, лишнее — воздух |
+| Ширина | Поведение                                                                                      |
+| ------ | ---------------------------------------------------------------------------------------------- |
+| 375    | H1 `text-4xl`, текст по центру, 3D скрыт, bento 1 колонка, AppPreview показывает алгоритм + LE |
+| 640    | bento 2 колонки, Protobuf и CRC на всю ширину, AppPreview показывает BE + LE                   |
+| 1024   | hero 2 колонки, 3D-плата справа, bento 4 колонки, Protobuf 2×2                                 |
+| 1440   | контент ограничен `max-w-5xl`, лишнее — воздух                                                 |
 
 ## 9. Доступность
 

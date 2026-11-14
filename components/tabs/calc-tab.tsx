@@ -379,7 +379,7 @@ export function CalcTab() {
           )}
         </div>
         {divResult === null ? (
-          <Alert text="Проверьте значения: нужны числа в SI-нотации." />
+          <Alert text="Заполните нужные поля числами вида 4.7k, 100n." />
         ) : divResult.ok ? (
           divMode === "forward" ? (
             <div className="flex flex-col">
@@ -442,7 +442,7 @@ export function CalcTab() {
           />
         </div>
         {ledResult === null ? (
-          <Alert text="Проверьте значения: нужны числа в SI-нотации." />
+          <Alert text="Заполните нужные поля числами вида 4.7k, 100n." />
         ) : (
           <ResultBlock
             result={ledResult}
@@ -491,7 +491,7 @@ export function CalcTab() {
           </span>
         )}
         {rcResult === null ? (
-          <Alert text="Недостаточно данных или неверный формат." />
+          <Alert text="Заполните нужные поля числами вида 1k, 100n, 1.59k." />
         ) : rcResult.ok && rcMode === "fc" ? (
           <div className="flex flex-col">
             <Row

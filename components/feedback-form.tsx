@@ -44,7 +44,7 @@ function mailtoHref(kind: Kind, message: string, contact: string): string {
     .join("\n")
     .trim()
   return `mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent(
-    `Инженерный комбайн · ${kindLabel(kind)}`
+    `PROBE · ${kindLabel(kind)}`
   )}&body=${encodeURIComponent(body)}`
 }
 
@@ -67,7 +67,7 @@ export function FeedbackForm() {
     event.preventDefault()
     const trimmed = message.trim()
     if (trimmed.length < MIN_MESSAGE) {
-      setFieldError(`Опишите в ${MIN_MESSAGE}–${MAX_MESSAGE} символах`)
+      setFieldError(`Опишите проблему: ${MIN_MESSAGE}–${MAX_MESSAGE} символов`)
       return
     }
     if (trimmed.length > MAX_MESSAGE) {
@@ -87,8 +87,8 @@ export function FeedbackForm() {
         },
         body: JSON.stringify({
           access_key: WEB3FORMS_KEY,
-          subject: `Инженерный комбайн · ${kindLabel(kind)}`,
-          from_name: "Инженерный комбайн",
+          subject: `PROBE · ${kindLabel(kind)}`,
+          from_name: "PROBE",
           kind: kindLabel(kind),
           message: trimmed,
           contact: contact.trim() || "не указан",

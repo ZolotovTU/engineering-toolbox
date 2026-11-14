@@ -2,7 +2,7 @@
 
 Scratch-репозиторий: песочница для экспериментов, не продуктовый код.
 
-Текущее содержимое: «Инженерный комбайн» — локальный веб-инструмент для
+Текущее содержимое: PROBE — локальный веб-инструмент для
 разработчиков/электронщиков (protobuf wire decoder, CRC, Modbus RTU,
 электронные калькуляторы) — см. `TZ.md`. Плюс лендинг, дизайн-система и
 подключённые UI-скиллы.
@@ -17,9 +17,8 @@ production UI): лендинг из пяти экранов, форма обра
 - `engineering-toolbox/` — приложение Next.js 16 (App Router) + React 19 +
   TypeScript, Tailwind v4, shadcn/ui (`base-mira`, baseColor `mist`, Base UI,
   lucide).
-- `/` — лендинг (`components/landing/`), `/tools` — комбайн (`ToolHub`),
-  `/feedback` — форма обратной связи (MVP),
-  `/veil-preview` — исходный блок Tailark Veil для сравнения.
+- `/` — лендинг (`components/landing/`), `/tools` — инструмент (`ToolHub`),
+  `/feedback` — форма обратной связи (MVP).
 - `DESIGN.md` — краткий обзор дизайн-системы.
 - `engineering-toolbox/design-system/` — детальная система: `MASTER.md`,
   `pages/landing.md`, `pages/tools.md`, `tokens.json`.
@@ -160,3 +159,13 @@ production UI): лендинг из пяти экранов, форма обра
 - Vercel Hobby — только некоммерческое использование.
 - В корне `engineering-toolbox/` может остаться временный `check-crc-tmp.mjs`;
   он в `.git/info/exclude` и в коммиты не попадает.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->

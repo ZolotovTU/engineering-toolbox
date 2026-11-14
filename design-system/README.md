@@ -1,4 +1,4 @@
-# Design System — Engineering Toolbox
+# Design System — PROBE
 
 Рабочая дизайн-система проекта. Иерархия правил:
 
@@ -18,7 +18,7 @@ design-system/
 ├── tokens.json          машиночитаемые токены
 └── pages/
     ├── landing.md       лендинг `/`
-    └── tools.md         комбайн `/tools`
+    └── tools.md         инструмент `/tools`
 ```
 
 ## Как пользоваться

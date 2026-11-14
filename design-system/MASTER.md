@@ -1,16 +1,16 @@
 # MASTER — глобальная дизайн-система
 
-**Проект:** Инженерный комбайн (Engineering Toolbox)
+**Проект:** PROBE
 **Версия:** 1.1
 **Обновлено:** 2026-11-14
-**Область:** лендинг `/`, комбайн `/tools`, форма `/feedback`
+**Область:** лендинг `/`, инструмент `/tools`, форма `/feedback`
 
 ## 1. Контекст
 
 Локальный веб-инструмент для embedded-разработчиков и электронщиков:
 protobuf wire decoder, CRC/контрольные суммы, разбор кадров Modbus RTU,
-электронные калькуляторы. Без регистрации, без сервера, данные не покидают
-браузер.
+электронные калькуляторы. Без регистрации. Расчёты идут в браузере; на сервер
+уходит только то, что пользователь сам отправит через форму обратной связи.
 
 Отсюда характер интерфейса:
 
@@ -23,23 +23,23 @@ protobuf wire decoder, CRC/контрольные суммы, разбор ка�
 
 **Terminal Precision + Bento**
 
-| Параметр | Значение |
-|---|---|
-| Базовый стиль | Minimalism & Swiss Style |
-| Вторичный | Bento Box Grid (только лендинг) |
-| Variance | 4/10 — balanced |
-| Motion | 2/10 — subtle |
-| Density | 6/10 — лендинг; 8/10 — комбайн |
+| Параметр      | Значение                          |
+| ------------- | --------------------------------- |
+| Базовый стиль | Minimalism & Swiss Style          |
+| Вторичный     | Bento Box Grid (только лендинг)   |
+| Variance      | 4/10 — balanced                   |
+| Motion        | 2/10 — subtle                     |
+| Density       | 6/10 — лендинг; 8/10 — инструмент |
 
 Отличия от дефолта `ui-ux-pro-max` и причины:
 
-| Дефолт скилла | В проекте | Причина |
-|---|---|---|
-| Dark Mode (OLED), light не рекомендуется | Light + dark равноправны | Инструмент должен работать в обеих темах |
-| Primary — slate, accent — green | Primary — emerald, accent совпадает | Сохранён существующий бренд проекта |
-| Body — IBM Plex Sans | Body — Roboto | Уже подключён, поддерживает кириллицу, не раздувает бандл |
-| GSAP scroll reveal | Motion для секций + GSAP в hero | Motion покрывает 90 % случаев, GSAP — только сцена заголовка; всё под `prefers-reduced-motion` |
-| Паттерн FAQ/Documentation | Product Demo + Features | Лендинг показывает продукт, а не базу знаний |
+| Дефолт скилла                            | В проекте                           | Причина                                                                                        |
+| ---------------------------------------- | ----------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Dark Mode (OLED), light не рекомендуется | Light + dark равноправны            | Инструмент должен работать в обеих темах                                                       |
+| Primary — slate, accent — green          | Primary — emerald, accent совпадает | Сохранён существующий бренд проекта                                                            |
+| Body — IBM Plex Sans                     | Body — Roboto                       | Уже подключён, поддерживает кириллицу, не раздувает бандл                                      |
+| GSAP scroll reveal                       | Motion для секций + GSAP в hero     | Motion покрывает 90 % случаев, GSAP — только сцена заголовка; всё под `prefers-reduced-motion` |
+| Паттерн FAQ/Documentation                | Product Demo + Features             | Лендинг показывает продукт, а не базу знаний                                                   |
 
 ## 3. Принципы
 
@@ -74,36 +74,36 @@ primitive  →  semantic  →  component
 
 ### Primitive
 
-| Токен | OKLCH | Роль |
-|---|---|---|
-| `emerald-600` | `oklch(0.508 0.118 165.612)` | primary в light |
-| `emerald-700` | `oklch(0.432 0.095 166.913)` | primary в dark |
-| `emerald-400` | `oklch(0.696 0.17 162.48)` | success в dark |
-| `slate-950` | `oklch(0.148 0.004 228.8)` | foreground light / background dark |
-| `slate-50` | `oklch(0.987 0.002 197.1)` | foreground dark |
-| `slate-500` | `oklch(0.56 0.021 213.5)` | muted foreground light |
-| `red-600` | `oklch(0.577 0.245 27.325)` | destructive light |
-| `red-400` | `oklch(0.704 0.191 22.216)` | destructive dark |
+| Токен         | OKLCH                        | Роль                               |
+| ------------- | ---------------------------- | ---------------------------------- |
+| `emerald-600` | `oklch(0.508 0.118 165.612)` | primary в light                    |
+| `emerald-700` | `oklch(0.432 0.095 166.913)` | primary в dark                     |
+| `emerald-400` | `oklch(0.696 0.17 162.48)`   | success в dark                     |
+| `slate-950`   | `oklch(0.148 0.004 228.8)`   | foreground light / background dark |
+| `slate-50`    | `oklch(0.987 0.002 197.1)`   | foreground dark                    |
+| `slate-500`   | `oklch(0.56 0.021 213.5)`    | muted foreground light             |
+| `red-600`     | `oklch(0.577 0.245 27.325)`  | destructive light                  |
+| `red-400`     | `oklch(0.704 0.191 22.216)`  | destructive dark                   |
 
 ### Semantic
 
-| Токен | Light | Dark |
-|---|---|---|
-| `--background` | `oklch(1 0 0)` | `oklch(0.148 0.004 228.8)` |
-| `--foreground` | `oklch(0.148 0.004 228.8)` | `oklch(0.987 0.002 197.1)` |
-| `--card` | `oklch(1 0 0)` | `oklch(0.218 0.008 223.9)` |
-| `--card-foreground` | `oklch(0.148 0.004 228.8)` | `oklch(0.987 0.002 197.1)` |
-| `--primary` | `oklch(0.508 0.118 165.612)` | `oklch(0.432 0.095 166.913)` |
+| Токен                  | Light                        | Dark                         |
+| ---------------------- | ---------------------------- | ---------------------------- |
+| `--background`         | `oklch(1 0 0)`               | `oklch(0.148 0.004 228.8)`   |
+| `--foreground`         | `oklch(0.148 0.004 228.8)`   | `oklch(0.987 0.002 197.1)`   |
+| `--card`               | `oklch(1 0 0)`               | `oklch(0.218 0.008 223.9)`   |
+| `--card-foreground`    | `oklch(0.148 0.004 228.8)`   | `oklch(0.987 0.002 197.1)`   |
+| `--primary`            | `oklch(0.508 0.118 165.612)` | `oklch(0.432 0.095 166.913)` |
 | `--primary-foreground` | `oklch(0.979 0.021 166.113)` | `oklch(0.979 0.021 166.113)` |
-| `--success` | `oklch(0.508 0.118 165.612)` | `oklch(0.696 0.17 162.48)` |
+| `--success`            | `oklch(0.508 0.118 165.612)` | `oklch(0.696 0.17 162.48)`   |
 | `--success-foreground` | `oklch(0.262 0.051 172.552)` | `oklch(0.262 0.051 172.552)` |
-| `--secondary` | `oklch(0.967 0.001 286.375)` | `oklch(0.274 0.006 286.033)` |
-| `--muted` | `oklch(0.963 0.002 197.1)` | `oklch(0.275 0.011 216.9)` |
-| `--muted-foreground` | `oklch(0.56 0.021 213.5)` | `oklch(0.723 0.014 214.4)` |
-| `--border` | `oklch(0.925 0.005 214.3)` | `oklch(1 0 0 / 10%)` |
-| `--input` | `oklch(0.925 0.005 214.3)` | `oklch(1 0 0 / 15%)` |
-| `--ring` | `oklch(0.723 0.014 214.4)` | `oklch(0.56 0.021 213.5)` |
-| `--destructive` | `oklch(0.577 0.245 27.325)` | `oklch(0.704 0.191 22.216)` |
+| `--secondary`          | `oklch(0.967 0.001 286.375)` | `oklch(0.274 0.006 286.033)` |
+| `--muted`              | `oklch(0.963 0.002 197.1)`   | `oklch(0.275 0.011 216.9)`   |
+| `--muted-foreground`   | `oklch(0.56 0.021 213.5)`    | `oklch(0.723 0.014 214.4)`   |
+| `--border`             | `oklch(0.925 0.005 214.3)`   | `oklch(1 0 0 / 10%)`         |
+| `--input`              | `oklch(0.925 0.005 214.3)`   | `oklch(1 0 0 / 15%)`         |
+| `--ring`               | `oklch(0.723 0.014 214.4)`   | `oklch(0.56 0.021 213.5)`    |
+| `--destructive`        | `oklch(0.577 0.245 27.325)`  | `oklch(0.704 0.191 22.216)`  |
 
 ### Правила
 
@@ -116,17 +116,17 @@ primitive  →  semantic  →  component
 
 ## 6. Типографика
 
-| Роль | Шрифт | Классы | Размер (rem до масштаба) |
-|---|---|---|---|
-| Display | JetBrains Mono 500 | `font-mono text-4xl sm:text-5xl lg:text-6xl tracking-[-0.04em]` | 2.25 / 3 / 3.75 |
-| H2 | JetBrains Mono 500 | `font-mono text-2xl sm:text-3xl tracking-[-0.03em]` | 1.5 / 1.875 |
-| Panel title | JetBrains Mono 500 | `font-mono text-[0.7rem] tracking-wide` | 0.7 |
-| Micro label | JetBrains Mono 400/500 | `font-mono text-[0.6rem] uppercase tracking-[0.18em]` | 0.6 |
-| Table head | JetBrains Mono 400 | `font-mono text-[0.6rem] uppercase tracking-[0.12em]` | 0.6 |
-| Body | Roboto 400 | `text-sm` / `text-base` | 0.875 / 1 |
-| Data | JetBrains Mono 400 | `font-mono text-xs` | 0.75 |
-| Button | JetBrains Mono 500 | база `Button` | 0.75 |
-| CTA | JetBrains Mono 500 | `text-sm` + `h-10 px-5` | 0.875 |
+| Роль        | Шрифт                  | Классы                                                          | Размер (rem до масштаба) |
+| ----------- | ---------------------- | --------------------------------------------------------------- | ------------------------ |
+| Display     | JetBrains Mono 500     | `font-mono text-4xl sm:text-5xl lg:text-6xl tracking-[-0.04em]` | 2.25 / 3 / 3.75          |
+| H2          | JetBrains Mono 500     | `font-mono text-2xl sm:text-3xl tracking-[-0.03em]`             | 1.5 / 1.875              |
+| Panel title | JetBrains Mono 500     | `font-mono text-[0.7rem] tracking-wide`                         | 0.7                      |
+| Micro label | JetBrains Mono 400/500 | `font-mono text-[0.6rem] uppercase tracking-[0.18em]`           | 0.6                      |
+| Table head  | JetBrains Mono 400     | `font-mono text-[0.6rem] uppercase tracking-[0.12em]`           | 0.6                      |
+| Body        | Roboto 400             | `text-sm` / `text-base`                                         | 0.875 / 1                |
+| Data        | JetBrains Mono 400     | `font-mono text-xs`                                             | 0.75                     |
+| Button      | JetBrains Mono 500     | база `Button`                                                   | 0.75                     |
+| CTA         | JetBrains Mono 500     | `text-sm` + `h-10 px-5`                                         | 0.875                    |
 
 - `html { font-size: 120% }` — эффективный размер = rem × 1.2.
 - Длинные абзацы — только Roboto.
@@ -137,27 +137,27 @@ primitive  →  semantic  →  component
 
 ### Spacing
 
-| Токен | rem | px (до масштаба) | Использование |
-|---|---|---|---|
-| `space-1` | 0.25 | 4 | Иконка ↔ текст |
-| `space-2` | 0.5 | 8 | Инлайн-группы |
-| `space-3` | 0.75 | 12 | Гэп внутри панели |
-| `space-4` | 1 | 16 | Панели, карточки |
-| `space-5` | 1.25 | 20 | Карточки лендинга |
-| `space-6` | 1.5 | 24 | Крупные блоки |
-| `space-10` | 2.5 | 40 | Отступ до сетки фич |
-| `space-20` | 5 | 80 | Вертикаль секций лендинга |
+| Токен      | rem  | px (до масштаба) | Использование             |
+| ---------- | ---- | ---------------- | ------------------------- |
+| `space-1`  | 0.25 | 4                | Иконка ↔ текст            |
+| `space-2`  | 0.5  | 8                | Инлайн-группы             |
+| `space-3`  | 0.75 | 12               | Гэп внутри панели         |
+| `space-4`  | 1    | 16               | Панели, карточки          |
+| `space-5`  | 1.25 | 20               | Карточки лендинга         |
+| `space-6`  | 1.5  | 24               | Крупные блоки             |
+| `space-10` | 2.5  | 40               | Отступ до сетки фич       |
+| `space-20` | 5    | 80               | Вертикаль секций лендинга |
 
 ### Radii
 
-| Класс | Значение | Где |
-|---|---|---|
-| `rounded-sm` | 0.375rem | Ссылки, мелкие утилиты |
-| `rounded-md` | 0.5rem | Кнопки, поля, селект |
-| `rounded-lg` | 0.625rem | Вложенные блоки, превью |
-| `rounded-xl` | 0.875rem | Карточки, ToolPanel |
-| `rounded-2xl` | 1.125rem | Мокап окна |
-| `rounded-full` | 9999px | Бейджи, pill-header |
+| Класс          | Значение | Где                     |
+| -------------- | -------- | ----------------------- |
+| `rounded-sm`   | 0.375rem | Ссылки, мелкие утилиты  |
+| `rounded-md`   | 0.5rem   | Кнопки, поля, селект    |
+| `rounded-lg`   | 0.625rem | Вложенные блоки, превью |
+| `rounded-xl`   | 0.875rem | Карточки, ToolPanel     |
+| `rounded-2xl`  | 1.125rem | Мокап окна              |
+| `rounded-full` | 9999px   | Бейджи, pill-header     |
 
 ### Тени
 
@@ -168,33 +168,33 @@ primitive  →  semantic  →  component
 
 ## 8. Сетка и layout
 
-| Область | Правило |
-|---|---|
-| Лендинг | `max-w-5xl`, `px-6`, секции `py-20` |
-| Hero | `pt-32 pb-20`, контент по центру, сетка-фон 56 px |
-| Bento | `sm:grid-cols-2 lg:grid-cols-4`, `gap-4`, `auto-rows minmax(11rem,auto)` |
-| Комбайн | `max-w-3xl`, `p-6` |
-| Вкладки (desktop) | вертикально, `w-44`, `gap-4` |
-| Вкладки (mobile) | горизонтально, scrollable, над контентом |
-| Панели | `p-4`, `gap-3` |
+| Область           | Правило                                                                  |
+| ----------------- | ------------------------------------------------------------------------ |
+| Лендинг           | `max-w-5xl`, `px-6`, секции `py-20`                                      |
+| Hero              | `pt-32 pb-20`, контент по центру, сетка-фон 56 px                        |
+| Bento             | `sm:grid-cols-2 lg:grid-cols-4`, `gap-4`, `auto-rows minmax(11rem,auto)` |
+| Инструмент        | `max-w-3xl`, `p-6`                                                       |
+| Вкладки (desktop) | вертикально, `w-44`, `gap-4`                                             |
+| Вкладки (mobile)  | горизонтально, scrollable, над контентом                                 |
+| Панели            | `p-4`, `gap-3`                                                           |
 
 ## 9. Компоненты
 
-| Компонент | Файл | Спецификация |
-|---|---|---|
-| Button | `components/ui/button.tsx` | `font-mono`, `rounded-md`, варианты default/outline/ghost/secondary, focus-ring |
-| Badge | `components/ui/badge.tsx` | `font-mono`, `rounded-full`, default/secondary/destructive |
-| Input | `components/ui/input.tsx` | `font-mono`, `h-7`, `rounded-md`, focus-ring |
-| Textarea | `components/ui/textarea.tsx` | `font-mono`, `rounded-md`, `min-h-16` |
-| Tabs | `components/ui/tabs.tsx` | вертикаль/горизонталь, keepMounted на панелях |
-| ToolPanel | `components/tool-panel.tsx` | `rounded-xl border bg-card p-4`, индекс + моно-заголовок |
-| Bento card | `components/landing/features.tsx` | `rounded-xl border bg-card p-5`, hover `border-foreground/20` |
-| Pill-header | `components/landing/hero.tsx` | fixed, `rounded-full`, backdrop-blur |
-| Data table | вкладки | `font-mono text-xs`, mono uppercase head, правые числа |
-| Status badge | Badge | `OK` → success, `BAD/FAIL` → destructive |
-| AppPreview | `components/landing/app-preview.tsx` | декоративный мокап, `aria-hidden` |
-| PcbVisual | `components/landing/pcb-visual.tsx` | декоративная 3D-плата, desktop-only, fallback PNG |
-| PcbModel | `components/landing/pcb-model.tsx` | R3F canvas: GLB + meshopt, пауза вне экрана |
+| Компонент    | Файл                                 | Спецификация                                                                    |
+| ------------ | ------------------------------------ | ------------------------------------------------------------------------------- |
+| Button       | `components/ui/button.tsx`           | `font-mono`, `rounded-md`, варианты default/outline/ghost/secondary, focus-ring |
+| Badge        | `components/ui/badge.tsx`            | `font-mono`, `rounded-full`, default/secondary/destructive                      |
+| Input        | `components/ui/input.tsx`            | `font-mono`, `h-7`, `rounded-md`, focus-ring                                    |
+| Textarea     | `components/ui/textarea.tsx`         | `font-mono`, `rounded-md`, `min-h-16`                                           |
+| Tabs         | `components/ui/tabs.tsx`             | вертикаль/горизонталь, keepMounted на панелях                                   |
+| ToolPanel    | `components/tool-panel.tsx`          | `rounded-xl border bg-card p-4`, индекс + моно-заголовок                        |
+| Bento card   | `components/landing/features.tsx`    | `rounded-xl border bg-card p-5`, hover `border-foreground/20`                   |
+| Pill-header  | `components/landing/hero.tsx`        | fixed, `rounded-full`, backdrop-blur                                            |
+| Data table   | вкладки                              | `font-mono text-xs`, mono uppercase head, правые числа                          |
+| Status badge | Badge                                | `OK` → success, `BAD/FAIL` → destructive                                        |
+| AppPreview   | `components/landing/app-preview.tsx` | декоративный мокап, `aria-hidden`                                               |
+| PcbVisual    | `components/landing/pcb-visual.tsx`  | декоративная 3D-плата, desktop-only, fallback PNG                               |
+| PcbModel     | `components/landing/pcb-model.tsx`   | R3F canvas: GLB + meshopt, пауза вне экрана                                     |
 
 ### Анатомия ToolPanel
 
@@ -220,7 +220,7 @@ primitive  →  semantic  →  component
   **не коммитить**.
 - Резервный источник: `resourse/Plate.stl` — ASCII STL без цветов, 37 МБ.
 - Пайплайн STEP: `occt-import-js` → GLB с материалами → `gltf-transform
-  optimize` (`--compress meshopt`, simplify 0.5, error 0.001, palette false).
+optimize` (`--compress meshopt`, simplify 0.5, error 0.001, palette false).
 - Результат: `public/models/pcb.glb` — 1.14 МБ, 75 678 треугольников,
   14 материалов.
 - Цвета: компоненты — из STEP; бесцветные оболочки классифицируются как
@@ -252,11 +252,11 @@ primitive  →  semantic  →  component
 
 Два уровня, оба обязаны уважать `prefers-reduced-motion`:
 
-| Уровень | Инструмент | Где | Параметры |
-|---|---|---|---|
-| Микро | CSS transitions | кнопки, ссылки, карточки | `color`/`border-color`/`opacity`, 150–250 мс |
-| Секции | `motion/react` | лендинг, reveal блоков | `once`, `amount 0.3`, `y ≤ 16 px`, 300–500 мс |
-| Сцена | `gsap` + `@gsap/react` | только текстовый блок hero | `SplitText` по строкам, `ScrollTrigger` параллакс ≤ 15 % |
+| Уровень | Инструмент             | Где                        | Параметры                                                |
+| ------- | ---------------------- | -------------------------- | -------------------------------------------------------- |
+| Микро   | CSS transitions        | кнопки, ссылки, карточки   | `color`/`border-color`/`opacity`, 150–250 мс             |
+| Секции  | `motion/react`         | лендинг, reveal блоков     | `once`, `amount 0.3`, `y ≤ 16 px`, 300–500 мс            |
+| Сцена   | `gsap` + `@gsap/react` | только текстовый блок hero | `SplitText` по строкам, `ScrollTrigger` параллакс ≤ 15 % |
 
 Правила:
 
@@ -303,7 +303,7 @@ primitive  →  semantic  →  component
 
 ## 16. Изменения
 
-| Дата | Версия | Что |
-|---|---|---|
-| 2026-11-10 | 1.0 | Первая версия: Terminal Precision + Bento, токены, компоненты, page-паттерны |
-| 2026-11-14 | 1.1 | MVP-рамка курса: Motion + GSAP вместо «без scroll-reveal», страница `/feedback`, область применения |
+| Дата       | Версия | Что                                                                                                 |
+| ---------- | ------ | --------------------------------------------------------------------------------------------------- |
+| 2026-11-10 | 1.0    | Первая версия: Terminal Precision + Bento, токены, компоненты, page-паттерны                        |
+| 2026-11-14 | 1.1    | MVP-рамка курса: Motion + GSAP вместо «без scroll-reveal», страница `/feedback`, область применения |

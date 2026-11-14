@@ -23,11 +23,11 @@ const fontMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "Инженерный комбайн",
-    template: "%s — Инженерный комбайн",
+    default: "PROBE",
+    template: "%s · PROBE",
   },
   description:
-    "Декодер protobuf, CRC-калькулятор, разбор кадров Modbus RTU и электронные калькуляторы в одном окне.",
+    "Hex, контрольные суммы, кадры Modbus RTU и электронные расчёты в одном окне. Локально, без регистрации.",
 }
 
 export default function RootLayout({

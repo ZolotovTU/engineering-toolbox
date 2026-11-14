@@ -5,7 +5,7 @@ import { Reveal } from "@/components/landing/reveal"
 const FACTS = [
   {
     icon: Globe,
-    label: "0 серверных вызовов",
+    label: "0 запросов при расчёте",
     text: "CRC, кадры Modbus, protobuf и расчёты считаются в браузере: рабочий hex-дамп не уходит на сервер.",
   },
   {
@@ -29,11 +29,11 @@ export function LandingTrust() {
             03 / Доверие
           </div>
           <h2 className="mt-3 font-mono text-2xl font-medium tracking-[-0.03em] sm:text-3xl">
-            Инженерный инструмент, а не демо
+            Что здесь действительно так
           </h2>
           <p className="mt-3 text-balance text-muted-foreground">
-            Ниже — только проверяемые факты о том, как устроен комбайн. Отзывов
-            и цифр «нам доверяют» здесь нет.
+            Ниже только проверяемые факты о том, как устроен PROBE. Отзывов и
+            цифр «нам доверяют» здесь нет.
           </p>
         </div>
 
