@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { ToolPanel } from "@/components/tool-panel"
+import { usePersistedInput } from "@/hooks/use-persisted"
 import { bytesToHex, parseDirtyHex } from "@/lib/hex"
 import {
   encodeRequest,
@@ -40,7 +41,7 @@ const KIND_LABELS: Record<ModbusKind, string> = {
 
 /** Modbus RTU inspector: frame parser with CRC check + request encoder. */
 export function ModbusTab() {
-  const [input, setInput] = useState(SAMPLES[0].hex)
+  const [input, setInput] = usePersistedInput("modbus", SAMPLES[0].hex)
   const [copied, setCopied] = useState<string | null>(null)
 
   // Encoder form state (kept as strings; parsed on use to allow "0x00" input).

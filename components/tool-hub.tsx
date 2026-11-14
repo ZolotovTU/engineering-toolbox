@@ -2,10 +2,16 @@
 
 import { useState, useSyncExternalStore } from "react"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Button } from "@/components/ui/button"
 import { ProtobufTab } from "@/components/tabs/protobuf-tab"
 import { CrcTab } from "@/components/tabs/crc-tab"
 import { ModbusTab } from "@/components/tabs/modbus-tab"
 import { CalcTab } from "@/components/tabs/calc-tab"
+import {
+  flushShareUrl,
+  useActiveTab,
+  writeActiveTab,
+} from "@/hooks/use-persisted"
 import { cn } from "@/lib/utils"
 
 const TABS = [
@@ -33,56 +39,82 @@ function getNarrowServerSnapshot() {
   return false
 }
 
+const isTabValue = (value: unknown): value is TabValue =>
+  typeof value === "string" && TABS.some((t) => t.value === value)
+
 /**
  * Hub with the four tool tabs. Desktop: vertical menu on the left, content on
  * the right. Mobile: horizontal scrollable menu above the content.
  * Panels are keepMounted so user input survives switching between tabs
- * (acceptance requirement).
+ * (acceptance requirement). The active tab and the per-tab input are mirrored
+ * into the URL so a calculation can be shared as a link.
  */
 export function ToolHub() {
-  const [active, setActive] = useState<TabValue>("protobuf")
+  const [shared, setShared] = useState(false)
+  const active = useActiveTab()
   const isNarrow = useSyncExternalStore(
     subscribeToNarrow,
     getNarrowSnapshot,
     getNarrowServerSnapshot
   )
 
+  async function share() {
+    flushShareUrl()
+    const url = new URL(window.location.href)
+    url.searchParams.set("tab", active)
+    try {
+      await navigator.clipboard.writeText(url.toString())
+      setShared(true)
+      setTimeout(() => setShared(false), 1200)
+    } catch {
+      // Clipboard API may be unavailable outside secure contexts.
+    }
+  }
+
   return (
-    <Tabs
-      orientation={isNarrow ? "horizontal" : "vertical"}
-      value={active}
-      onValueChange={(value) => {
-        if (typeof value === "string" && TABS.some((t) => t.value === value)) {
-          setActive(value as TabValue)
-        }
-      }}
-      className="gap-3 md:items-start md:gap-4"
-    >
-      <TabsList
-        aria-label="Инструменты"
-        className={cn(
-          "font-mono",
-          isNarrow ? "w-full overflow-x-auto" : "w-44 shrink-0"
-        )}
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center justify-between gap-2">
+        <p className="font-mono text-[0.65rem] text-muted-foreground">
+          Ввод сохраняется в браузере и в ссылке
+        </p>
+        <Button size="xs" variant="ghost" onClick={share}>
+          {shared ? "✓ ссылка скопирована" : "поделиться"}
+        </Button>
+      </div>
+      <Tabs
+        orientation={isNarrow ? "horizontal" : "vertical"}
+        value={active}
+        onValueChange={(value) => {
+          if (isTabValue(value)) writeActiveTab(value)
+        }}
+        className="gap-3 md:items-start md:gap-4"
       >
-        {TABS.map((t) => (
-          <TabsTrigger key={t.value} value={t.value}>
-            {t.label}
-          </TabsTrigger>
-        ))}
-      </TabsList>
-      <TabsContent value="protobuf" keepMounted className="min-w-0">
-        <ProtobufTab />
-      </TabsContent>
-      <TabsContent value="crc" keepMounted className="min-w-0">
-        <CrcTab />
-      </TabsContent>
-      <TabsContent value="modbus" keepMounted className="min-w-0">
-        <ModbusTab />
-      </TabsContent>
-      <TabsContent value="calc" keepMounted className="min-w-0">
-        <CalcTab />
-      </TabsContent>
-    </Tabs>
+        <TabsList
+          aria-label="Инструменты"
+          className={cn(
+            "font-mono",
+            isNarrow ? "w-full overflow-x-auto" : "w-44 shrink-0"
+          )}
+        >
+          {TABS.map((t) => (
+            <TabsTrigger key={t.value} value={t.value}>
+              {t.label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        <TabsContent value="protobuf" keepMounted className="min-w-0">
+          <ProtobufTab />
+        </TabsContent>
+        <TabsContent value="crc" keepMounted className="min-w-0">
+          <CrcTab />
+        </TabsContent>
+        <TabsContent value="modbus" keepMounted className="min-w-0">
+          <ModbusTab />
+        </TabsContent>
+        <TabsContent value="calc" keepMounted className="min-w-0">
+          <CalcTab />
+        </TabsContent>
+      </Tabs>
+    </div>
   )
 }

@@ -3,6 +3,7 @@ import Link from "next/link"
 import { Binary, Cable, Calculator, Hash, type LucideIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import { Reveal } from "@/components/landing/reveal"
 
 type Feature = {
   icon: LucideIcon
@@ -125,7 +126,7 @@ const FEATURES: Feature[] = [
 export function LandingFeatures() {
   return (
     <section id="features" className="border-t">
-      <div className="mx-auto w-full max-w-5xl px-6 py-20">
+      <Reveal className="mx-auto w-full max-w-5xl px-6 py-20">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-2xl">
             <div className="font-mono text-[0.65rem] tracking-[0.18em] text-muted-foreground uppercase">
@@ -183,7 +184,7 @@ export function LandingFeatures() {
             )
           )}
         </div>
-      </div>
+      </Reveal>
     </section>
   )
 }

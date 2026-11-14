@@ -1,17 +1,596 @@
 "use client"
 
-import { SiProbe } from "@/components/si-probe"
+import { useMemo } from "react"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
 import { ToolPanel } from "@/components/tool-panel"
+import { useStoredState } from "@/hooks/use-persisted"
+import {
+  BAND_COLORS,
+  DIGIT_COLORS,
+  MULTIPLIER_COLORS,
+  TOLERANCE_COLORS,
+  decodeResistorBands,
+  dividerForward,
+  dividerReverse,
+  ledResistor,
+  nearestE24,
+  rcCapacitance,
+  rcCutoff,
+  rcResistance,
+  solveOhm,
+  type BandColor,
+  type Result,
+} from "@/lib/calc"
+import { formatSIUnit, parseSI } from "@/lib/si"
 
-/** Electronics calculators — placeholder, uses the SI prefix utils demo. */
-export function CalcTab() {
+type Parsed = { value: number | null; invalid: boolean }
+
+/** Parses an SI value ("4.7k", "100n", "1k5"); empty input means "not set". */
+function parseField(raw: string): Parsed {
+  if (raw.trim() === "") return { value: null, invalid: false }
+  const value = parseSI(raw)
+  return { value, invalid: value === null }
+}
+
+function Field({
+  label,
+  value,
+  onChange,
+}: {
+  label: string
+  value: string
+  onChange: (value: string) => void
+}) {
   return (
-    <ToolPanel index="01" title="Калькуляторы">
-      <p className="text-xs text-muted-foreground">
-        Электронные калькуляторы — в разработке. Демо SI-суффиксов (k, M, m, u,
-        n, p):
-      </p>
-      <SiProbe />
-    </ToolPanel>
+    <label className="flex flex-col gap-1">
+      <span className="font-mono text-[0.65rem] text-muted-foreground">
+        {label}
+      </span>
+      <Input
+        className="h-8"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        spellCheck={false}
+      />
+    </label>
+  )
+}
+
+function Row({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex items-baseline justify-between gap-3 border-b border-border/30 py-1 font-mono text-xs">
+      <span className="text-muted-foreground">{label}</span>
+      <span className="text-foreground">{value}</span>
+    </div>
+  )
+}
+
+function Alert({ text }: { text: string }) {
+  return (
+    <p role="alert" className="text-xs text-destructive">
+      {text}
+    </p>
+  )
+}
+
+/** Single-line result of a calculation: rows or an error message. */
+function ResultBlock<T>({
+  result,
+  rows,
+}: {
+  result: Result<T>
+  rows: (value: T) => Array<[string, string]>
+}) {
+  if (!result.ok) return <Alert text={result.error} />
+  return (
+    <div className="flex flex-col">
+      {rows(result.value).map(([label, value]) => (
+        <Row key={label} label={label} value={value} />
+      ))}
+    </div>
+  )
+}
+
+const MODES = [
+  { value: "fc", label: "fc из R, C" },
+  { value: "c", label: "C из R, fc" },
+  { value: "r", label: "R из C, fc" },
+] as const
+
+type RcMode = (typeof MODES)[number]["value"]
+
+const DIGIT_LABELS: Record<BandColor, string> = {
+  black: "чёрный",
+  brown: "коричневый",
+  red: "красный",
+  orange: "оранжевый",
+  yellow: "жёлтый",
+  green: "зелёный",
+  blue: "синий",
+  violet: "фиолетовый",
+  gray: "серый",
+  white: "белый",
+  gold: "золотой",
+  silver: "серебряный",
+}
+
+function BandSelect({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string
+  value: BandColor
+  options: BandColor[]
+  onChange: (value: BandColor) => void
+}) {
+  return (
+    <label className="flex flex-col gap-1">
+      <span className="font-mono text-[0.65rem] text-muted-foreground">
+        {label}
+      </span>
+      <span className="flex items-center gap-1">
+        <span
+          aria-hidden
+          className="inline-block size-3 shrink-0 rounded-full border border-border"
+          style={{ backgroundColor: BAND_COLORS[value].hex }}
+        />
+        <select
+          className="h-8 w-full rounded-md border border-input bg-transparent px-2 font-mono text-xs outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
+          value={value}
+          onChange={(e) => onChange(e.target.value as BandColor)}
+        >
+          {options.map((c) => (
+            <option key={c} value={c}>
+              {DIGIT_LABELS[c]}
+            </option>
+          ))}
+        </select>
+      </span>
+    </label>
+  )
+}
+
+/** Five electronics calculators; all inputs accept SI notation. */
+export function CalcTab() {
+  // 01 — Ohm's law
+  const [ohm, setOhm] = useStoredState("calc:ohm", {
+    u: "5",
+    i: "",
+    r: "250",
+    p: "",
+  })
+  const ohmParsed = useMemo(
+    () => ({
+      u: parseField(ohm.u),
+      i: parseField(ohm.i),
+      r: parseField(ohm.r),
+      p: parseField(ohm.p),
+    }),
+    [ohm]
+  )
+  const ohmInvalid = Object.values(ohmParsed).some((p) => p.invalid)
+  const ohmResult = useMemo(
+    () =>
+      solveOhm({
+        u: ohmParsed.u.value,
+        i: ohmParsed.i.value,
+        r: ohmParsed.r.value,
+        p: ohmParsed.p.value,
+      }),
+    [ohmParsed]
+  )
+
+  // 02 — voltage divider
+  const [divMode, setDivMode] = useStoredState<"forward" | "reverse">(
+    "calc:div-mode",
+    "forward"
+  )
+  const [div, setDiv] = useStoredState("calc:div", {
+    vin: "5",
+    r1: "10k",
+    r2: "10k",
+    vout: "2.5",
+  })
+  const divResult = useMemo(() => {
+    const vin = parseField(div.vin)
+    const r1 = parseField(div.r1)
+    if (vin.invalid || r1.invalid) return null
+    if (divMode === "forward") {
+      const r2 = parseField(div.r2)
+      if (
+        r2.invalid ||
+        vin.value === null ||
+        r1.value === null ||
+        r2.value === null
+      ) {
+        return null
+      }
+      return dividerForward(vin.value, r1.value, r2.value)
+    }
+    const vout = parseField(div.vout)
+    if (
+      vout.invalid ||
+      vin.value === null ||
+      r1.value === null ||
+      vout.value === null
+    ) {
+      return null
+    }
+    return dividerReverse(vin.value, r1.value, vout.value)
+  }, [div, divMode])
+
+  // 03 — LED resistor
+  const [led, setLed] = useStoredState("calc:led", {
+    vin: "5",
+    vf: "2",
+    ifMa: "20",
+  })
+  const ledResult = useMemo(() => {
+    const vin = parseField(led.vin)
+    const vf = parseField(led.vf)
+    const ifMa = parseField(led.ifMa)
+    if (vin.invalid || vf.invalid || ifMa.invalid) return null
+    if (vin.value === null || vf.value === null || ifMa.value === null) {
+      return null
+    }
+    return ledResistor(vin.value, vf.value, ifMa.value)
+  }, [led])
+
+  // 04 — RC filter
+  const [rcMode, setRcMode] = useStoredState<RcMode>("calc:rc-mode", "fc")
+  const [rc, setRc] = useStoredState("calc:rc", {
+    r: "1k",
+    c: "100n",
+    fc: "1.59k",
+  })
+  const rcResult = useMemo(() => {
+    const r = parseField(rc.r)
+    const c = parseField(rc.c)
+    const fc = parseField(rc.fc)
+    if (r.invalid || c.invalid || fc.invalid) return null
+    if (rcMode === "fc") {
+      if (r.value === null || c.value === null) return null
+      return rcCutoff(r.value, c.value)
+    }
+    if (rcMode === "c") {
+      if (r.value === null || fc.value === null) return null
+      return rcCapacitance(r.value, fc.value)
+    }
+    if (c.value === null || fc.value === null) return null
+    return rcResistance(c.value, fc.value)
+  }, [rc, rcMode])
+
+  // 05 — resistor colour code
+  const [bandCount, setBandCount] = useStoredState<4 | 5>("calc:band-count", 4)
+  const [bands, setBands] = useStoredState<BandColor[]>("calc:bands", [
+    "yellow",
+    "violet",
+    "red",
+    "gold",
+  ])
+  const activeBands = useMemo(
+    () =>
+      bandCount === bands.length
+        ? bands
+        : bandCount === 4
+          ? (["yellow", "violet", "red", "gold"] as BandColor[])
+          : (["brown", "black", "black", "red", "brown"] as BandColor[]),
+    [bandCount, bands]
+  )
+  const bandResult = useMemo(
+    () => decodeResistorBands(activeBands),
+    [activeBands]
+  )
+
+  function setBand(index: number, color: BandColor) {
+    setBands((prev) => {
+      const next = (prev.length === bandCount ? prev : activeBands).slice()
+      next[index] = color
+      return next
+    })
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      <ToolPanel index="01" title="Закон Ома">
+        <div className="grid grid-cols-2 gap-2">
+          <Field
+            label="U (В)"
+            value={ohm.u}
+            onChange={(u) => setOhm((s) => ({ ...s, u }))}
+          />
+          <Field
+            label="I (А)"
+            value={ohm.i}
+            onChange={(i) => setOhm((s) => ({ ...s, i }))}
+          />
+          <Field
+            label="R (Ом)"
+            value={ohm.r}
+            onChange={(r) => setOhm((s) => ({ ...s, r }))}
+          />
+          <Field
+            label="P (Вт)"
+            value={ohm.p}
+            onChange={(p) => setOhm((s) => ({ ...s, p }))}
+          />
+        </div>
+        <p className="font-mono text-[0.65rem] text-muted-foreground">
+          Заполните ровно два поля; поддержка 4.7k, 250, 20m.
+        </p>
+        {ohmInvalid ? (
+          <Alert text="Не удалось разобрать значение: используйте 4.7k, 20m, 100n." />
+        ) : (
+          <ResultBlock
+            result={ohmResult}
+            rows={(v) => [
+              ["U", formatSIUnit(v.u, "В")],
+              ["I", formatSIUnit(v.i, "А")],
+              ["R", formatSIUnit(v.r, "Ом")],
+              ["P", formatSIUnit(v.p, "Вт")],
+            ]}
+          />
+        )}
+      </ToolPanel>
+
+      <ToolPanel index="02" title="Делитель напряжения">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <Button
+            size="xs"
+            variant={divMode === "forward" ? "default" : "outline"}
+            onClick={() => setDivMode("forward")}
+          >
+            Vout из R1, R2
+          </Button>
+          <Button
+            size="xs"
+            variant={divMode === "reverse" ? "default" : "outline"}
+            onClick={() => setDivMode("reverse")}
+          >
+            R2 из Vout
+          </Button>
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          <Field
+            label="Vin (В)"
+            value={div.vin}
+            onChange={(vin) => setDiv((s) => ({ ...s, vin }))}
+          />
+          <Field
+            label="R1 (Ом)"
+            value={div.r1}
+            onChange={(r1) => setDiv((s) => ({ ...s, r1 }))}
+          />
+          {divMode === "forward" ? (
+            <Field
+              label="R2 (Ом)"
+              value={div.r2}
+              onChange={(r2) => setDiv((s) => ({ ...s, r2 }))}
+            />
+          ) : (
+            <Field
+              label="Vout (В)"
+              value={div.vout}
+              onChange={(vout) => setDiv((s) => ({ ...s, vout }))}
+            />
+          )}
+        </div>
+        {divResult === null ? (
+          <Alert text="Проверьте значения: нужны числа в SI-нотации." />
+        ) : divResult.ok ? (
+          divMode === "forward" ? (
+            <div className="flex flex-col">
+              <Row
+                label="Vout"
+                value={formatSIUnit(
+                  (divResult.value as { vout: number }).vout,
+                  "В"
+                )}
+              />
+              <Row
+                label="ток"
+                value={formatSIUnit(
+                  (divResult.value as { current: number }).current,
+                  "А"
+                )}
+              />
+              <Row
+                label="P(R1)"
+                value={formatSIUnit(
+                  (divResult.value as { p1: number }).p1,
+                  "Вт"
+                )}
+              />
+              <Row
+                label="P(R2)"
+                value={formatSIUnit(
+                  (divResult.value as { p2: number }).p2,
+                  "Вт"
+                )}
+              />
+            </div>
+          ) : (
+            <Row
+              label="R2"
+              value={formatSIUnit((divResult.value as { r2: number }).r2, "Ом")}
+            />
+          )
+        ) : (
+          <Alert text={divResult.error} />
+        )}
+      </ToolPanel>
+
+      <ToolPanel index="03" title="Резистор для светодиода">
+        <div className="grid grid-cols-2 gap-2">
+          <Field
+            label="Vin (В)"
+            value={led.vin}
+            onChange={(vin) => setLed((s) => ({ ...s, vin }))}
+          />
+          <Field
+            label="Vf (В)"
+            value={led.vf}
+            onChange={(vf) => setLed((s) => ({ ...s, vf }))}
+          />
+          <Field
+            label="If (мА)"
+            value={led.ifMa}
+            onChange={(ifMa) => setLed((s) => ({ ...s, ifMa }))}
+          />
+        </div>
+        {ledResult === null ? (
+          <Alert text="Проверьте значения: нужны числа в SI-нотации." />
+        ) : (
+          <ResultBlock
+            result={ledResult}
+            rows={(v) => [
+              ["R расчётный", formatSIUnit(v.resistor, "Ом")],
+              ["E24", formatSIUnit(v.nearest, "Ом")],
+              ["P резистора", formatSIUnit(v.power, "Вт")],
+            ]}
+          />
+        )}
+      </ToolPanel>
+
+      <ToolPanel index="04" title="RC-фильтр">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {MODES.map((m) => (
+            <Button
+              key={m.value}
+              size="xs"
+              variant={rcMode === m.value ? "default" : "outline"}
+              onClick={() => setRcMode(m.value)}
+            >
+              {m.label}
+            </Button>
+          ))}
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          <Field
+            label="R (Ом)"
+            value={rc.r}
+            onChange={(r) => setRc((s) => ({ ...s, r }))}
+          />
+          <Field
+            label="C (Ф)"
+            value={rc.c}
+            onChange={(c) => setRc((s) => ({ ...s, c }))}
+          />
+          <Field
+            label="fc (Гц)"
+            value={rc.fc}
+            onChange={(fc) => setRc((s) => ({ ...s, fc }))}
+          />
+        </div>
+        {rcMode === "fc" && (
+          <span className="font-mono text-[0.65rem] text-muted-foreground">
+            Для fc заполните R и C.
+          </span>
+        )}
+        {rcResult === null ? (
+          <Alert text="Недостаточно данных или неверный формат." />
+        ) : rcResult.ok && rcMode === "fc" ? (
+          <div className="flex flex-col">
+            <Row
+              label="fc"
+              value={formatSIUnit((rcResult.value as { fc: number }).fc, "Гц")}
+            />
+            <Row
+              label="период"
+              value={formatSIUnit(
+                (rcResult.value as { period: number }).period,
+                "с"
+              )}
+            />
+          </div>
+        ) : rcResult.ok && rcMode === "c" ? (
+          <Row
+            label="C"
+            value={formatSIUnit((rcResult.value as { c: number }).c, "Ф")}
+          />
+        ) : rcResult.ok ? (
+          <Row
+            label="R"
+            value={formatSIUnit((rcResult.value as { r: number }).r, "Ом")}
+          />
+        ) : (
+          <Alert text={rcResult.error} />
+        )}
+        <p className="font-mono text-[0.65rem] text-muted-foreground">
+          fc = 1 / (2πRC); поддержка 1k, 100n, 1.59k.
+        </p>
+      </ToolPanel>
+
+      <ToolPanel index="05" title="Цветовая маркировка резистора">
+        <div className="flex items-center gap-1.5">
+          <Button
+            size="xs"
+            variant={bandCount === 4 ? "default" : "outline"}
+            onClick={() => setBandCount(4)}
+          >
+            4 полосы
+          </Button>
+          <Button
+            size="xs"
+            variant={bandCount === 5 ? "default" : "outline"}
+            onClick={() => setBandCount(5)}
+          >
+            5 полос
+          </Button>
+        </div>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {activeBands.map((color, index) => {
+            const isTolerance = index === bandCount - 1
+            const isMultiplier = index === bandCount - 2
+            return (
+              <BandSelect
+                key={index}
+                label={
+                  isTolerance
+                    ? "допуск"
+                    : isMultiplier
+                      ? "множитель"
+                      : `цифра ${index + 1}`
+                }
+                value={color}
+                options={
+                  isTolerance
+                    ? TOLERANCE_COLORS
+                    : isMultiplier
+                      ? MULTIPLIER_COLORS
+                      : DIGIT_COLORS
+                }
+                onChange={(next) => setBand(index, next)}
+              />
+            )
+          })}
+        </div>
+        {bandResult.ok ? (
+          <div className="flex flex-col">
+            <Row
+              label="номинал"
+              value={formatSIUnit(bandResult.value.ohms, "Ом")}
+            />
+            <Row
+              label="допуск"
+              value={
+                bandResult.value.tolerance === null
+                  ? "—"
+                  : `±${bandResult.value.tolerance} %`
+              }
+            />
+            <Row
+              label="E24"
+              value={formatSIUnit(nearestE24(bandResult.value.ohms), "Ом")}
+            />
+          </div>
+        ) : (
+          <Alert text={bandResult.error} />
+        )}
+      </ToolPanel>
+    </div>
   )
 }

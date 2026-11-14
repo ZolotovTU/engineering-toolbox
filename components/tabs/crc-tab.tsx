@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { ToolPanel } from "@/components/tool-panel"
+import { usePersistedInput } from "@/hooks/use-persisted"
 import { computeAll, runSelfTest, type SelfTestEntry } from "@/lib/crc"
 import { bytesToHex, parseDirtyHex } from "@/lib/hex"
 
@@ -15,7 +16,7 @@ const DEFAULT_HEX = "01 03 00 00 00 02"
 /** CRC/checksum calculator: 9 algorithms at once, LE/BE output, self-test. */
 export function CrcTab() {
   const [mode, setMode] = useState<Mode>("hex")
-  const [input, setInput] = useState(DEFAULT_HEX)
+  const [input, setInput] = usePersistedInput("crc", DEFAULT_HEX)
   const [copied, setCopied] = useState<string | null>(null)
   const [selfTest, setSelfTest] = useState<SelfTestEntry[] | null>(null)
 

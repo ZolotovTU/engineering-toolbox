@@ -1,5 +1,12 @@
+"use client"
+
+import { useRef } from "react"
 import Link from "next/link"
 import { ArrowRight, Check, Wrench } from "lucide-react"
+import { gsap } from "gsap"
+import { SplitText } from "gsap/SplitText"
+import { ScrollTrigger } from "gsap/ScrollTrigger"
+import { useGSAP } from "@gsap/react"
 
 import { AppPreview } from "@/components/landing/app-preview"
 import { PcbVisual } from "@/components/landing/pcb-visual"
@@ -12,8 +19,56 @@ const HIGHLIGHTS = [
 ]
 
 export function LandingHero() {
+  const root = useRef<HTMLElement>(null)
+
+  useGSAP(
+    () => {
+      gsap.registerPlugin(SplitText, ScrollTrigger)
+      const mm = gsap.matchMedia()
+
+      // Title: line-by-line mask reveal, any screen size.
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const split = SplitText.create(".hero-title", {
+          type: "lines",
+          mask: "lines",
+        })
+        gsap.from(split.lines, {
+          yPercent: 100,
+          opacity: 0,
+          duration: 0.7,
+          stagger: 0.08,
+          ease: "power3.out",
+        })
+        return () => split.revert()
+      })
+
+      // Parallax: desktop only, small offset so the copy never drifts away.
+      mm.add(
+        "(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
+        () => {
+          const tween = gsap.to(".hero-copy", {
+            yPercent: -12,
+            ease: "none",
+            scrollTrigger: {
+              trigger: root.current,
+              start: "top top",
+              end: "bottom top",
+              scrub: true,
+            },
+          })
+          return () => {
+            tween.kill()
+          }
+        }
+      )
+
+      return () => mm.revert()
+    },
+    { scope: root }
+  )
+
   return (
-    <section className="relative overflow-hidden">
+    <section ref={root} className="relative overflow-hidden">
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 -z-10"
@@ -56,13 +111,13 @@ export function LandingHero() {
       </header>
 
       <div className="mx-auto grid w-full max-w-5xl gap-10 px-6 pt-32 pb-12 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
-        <div className="text-center lg:text-left">
+        <div className="hero-copy text-center lg:text-left">
           <div className="inline-flex items-center gap-2 rounded-full border bg-card/60 px-3 py-1 font-mono text-[0.65rem] tracking-[0.18em] text-muted-foreground uppercase">
             <span className="size-1.5 rounded-full bg-success" />
             Protobuf · CRC · Modbus RTU · Калькуляторы
           </div>
 
-          <h1 className="mt-6 max-w-xl font-mono text-4xl font-medium tracking-[-0.04em] text-balance sm:text-5xl lg:text-6xl">
+          <h1 className="hero-title mt-6 max-w-xl font-mono text-4xl font-medium tracking-[-0.04em] text-balance sm:text-5xl lg:text-6xl">
             Инженерный комбайн
           </h1>
 

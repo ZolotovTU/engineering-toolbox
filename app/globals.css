@@ -135,3 +135,18 @@
     font-size: 120%;
     }
 }
+
+/* Motion reveals (landing only). Without JS the <noscript> rule in
+   app/layout.tsx wins; reduced-motion users always see static content. */
+.reveal {
+  will-change: opacity, transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    will-change: auto;
+  }
+}
