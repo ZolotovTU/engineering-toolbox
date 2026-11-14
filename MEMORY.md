@@ -1,0 +1,267 @@
+# MEMORY.md — память проекта
+
+Накопленный контекст для будущих сессий: решения, проверенные факты, статус.
+Обновлять по итогам каждой рабочей сессии (см. «Как обновлять» в конце).
+
+## Статус
+
+- 2026-11-03: каркас инициализирован — Next.js 16.4.3 + React 19.3.1 +
+  TypeScript + Tailwind v4 + shadcn/ui в `engineering-toolbox/` (переименован
+  из `next-app`); lint/typecheck чистые, dev-сервер проверен. Проект привязан
+  к VS Code (`.vscode/` в корне).
+- 2026-11-03: **этап 0 завершён** — хаб с вкладками (keepMounted), утилиты
+  hex/SI в `lib/`, чекпоинт пройден.
+- 2026-11-03: **этап 2 завершён** — вкладка Modbus RTU: `lib/modbus.ts`
+  (парсер 0x01–0x06 с CRC и исключениями, кодировщик запросов), UI с
+  векторами и формой. Следующий: этап 3 — калькуляторы.
+- 2026-11-05: подключён бесплатный реестр **Tailark OSS** — namespace
+  `@tailark-oss` в `engineering-toolbox/components.json`; CLI видит 259
+  элементов (Mist, Dusk, Veil), API-ключ не нужен.
+- 2026-11-05: установлена **Veil hero-section-5** — `components/hero-section-5.tsx`,
+  `components/logo.tsx`, отдельный `components/ui/veil-button.tsx` (глобальная
+  кнопка не перезаписана), превью `/veil-preview`. В `next.config.ts` добавлен
+  `images.remotePatterns` для `images.unsplash.com`. `@tailark/header-1`
+  недоступен без платного плана (401), но у hero-section-5 свой header.
+- 2026-11-05: **сделан лендинг на `/`**, комбайн перенесён на `/tools`
+  (`app/tools/page.tsx`). Лендинг — `components/landing/` (hero, features,
+  footer, декоративный мокап окна вместо скриншота), проектная изумрудная
+  тема и кнопки. `lang="ru"`, метаданные в `app/layout.tsx`. Исходный
+  Veil-блок оставлен на `/veil-preview` как референс.
+- 2026-11-10: установлен скилл **ui-ux-pro-max** (+ design, design-system,
+  ui-styling, brand, banner-design, slides) в `.opencode/skills/`; Python
+  3.13 работает через `python`. По его рекомендациям применён вариант
+  **Terminal Precision + Bento**: JetBrains Mono (latin+cyrillic) вместо
+  Geist Mono, mono-заголовки и метки, сетка вместо blur, bento-сетка фич
+  с мини-превью, изумруд только для CTA и статусов OK.
+- 2026-11-10: **стиль унифицирован** — `components/tool-panel.tsx` (нумерованные
+  секции во всех вкладках), mono-база у Button/Badge/Input/Textarea,
+  mono-меню вкладок, статус-чип `local · no server`, `role="alert"` у ошибок.
+  Создан `DESIGN.md` — единый источник правды по токенам, типографике и
+  паттернам страниц.
+- 2026-11-10: **сформирована дизайн-система** в
+  `engineering-toolbox/design-system/` — `MASTER.md`, `pages/landing.md`,
+  `pages/tools.md`, `tokens.json`; вкладки на <768 px переключаются на
+  горизонтальное меню с прокруткой (`useSyncExternalStore`).
+- 2026-11-10: проведена ревизия `AGENTS.md`: актуализированы маршруты,
+  дизайн-система, Tailark, UI-скиллы и обязательные проверки; `MEMORY.md`
+  синхронизирован с текущим состоянием.
+- 2026-11-10: в hero добавлена **3D-модель платы** (`Plate.stp` → цветной
+  GLB): two-column hero, `PcbVisual`/`PcbModel`, 1.14 МБ / 75 678 трис /
+  14 материалов, PNG-fallback 146 КБ; только desktop, пауза вне экрана.
+  Добавлены `occt-import-js`, `scripts/step-to-glb.mjs`, `model:pcb` и
+  токен `--success` для статусов OK.
+- 2026-11-14: **курс UX/UI → MVP.** Проведён аудит трёх уроков
+  (`C:\GitLocal\docs_course\ux_ui`) и ДЗ. Зафиксированы границы: MVP =
+  комбайн v1 (CRC + Modbus + калькуляторы + protobuf) + лендинг 5 экранов +
+  форма обратной связи + share-link + публичная ссылка. Обновлены `TZ.md`
+  (раздел «MVP и сдача курса», адаптив и деплой переведены из «не целей» в
+  цели), `PLAN.md` (этапы 6–9, этапы 3–4 помечены блокерами MVP), `AGENTS.md`.
+  Решения: хостинг — **Vercel** (резерв TimeWeb), анимации — **Motion для
+  секций + GSAP в hero** (Spline не берём — свой STEP→GLB сильнее).
+- 2026-11-14: **MVP собран.** Вкладки 3 и 4 закрыты: `lib/calc.ts`
+  (Ом/делитель/LED+E24/RC/цветовые полосы, SI-ввод) и `lib/protobuf.ts`
+  (wire types 0/1/2/5, группы, BigInt, ошибки со смещением). Share-link и
+  persist — `hooks/use-persisted.ts` на `useSyncExternalStore` (React
+  Compiler в Next 16 запрещает `setState` в эффекте). Лендинг расширен до
+  пяти экранов (`trust`, `pricing`, `cta`), добавлены `/feedback` и
+  `app/api/feedback/route.ts` (Telegram, honeypot, rate limit 5/10 мин).
+  Моушн: `Reveal` на Motion, GSAP `SplitText` + `ScrollTrigger` в hero,
+  reduced-motion и no-JS закрыты CSS/noscript. Обновлены README,
+  `.env.example`, `design-system/pages/feedback.md`.
+- 2026-11-14: **проверки и коммиты.** `lint` / `typecheck` / `build` чистые;
+  Playwright-прогон (Python) — 60+ проверок: share-link, persist, 4 вкладки,
+  лендинг, FAQ, форма (валидация, honeypot, 400/503), 375 px, обе темы,
+  reduced-motion, no-JS. Коммиты: `0c39036` (MVP-код), `ddc4a45` (документы).
+  Осталось: репозиторий GitHub + Vercel (нужны аккаунт и `gh`/`vercel`).
+- 2026-11-14: **production live** — `https://engineering-toolbox-livid.vercel.app`
+  (GitLab → Vercel, root `./`); 23/23 браузерных проверок на проде.
+  Форма переведена на **Web3Forms** (ключ `66f10bef-…` в компоненте),
+  серверный роут удалён. Документы проекта (`TZ`, `PLAN`, `DESIGN`, `MEMORY`,
+  `AGENTS`) перенесены из корня воркспейса внутрь репозитория и попадают в
+  сдачу. Ветка `main` = production.
+
+## Решения и причины
+
+- **Смена стека** (решение пользователя): со ванильного HTML по `file://` на
+  Next.js + shadcn. Инициализация:
+  `npx shadcn@latest init --preset bhjI3wY9i --template next`; для
+  неинтерактивного запуска нужны флаги `--yes --no-monorepo -n next-app`
+  (без `-n` CLI зависает на вопросе имени при закрытом stdin). После
+  инициализации папка шаблона переименована: `next-app` → `engineering-toolbox`
+  (2026-11-03).
+- Пресет `bhjI3wY9i` применился как стиль `base-mira`, baseColor `mist`,
+  компонентная база — **Base UI** (`@base-ui/react`), а не Radix.
+- ТЗ «Инженерный комбайн» сохранено; поменялись только «Общие ограничения» и
+  «Архитектура» в `TZ.md` (компоненты React вместо IIFE-модулей, `lib/` вместо
+  общей прослойки, Tabs вместо роутера-кнопок).
+- Изначальный конвертер чисел/байтов отклонён как слишком простой — заменён
+  на декодер protobuf wire format. Отложенные идеи (кандидаты на будущие
+  вкладки): поиск CRC-параметров, генератор карты регистров → C/XML, hexdump +
+  C-массив, декодер UART/I2C/SPI, дельта-анализатор логов, COBS/SLIP/HDLC.
+- Раннее ТЗ «Modbus Master Simulator» отклонено пользователем; его контрольные
+  кадры переиспользованы как векторы.
+- 64-битные значения protobuf — только `BigInt`: `Number` теряет точность
+  выше 2^53 (2^64−1 → 18446744073709552000 вместо …9551615).
+- **Курс UX/UI принят как рамка MVP** (2026-11-14): прототип → MVP →
+  production UI. Свои аналоги Design OS (`design-system/MASTER.md` +
+  page-файлы) сохраняются; чужие блоки (`dashboard-01`, `login-03`) и
+  мини-CRM «Асана» не ставятся — не относятся к продукту.
+- **Хостинг — Vercel** (2026-11-14): Next 16 деплоится без настройки,
+  превью на каждый push. TimeWeb Cloud — резерв для РФ/рублёвой оплаты.
+  Hobby допускает только некоммерческое использование.
+- **Репозиторий — GitLab** (2026-11-14):
+  `https://gitlab.com/ztu-group924042/engineering-toolbox`. Изначально
+  планировался GitHub + `gh`, но `gh` на машине нет, а репозиторий создан в
+  GitLab; Vercel импортирует GitLab-проекты напрямую. Стартовый README GitLab
+  слит через `--allow-unrelated-histories`, в конфликте оставлен проектный.
+- **Production-домен — `engineering-toolbox-livid.vercel.app`** (2026-11-14).
+  Адреса с хэшем (`...-7g572l1w3-...`) — immutable deployment URL: после
+  передеплоя отдают `DEPLOYMENT_NOT_FOUND`. Новые проекты Vercel живут на
+  edge-IP `64.29.17.x` / `216.198.79.x`, которые с сети разработчика рвут TLS;
+  проверка деплоя идёт через пин на классический anycast `76.76.21.21`
+  (`check_vercel.py --anycast`). Root Directory на Vercel — `./`: в этом
+  репозитории корень и есть Next.js-приложение.
+- **Деплой проверен** (2026-11-14): 23/23 браузерных проверки на production —
+  лендинг из 5 секций, 3D-канвас, GSAP SplitText, share-link, CRC/калькуляторы/
+  protobuf, 375 px без скролла, консоль чистая. Форма отвечает 503 — не заданы
+  `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` в Vercel.
+- **Анимации — Motion + GSAP** (2026-11-14): Motion для reveal секций,
+  GSAP (`SplitText` + `ScrollTrigger`) для текстовой колонки hero. Spline
+  не берём — свой STEP→GLB пайплайн уже даёт 3D без водяного знака и с
+  контролем веса. Все сцены под `prefers-reduced-motion`.
+- **Share-link вместо бэкенда** (2026-11-14): состояние инструмента в
+  query-параметрах — дешёвый MVP-фичер без сервера и базы.
+- **Доставка формы — Web3Forms** (2026-11-14): Telegram Bot API требовал
+  токен и env на Vercel, поэтому форма отправляет клиентский POST в Web3Forms
+  (`access_key` — публичный ключ в `components/feedback-form.tsx`).
+  Серверный роут `app/api/feedback` удалён: меньше точек отказа, статический
+  деплой, домен ограничивается в панели сервиса.
+
+## Проверенные факты (не пересчитывать)
+
+- **Стек `engineering-toolbox/`**: Next.js 16.4.3, React 19.3.1, Tailwind v4, TS 5,
+  shadcn CLI 4.x, `@base-ui/react` 1.9, lucide, next-themes.
+- **Скрипты**: `dev` / `build` / `start` / `lint` (eslint) / `format`
+  (prettier) / `typecheck` (`tsc --noEmit`). Все запускать из `engineering-toolbox/`.
+- **Next.js 16 ≠ привычный Next**: шаблон кладёт `AGENTS.md` с предупреждением
+  «This is NOT the Next.js you know»; встроенные доки —
+  `engineering-toolbox/node_modules/next/dist/docs/` (01-app, 02-pages, 03-architecture).
+  Важно: `engineering-toolbox/AGENTS.md` **автогенерируется `next dev`** при каждом запуске
+  (отключается `agentRules: false` в `next.config.ts`) — не править руками,
+  файл будет перезаписан.
+- **Структура**: `app/` (`/` — лендинг, `/tools` — комбайн, `/veil-preview` —
+  референс Veil, layout с ThemeProvider, globals.css с темой),
+  `components/ui/` (button, tabs, textarea, input, badge, veil-button),
+  `components/landing/`, `components/tabs/`, `components/tool-panel.tsx`,
+  `components/theme-provider.tsx`, `lib/utils.ts` (реэкспорт cn), `hooks/`,
+  `design-system/`. Git-репозиторий — внутри `engineering-toolbox/`
+  (корень `Test_proto` вне git).
+- **Код этапа 0**: хаб `components/tool-hub.tsx` (Tabs, панели `keepMounted` —
+  состояние вкладок переживает переключение), вкладки-заглушки в
+  `components/tabs/`, демо `components/hex-probe.tsx` / `components/si-probe.tsx`,
+  утилиты `lib/hex.ts` (parseDirtyHex, bytesToHex) и `lib/si.ts` (parseSI,
+  formatSI, R-нотация «1k5»).
+- **Base UI Tabs**: `onValueChange(value, details)`, `value` может быть `null`
+  (авто-fallback); у Panel есть `keepMounted` (default false). Сгенерированные
+  shadcn-компоненты импортируют `cn` из пакета `"cn"`, а не из `@/lib/utils`.
+- **UI-решения**: вкладки — вертикальное меню слева (`orientation="vertical"`,
+  `w-44`), контент справа; на <768 px — горизонтальное меню с прокруткой
+  (`useSyncExternalStore` + `matchMedia`, SSR-safe); базовый шрифт увеличен
+  глобально: `html { font-size: 120% }` в `app/globals.css` (масштабирует весь
+  rem-UI, включая примитивы shadcn). Секции инструментов — `ToolPanel` с
+  номером `01/02`; `Button`/`Badge`/`Input`/`Textarea` — моно по умолчанию.
+- **Node 24** исполняет TS с erasable-синтаксисом напрямую (проверено нативным
+  импортом `lib/*.ts` в проверочных скриптах).
+- **Тема**: primary — зелёный изумруд в oklch (light `0.508 0.118 165.612`),
+  `--radius: 0.625rem`, light+dark, css-переменные в `app/globals.css`.
+- **CRC-векторы** для `"123456789"` (сверены с RevEng): Modbus `0x4B37`,
+  ARC `0xBB3D`, CCITT-FALSE `0x29B1`, XMODEM `0x31C3`, CRC-32 `0xCBF43926`;
+  sum8 `0xDD`, sum16 `0x01DD`, xor8 `0x31`, LRC `0x23`. Параметры: poly `0xA001`
+  (Modbus init `0xFFFF`, ARC init `0x0000`), poly `0x1021` (CCITT-FALSE init
+  `0xFFFF`, XMODEM init `0x0000`), CRC-32 poly `0xEDB88320` init/xorout `0xFFFFFFFF`.
+- **Modbus-кадры** (slave 1): `01 03 00 00 00 02 C4 0B` OK; `01 06 00 00 00
+DC 88 53` OK; `01 03 00 00 00 02 C4 0C` — намеренно BAD.
+- **Protobuf-векторы** V1–V4 проверены round-trip; V1–V2 совпадают с примерами
+  официальной документации Google. IEEE-754: float32 1.5 = `0x3FC00000`,
+  float64 1.5 = `0x3FF8000000000000`.
+- **Tailark**: бесплатный реестр — `https://oss.tailark.com/r/{name}.json`
+  (Base UI; для Radix был бы `/r/radix/{name}.json`), namespace `@tailark-oss`,
+  без API-ключа. В `components.json` проекта этот URL уже прописан. Блоки
+  не передают `cssVars` — используют стандартные токены shadcn. Платный
+  `@tailark` (Quartz) требует `TAILARK_API_KEY` в `.env.local`.
+- **CRC для мокапа** (кадр `01 03 00 00 00 02`, поля `be`/`le` из
+  `computeAll`): Modbus `0B C4`/`C4 0B`, ARC `10 C4`/`C4 10`,
+  CRC-32 `D3 30 69 FA`/`FA 69 30 D3`. На проводе Modbus идёт LE (`C4 0B`).
+- **Дизайн-система**: `DESIGN.md` — краткий обзор, а
+  `engineering-toolbox/design-system/` — контракт (`MASTER.md`,
+  `pages/landing.md`, `pages/tools.md`, `tokens.json`); при расхождении
+  приоритет у `design-system/`. Направление Terminal Precision + Bento:
+  JetBrains Mono (latin+cyrillic) для данных/меток/контролов, Roboto для прозы,
+  изумруд только CTA/OK, обе темы.
+- **UI-скиллы**: `ui-ux-pro-max` + design/design-system/ui-styling/brand/
+  banner-design/slides в `.opencode/skills/` (проектно); скрипты через `python`
+  (не `python3`). `uipro --global` ставит в `~/.opencode`, а OpenCode ищет
+  `~/.config/opencode/skills` — для глобальной установки копировать вручную.
+- **3D-плата**: `public/models/pcb.glb` — 1 141 812 Б, 75 678 трис,
+  14 материалов, meshopt; источник `resourse/Plate.stp` (34.2 МБ STEP AP242
+  с цветами, в `.gitignore`). Fallback `pcb-color.png` — 145 929 Б. Цвета
+  компонентов из STEP; бесцветные оболочки — медь/шелкография/графит.
+  `PcbVisual` только ≥1024 px; reduced-motion или нет WebGL → PNG;
+  `PcbModel` — Canvas `dpr 1.5`, ACES tone mapping, пауза через
+  `IntersectionObserver`, без теней/текстур. Версии: `three@0.187`,
+  `@react-three/fiber@9.8.2`, `@types/three@0.187`,
+  `occt-import-js@0.0.23` (dev). Пересборка: `npm run model:pcb`. Резервный
+  монохромный путь — `npm run model:pcb:stl` из `Plate.stl`.
+- **Success-токен**: `--success` (light `0.508 0.118 165.612`, dark
+  `0.696 0.17 162.48`) для `OK` и галочек; `primary` — только CTA.
+- **Расчёты (проверено node-скриптами 2026-11-14):** Ом 5 В/250 Ом → 20 мА и
+  100 мВт; делитель 5 В/10k/10k → 2.5 В; LED 5/2/20 мА → 150 Ом (E24 150),
+  60 мВт; RC 1k/100n → 1.59 кГц; YV-R-gold → 4.7 кОм ±5%.
+- **Protobuf (проверено):** V1 150; V2 вложенное 3.1 = 150; V3 — 300,
+  `"hello"`, float32 1.5, sint32 −2, float64 1.5; V4 uint64
+  `18446744073709551615`, int32 −1; `08 80` — обрыв varint; `0E 00` —
+  wire type 6; группа `0B 08 96 01 0C` разбирается.
+- **Next 16 + React Compiler**: правило `react-hooks/set-state-in-effect`
+  запрещает восстановление состояния из `localStorage` в `useEffect` —
+  поэтому persist построен на `useSyncExternalStore` (`hooks/use-persisted.ts`).
+  `target` в `tsconfig` поднят до ES2020 ради BigInt-литералов.
+- **Моушн**: `motion` (Reveal, `MotionConfig reducedMotion="user"`),
+  `gsap@3.15` + `@gsap/react@2.1.2` (`SplitText`, `ScrollTrigger`) — только в
+  hero. `useReducedMotion` на первом рендере возвращает false, поэтому
+  reduced-motion закрыт CSS-медиазапросом на `.reveal`, а no-JS — `<noscript>`
+  в `app/layout.tsx`.
+- **Roboto** подключён с `subsets: ["latin", "cyrillic"]` — без этого русский
+  текст в длинных абзацах падал в fallback.
+- **Playwright на машине — Python-версия** (`playwright.exe` из Python
+  Scripts), не npm. Проверки лежат в `.tmp/*.py` (в git не попадают).
+
+## Известные ограничения
+
+- Git-remote настроен (`origin` → GitLab); push из агента заблокирован правами —
+  отправка коммитов выполняется вручную.
+- Форма `/feedback` зависит от Web3Forms: при недоступности сервиса показывается
+  ошибка, текст сохраняется. Ключ публичный, домен ограничивается в панели.
+- Пустой файл `{` в корне `engineering-toolbox/` — артефакт сессии;
+  удаление через shell заблокировано правами.
+- `hooks/use-share-state.ts` и `hooks/use-stored-state.ts` — тонкие реэкспорты
+  из `hooks/use-persisted.ts` (удалить не дали права); новые импорты идут
+  напрямую в `use-persisted`.
+- Вкладка «Калькуляторы» не попадает в share-link (много полей), persist —
+  только `localStorage`.
+- 3D-плата показывается только на desktop; на мобильном hero текстовый.
+- `@tailark/header-1` платный (401); бесплатный `veil-hero-section-5` оставлен
+  на `/veil-preview`, в лендинге используется собственная композиция.
+- `engineering-toolbox/check-crc-tmp.mjs` — временный файл в
+  `.git/info/exclude`, в коммиты не попадает.
+- 3D-плата показывается только на desktop; на мобильном hero текстовый.
+- Исходные `resourse/Plate.stp` (34.2 МБ) и `Plate.stl` (37.4 МБ) не
+  коммитятся — только GLB/PNG.
+
+## Открытые вопросы
+
+- Пока нет.
+
+## Как обновлять
+
+- После сессии: сдвинуть «Статус», добавить решения (с причиной), новые
+  проверенные факты, открытые вопросы. Устаревшее — удалять, не накапливать.
