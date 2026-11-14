@@ -64,6 +64,11 @@ TELEGRAM_CHAT_ID=     # id чата/канала, куда приходят за
 ## Деплой
 
 Репозиторий: <https://gitlab.com/ztu-group924042/engineering-toolbox>.
+Production: <https://engineering-toolbox-mu.vercel.app>.
+
+**Важно:** адреса вида `engineering-toolbox-<hash>-ztu-team.vercel.app` —
+immutable deployment URL; после передеплоя они отдают `DEPLOYMENT_NOT_FOUND`.
+Публичная ссылка — только production-алиас `engineering-toolbox-mu.vercel.app`.
 
 ### Vercel (основной)
 
@@ -72,6 +77,8 @@ TELEGRAM_CHAT_ID=     # id чата/канала, куда приходят за
 2. Environment Variables: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`.
 3. Deploy. Дальше каждая ветка и merge request получают preview, `main` —
    production.
+4. **Settings → Deployment Protection → Vercel Authentication = Disabled**,
+   иначе публичная ссылка просит логин Vercel.
 
 CLI-вариант:
 
