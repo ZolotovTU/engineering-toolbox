@@ -119,6 +119,8 @@ main.max-w-3xl.p-6
   Константы единиц — `lib/units.ts`.
 - Список раскрывается под полем (`alignItemWithTrigger={false}`,
   `align="start"`), поэтому не перекрывает схему справа.
+- Ширина списка равна ширине поля (`w-(--anchor-width)`, без `min-w`), высота
+  пункта и триггера — `h-8`, как у `Input`: строки не «прыгают» при открытии.
 - Ошибка: `<p role="alert" className="text-destructive text-xs">`.
 - Кнопки режимов (`hex` / `ASCII`) — `size="xs"`; активная — `default`,
   неактивная — `outline`.
