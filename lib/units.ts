@@ -52,3 +52,15 @@ export function readValue(
   if (!Number.isFinite(numeric)) return { value: null, invalid: true }
   return { value: numeric * factor, invalid: false }
 }
+
+/** Keeps digits and a single decimal separator; letters cannot be typed. */
+export function sanitizeDecimal(raw: string): string {
+  const cleaned = raw.replace(/[^\d.,]/g, "").replace(/,/g, ".")
+  const [head, ...rest] = cleaned.split(".")
+  return rest.length > 0 ? `${head}.${rest.join("")}` : head
+}
+
+/** Digits only, for integer fields such as Modbus slave/address/value. */
+export function sanitizeInteger(raw: string): string {
+  return raw.replace(/\D/g, "")
+}

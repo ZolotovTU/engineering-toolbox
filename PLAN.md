@@ -99,10 +99,10 @@
 
 - GitLab: <https://gitlab.com/ztu-group924042/engineering-toolbox> — удалённый
   `origin` настроен, история слита со стартовым коммитом GitLab. Рабочая ветка
-  сейчас `feature/fixdeploy` (доккоммиты), `main` — задеплоенный код.
+  `feature/rewrite` (8 коммитов PROBE), `main` — задеплоенный код до ребрендинга.
 - Vercel: <https://engineering-toolbox-livid.vercel.app> — root `./`, Next.js,
   Production Branch `main`. Деплой проверен: 23/23 браузерных проверок.
-  Осталось задать `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` для формы.
+  Форма работает через Web3Forms, переменные окружения не требуются.
 - Приёмка: чек-лист `TZ.md` (включая раздел «MVP и публикация»), инкогнито,
   375 px, обе темы, клавиатура, Lighthouse; ссылка в чат курса.
 

@@ -16,10 +16,10 @@ import {
 import { cn } from "@/lib/utils"
 
 const TABS = [
+  { value: "calc", label: "Калькуляторы", icon: Calculator },
   { value: "protobuf", label: "Protobuf", icon: Binary },
   { value: "crc", label: "CRC", icon: Hash },
   { value: "modbus", label: "Modbus RTU", icon: Cable },
-  { value: "calc", label: "Калькуляторы", icon: Calculator },
 ] as const
 
 type TabValue = (typeof TABS)[number]["value"]

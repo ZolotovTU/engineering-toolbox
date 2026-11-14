@@ -60,7 +60,7 @@ export function readActiveTab(): string {
     const fromUrl = hasWindow() ? urlTab() : null
     rawCache.set(TAB_STORE, fromUrl ?? (hasWindow() ? storageGet("tab") : null))
   }
-  return rawCache.get(TAB_STORE) ?? "protobuf"
+  return rawCache.get(TAB_STORE) ?? "calc"
 }
 
 export function writeActiveTab(tab: string) {
@@ -212,7 +212,7 @@ export function useStoredState<T>(
 }
 
 /** Active tab of the toolbox, synced with `?tab=` and `localStorage`. */
-export function useActiveTab(fallback = "protobuf") {
+export function useActiveTab(fallback = "calc") {
   const subscribe = useCallback(
     (cb: () => void) => subscribeKey(TAB_STORE, cb),
     []

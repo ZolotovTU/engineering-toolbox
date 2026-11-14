@@ -14,6 +14,7 @@ import {
 import { Textarea } from "@/components/ui/textarea"
 import { ToolPanel } from "@/components/tool-panel"
 import { ModbusFrameSchema } from "@/components/modbus-frame-schema"
+import { sanitizeInteger } from "@/lib/units"
 import { usePersistedInput } from "@/hooks/use-persisted"
 import { bytesToHex, parseDirtyHex } from "@/lib/hex"
 import {
@@ -174,8 +175,9 @@ export function ModbusTab() {
             <Input
               className="h-8"
               value={slaveRaw}
-              onChange={(e) => setSlaveRaw(e.target.value)}
+              onChange={(e) => setSlaveRaw(sanitizeInteger(e.target.value))}
               spellCheck={false}
+              inputMode="numeric"
             />
           </label>
           <div className="flex flex-col gap-1">
@@ -218,8 +220,9 @@ export function ModbusTab() {
             <Input
               className="h-8"
               value={addrRaw}
-              onChange={(e) => setAddrRaw(e.target.value)}
+              onChange={(e) => setAddrRaw(sanitizeInteger(e.target.value))}
               spellCheck={false}
+              inputMode="numeric"
             />
           </label>
           <label className="flex flex-col gap-1">
@@ -229,8 +232,9 @@ export function ModbusTab() {
             <Input
               className="h-8"
               value={valueRaw}
-              onChange={(e) => setValueRaw(e.target.value)}
+              onChange={(e) => setValueRaw(sanitizeInteger(e.target.value))}
               spellCheck={false}
+              inputMode="numeric"
             />
           </label>
         </div>

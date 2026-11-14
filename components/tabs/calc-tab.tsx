@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo } from "react"
+import { useId, useMemo } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
@@ -43,6 +43,7 @@ import {
   FREQUENCY_UNITS,
   RESISTANCE_UNITS,
   readValue,
+  sanitizeDecimal,
   unitFactor,
   type Unit,
 } from "@/lib/units"
@@ -73,17 +74,22 @@ function UnitField({
   onUnitChange: (unit: string) => void
 }) {
   const items = units.map((u) => ({ value: u.id, label: u.label }))
+  const inputId = useId()
 
   return (
     <div className="flex flex-col gap-1">
-      <span className="font-mono text-[0.65rem] text-muted-foreground">
+      <label
+        htmlFor={inputId}
+        className="font-mono text-[0.65rem] text-muted-foreground"
+      >
         {label}
-      </span>
+      </label>
       <div className="flex gap-1">
         <Input
+          id={inputId}
           className="h-8 min-w-0 flex-1"
           value={value}
-          onChange={(e) => onChange(e.target.value)}
+          onChange={(e) => onChange(sanitizeDecimal(e.target.value))}
           spellCheck={false}
           inputMode="decimal"
         />
@@ -130,8 +136,9 @@ function Field({
       <Input
         className="h-8"
         value={value}
-        onChange={(e) => onChange(e.target.value)}
+        onChange={(e) => onChange(sanitizeDecimal(e.target.value))}
         spellCheck={false}
+        inputMode="decimal"
       />
     </label>
   )

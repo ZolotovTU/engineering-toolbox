@@ -112,6 +112,11 @@
   R (Ом/кОм/МОм), C (пФ…Ф), fc (Гц/кГц/МГц). Старые значения с SI-суффиксом
   совместимы (суффикс важнее выбранной единицы), состояние хранится с ключами
   `rUnit`/`cUnit`/`fcUnit`.
+- 2026-11-14: **фильтр ввода и порядок вкладок.** Числовые поля не принимают
+  буквы (`sanitizeDecimal` / `sanitizeInteger`), «Калькуляторы» перенесены
+  первой и стали вкладкой по умолчанию. A11y-аудит axe-core: 0 нарушений на
+  `/`, `/tools`, `/feedback` в обеих темах (исправлены 6 полей без label
+  в `UnitField` и контраст подписи в мокапе).
 
 ## Решения и причины
 
@@ -156,8 +161,8 @@
   репозитории корень и есть Next.js-приложение.
 - **Деплой проверен** (2026-11-14): 23/23 браузерных проверки на production —
   лендинг из 5 секций, 3D-канвас, GSAP SplitText, share-link, CRC/калькуляторы/
-  protobuf, 375 px без скролла, консоль чистая. Форма отвечает 503 — не заданы
-  `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` в Vercel.
+  protobuf, 375 px без скролла, консоль чистая. Форма переведена на Web3Forms;
+  ключ лежит в `components/feedback-form.tsx`, env не нужны.
 - **Анимации — Motion + GSAP** (2026-11-14): Motion для reveal секций,
   GSAP (`SplitText` + `ScrollTrigger`) для текстовой колонки hero. Spline
   не берём — свой STEP→GLB пайплайн уже даёт 3D без водяного знака и с
@@ -184,7 +189,7 @@
   файл будет перезаписан.
 - **Структура**: `app/` (`/` — лендинг, `/tools` — инструмент, `/feedback` — форма;
   layout с ThemeProvider, globals.css с темой),
-  `components/ui/` (button, tabs, textarea, input, badge, veil-button),
+  `components/ui/` (button, tabs, textarea, input, badge, select),
   `components/landing/`, `components/tabs/`, `components/tool-panel.tsx`,
   `components/theme-provider.tsx`, `lib/utils.ts` (реэкспорт cn), `hooks/`,
   `design-system/`. Git-репозиторий — внутри `engineering-toolbox/`

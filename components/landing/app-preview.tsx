@@ -18,7 +18,7 @@ export function AppPreview() {
           <span className="size-2 rounded-full bg-foreground/15" />
           <span className="size-2 rounded-full bg-foreground/25" />
           <span className="size-2 rounded-full bg-foreground/35" />
-          <span className="ml-2 font-mono text-[0.65rem] tracking-wide text-muted-foreground">
+          <span className="ml-2 font-mono text-[0.65rem] tracking-wide text-foreground/70">
             engineering-toolbox / CRC
           </span>
         </div>
