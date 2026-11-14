@@ -13,7 +13,6 @@ import {
   useActiveTab,
   writeActiveTab,
 } from "@/hooks/use-persisted"
-import { cn } from "@/lib/utils"
 
 const TABS = [
   { value: "calc", label: "Калькуляторы", icon: Calculator },
@@ -88,14 +87,11 @@ export function ToolHub() {
         onValueChange={(value) => {
           if (isTabValue(value)) writeActiveTab(value)
         }}
-        className="gap-3 md:items-start md:gap-4"
+        className="flex flex-col gap-3 md:flex-row md:items-start md:gap-4"
       >
         <TabsList
           aria-label="Инструменты"
-          className={cn(
-            "font-mono",
-            isNarrow ? "w-full overflow-x-auto" : "w-44 shrink-0"
-          )}
+          className="w-full overflow-x-auto font-mono md:w-44 md:shrink-0"
         >
           {TABS.map(({ value, label, icon: Icon }) => (
             <TabsTrigger key={value} value={value}>
