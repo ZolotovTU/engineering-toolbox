@@ -27,6 +27,7 @@ import {
   rcResistance,
   solveOhm,
   type BandColor,
+  type OhmKey,
   type Result,
 } from "@/lib/calc"
 import { formatSIUnit, parseSI } from "@/lib/si"
@@ -179,6 +180,12 @@ export function CalcTab() {
     [ohm]
   )
   const ohmInvalid = Object.values(ohmParsed).some((p) => p.invalid)
+  const ohmComputed = useMemo(() => {
+    const given = (Object.entries(ohmParsed) as Array<[OhmKey, Parsed]>)
+      .filter(([, parsed]) => parsed.value !== null)
+      .map(([field]) => field)
+    return (["u", "i", "r", "p"] as OhmKey[]).filter((k) => !given.includes(k))
+  }, [ohmParsed])
   const ohmResult = useMemo(
     () =>
       solveOhm({
@@ -344,7 +351,7 @@ export function CalcTab() {
               />
             )}
           </div>
-          <OhmSchema />
+          <OhmSchema highlight={ohmComputed} />
         </div>
       </ToolPanel>
 
@@ -439,7 +446,7 @@ export function CalcTab() {
               <Alert text={divResult.error} />
             )}
           </div>
-          <DividerSchema />
+          <DividerSchema highlight={divMode === "forward" ? "vout" : "r2"} />
         </div>
       </ToolPanel>
 
@@ -553,7 +560,7 @@ export function CalcTab() {
               fc = 1 / (2πRC); поддержка 1k, 100n, 1.59k.
             </p>
           </div>
-          <RcSchema />
+          <RcSchema highlight={rcMode} />
         </div>
       </ToolPanel>
 

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { ToolPanel } from "@/components/tool-panel"
+import { ModbusFrameSchema } from "@/components/modbus-frame-schema"
 import { usePersistedInput } from "@/hooks/use-persisted"
 import { bytesToHex, parseDirtyHex } from "@/lib/hex"
 import {
@@ -110,6 +111,14 @@ export function ModbusTab() {
           <Badge variant="secondary">{KIND_LABELS[decoded.kind]}</Badge>
           <span className="text-foreground">{decoded.summary}</span>
         </div>
+        <ModbusFrameSchema
+          className="max-w-lg"
+          bytes={
+            parsed.bytes.length
+              ? bytesToHex(parsed.bytes).split(" ")
+              : undefined
+          }
+        />
         {decoded.error && (
           <p role="alert" className="text-xs text-destructive">
             {decoded.error}

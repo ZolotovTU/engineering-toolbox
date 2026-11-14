@@ -133,6 +133,16 @@
     @apply font-sans;
     /* Scale the whole rem-based UI up for comfortable reading. */
     font-size: 120%;
+    /* Native controls (select popups, scrollbars) follow the theme. */
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  /* Native dropdown lists otherwise render white-on-white in dark mode. */
+  select option {
+    background-color: var(--popover);
+    color: var(--popover-foreground);
   }
 }
 
