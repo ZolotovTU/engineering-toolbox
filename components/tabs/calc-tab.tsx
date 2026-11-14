@@ -4,6 +4,13 @@ import { useMemo } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { ToolPanel } from "@/components/tool-panel"
+import {
+  DividerSchema,
+  LedSchema,
+  OhmSchema,
+  RcSchema,
+  ResistorBandsSchema,
+} from "@/components/calc-schemas"
 import { useStoredState } from "@/hooks/use-persisted"
 import {
   BAND_COLORS,
@@ -296,232 +303,258 @@ export function CalcTab() {
   return (
     <div className="flex flex-col gap-4">
       <ToolPanel index="01" title="Закон Ома">
-        <div className="grid grid-cols-2 gap-2">
-          <Field
-            label="U (В)"
-            value={ohm.u}
-            onChange={(u) => setOhm((s) => ({ ...s, u }))}
-          />
-          <Field
-            label="I (А)"
-            value={ohm.i}
-            onChange={(i) => setOhm((s) => ({ ...s, i }))}
-          />
-          <Field
-            label="R (Ом)"
-            value={ohm.r}
-            onChange={(r) => setOhm((s) => ({ ...s, r }))}
-          />
-          <Field
-            label="P (Вт)"
-            value={ohm.p}
-            onChange={(p) => setOhm((s) => ({ ...s, p }))}
-          />
+        <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_220px] sm:items-start">
+          <div className="flex flex-col gap-2">
+            <div className="grid grid-cols-2 gap-2">
+              <Field
+                label="U (В)"
+                value={ohm.u}
+                onChange={(u) => setOhm((s) => ({ ...s, u }))}
+              />
+              <Field
+                label="I (А)"
+                value={ohm.i}
+                onChange={(i) => setOhm((s) => ({ ...s, i }))}
+              />
+              <Field
+                label="R (Ом)"
+                value={ohm.r}
+                onChange={(r) => setOhm((s) => ({ ...s, r }))}
+              />
+              <Field
+                label="P (Вт)"
+                value={ohm.p}
+                onChange={(p) => setOhm((s) => ({ ...s, p }))}
+              />
+            </div>
+            <p className="font-mono text-[0.65rem] text-muted-foreground">
+              Заполните ровно два поля; поддержка 4.7k, 250, 20m.
+            </p>
+            {ohmInvalid ? (
+              <Alert text="Не удалось разобрать значение: используйте 4.7k, 20m, 100n." />
+            ) : (
+              <ResultBlock
+                result={ohmResult}
+                rows={(v) => [
+                  ["U", formatSIUnit(v.u, "В")],
+                  ["I", formatSIUnit(v.i, "А")],
+                  ["R", formatSIUnit(v.r, "Ом")],
+                  ["P", formatSIUnit(v.p, "Вт")],
+                ]}
+              />
+            )}
+          </div>
+          <OhmSchema />
         </div>
-        <p className="font-mono text-[0.65rem] text-muted-foreground">
-          Заполните ровно два поля; поддержка 4.7k, 250, 20m.
-        </p>
-        {ohmInvalid ? (
-          <Alert text="Не удалось разобрать значение: используйте 4.7k, 20m, 100n." />
-        ) : (
-          <ResultBlock
-            result={ohmResult}
-            rows={(v) => [
-              ["U", formatSIUnit(v.u, "В")],
-              ["I", formatSIUnit(v.i, "А")],
-              ["R", formatSIUnit(v.r, "Ом")],
-              ["P", formatSIUnit(v.p, "Вт")],
-            ]}
-          />
-        )}
       </ToolPanel>
 
       <ToolPanel index="02" title="Делитель напряжения">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <Button
-            size="xs"
-            variant={divMode === "forward" ? "default" : "outline"}
-            onClick={() => setDivMode("forward")}
-          >
-            Vout из R1, R2
-          </Button>
-          <Button
-            size="xs"
-            variant={divMode === "reverse" ? "default" : "outline"}
-            onClick={() => setDivMode("reverse")}
-          >
-            R2 из Vout
-          </Button>
-        </div>
-        <div className="grid grid-cols-2 gap-2">
-          <Field
-            label="Vin (В)"
-            value={div.vin}
-            onChange={(vin) => setDiv((s) => ({ ...s, vin }))}
-          />
-          <Field
-            label="R1 (Ом)"
-            value={div.r1}
-            onChange={(r1) => setDiv((s) => ({ ...s, r1 }))}
-          />
-          {divMode === "forward" ? (
-            <Field
-              label="R2 (Ом)"
-              value={div.r2}
-              onChange={(r2) => setDiv((s) => ({ ...s, r2 }))}
-            />
-          ) : (
-            <Field
-              label="Vout (В)"
-              value={div.vout}
-              onChange={(vout) => setDiv((s) => ({ ...s, vout }))}
-            />
-          )}
-        </div>
-        {divResult === null ? (
-          <Alert text="Заполните нужные поля числами вида 4.7k, 100n." />
-        ) : divResult.ok ? (
-          divMode === "forward" ? (
-            <div className="flex flex-col">
-              <Row
-                label="Vout"
-                value={formatSIUnit(
-                  (divResult.value as { vout: number }).vout,
-                  "В"
-                )}
-              />
-              <Row
-                label="ток"
-                value={formatSIUnit(
-                  (divResult.value as { current: number }).current,
-                  "А"
-                )}
-              />
-              <Row
-                label="P(R1)"
-                value={formatSIUnit(
-                  (divResult.value as { p1: number }).p1,
-                  "Вт"
-                )}
-              />
-              <Row
-                label="P(R2)"
-                value={formatSIUnit(
-                  (divResult.value as { p2: number }).p2,
-                  "Вт"
-                )}
-              />
+        <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_220px] sm:items-start">
+          <div className="flex flex-col gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <Button
+                size="xs"
+                variant={divMode === "forward" ? "default" : "outline"}
+                onClick={() => setDivMode("forward")}
+              >
+                Vout из R1, R2
+              </Button>
+              <Button
+                size="xs"
+                variant={divMode === "reverse" ? "default" : "outline"}
+                onClick={() => setDivMode("reverse")}
+              >
+                R2 из Vout
+              </Button>
             </div>
-          ) : (
-            <Row
-              label="R2"
-              value={formatSIUnit((divResult.value as { r2: number }).r2, "Ом")}
-            />
-          )
-        ) : (
-          <Alert text={divResult.error} />
-        )}
+            <div className="grid grid-cols-2 gap-2">
+              <Field
+                label="Vin (В)"
+                value={div.vin}
+                onChange={(vin) => setDiv((s) => ({ ...s, vin }))}
+              />
+              <Field
+                label="R1 (Ом)"
+                value={div.r1}
+                onChange={(r1) => setDiv((s) => ({ ...s, r1 }))}
+              />
+              {divMode === "forward" ? (
+                <Field
+                  label="R2 (Ом)"
+                  value={div.r2}
+                  onChange={(r2) => setDiv((s) => ({ ...s, r2 }))}
+                />
+              ) : (
+                <Field
+                  label="Vout (В)"
+                  value={div.vout}
+                  onChange={(vout) => setDiv((s) => ({ ...s, vout }))}
+                />
+              )}
+            </div>
+            {divResult === null ? (
+              <Alert text="Заполните нужные поля числами вида 4.7k, 100n." />
+            ) : divResult.ok ? (
+              divMode === "forward" ? (
+                <div className="flex flex-col">
+                  <Row
+                    label="Vout"
+                    value={formatSIUnit(
+                      (divResult.value as { vout: number }).vout,
+                      "В"
+                    )}
+                  />
+                  <Row
+                    label="ток"
+                    value={formatSIUnit(
+                      (divResult.value as { current: number }).current,
+                      "А"
+                    )}
+                  />
+                  <Row
+                    label="P(R1)"
+                    value={formatSIUnit(
+                      (divResult.value as { p1: number }).p1,
+                      "Вт"
+                    )}
+                  />
+                  <Row
+                    label="P(R2)"
+                    value={formatSIUnit(
+                      (divResult.value as { p2: number }).p2,
+                      "Вт"
+                    )}
+                  />
+                </div>
+              ) : (
+                <Row
+                  label="R2"
+                  value={formatSIUnit(
+                    (divResult.value as { r2: number }).r2,
+                    "Ом"
+                  )}
+                />
+              )
+            ) : (
+              <Alert text={divResult.error} />
+            )}
+          </div>
+          <DividerSchema />
+        </div>
       </ToolPanel>
 
       <ToolPanel index="03" title="Резистор для светодиода">
-        <div className="grid grid-cols-2 gap-2">
-          <Field
-            label="Vin (В)"
-            value={led.vin}
-            onChange={(vin) => setLed((s) => ({ ...s, vin }))}
-          />
-          <Field
-            label="Vf (В)"
-            value={led.vf}
-            onChange={(vf) => setLed((s) => ({ ...s, vf }))}
-          />
-          <Field
-            label="If (мА)"
-            value={led.ifMa}
-            onChange={(ifMa) => setLed((s) => ({ ...s, ifMa }))}
-          />
+        <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_220px] sm:items-start">
+          <div className="flex flex-col gap-2">
+            <div className="grid grid-cols-2 gap-2">
+              <Field
+                label="Vin (В)"
+                value={led.vin}
+                onChange={(vin) => setLed((s) => ({ ...s, vin }))}
+              />
+              <Field
+                label="Vf (В)"
+                value={led.vf}
+                onChange={(vf) => setLed((s) => ({ ...s, vf }))}
+              />
+              <Field
+                label="If (мА)"
+                value={led.ifMa}
+                onChange={(ifMa) => setLed((s) => ({ ...s, ifMa }))}
+              />
+            </div>
+            {ledResult === null ? (
+              <Alert text="Заполните нужные поля числами вида 4.7k, 100n." />
+            ) : (
+              <ResultBlock
+                result={ledResult}
+                rows={(v) => [
+                  ["R расчётный", formatSIUnit(v.resistor, "Ом")],
+                  ["E24", formatSIUnit(v.nearest, "Ом")],
+                  ["P резистора", formatSIUnit(v.power, "Вт")],
+                ]}
+              />
+            )}
+          </div>
+          <LedSchema />
         </div>
-        {ledResult === null ? (
-          <Alert text="Заполните нужные поля числами вида 4.7k, 100n." />
-        ) : (
-          <ResultBlock
-            result={ledResult}
-            rows={(v) => [
-              ["R расчётный", formatSIUnit(v.resistor, "Ом")],
-              ["E24", formatSIUnit(v.nearest, "Ом")],
-              ["P резистора", formatSIUnit(v.power, "Вт")],
-            ]}
-          />
-        )}
       </ToolPanel>
 
       <ToolPanel index="04" title="RC-фильтр">
-        <div className="flex flex-wrap items-center gap-1.5">
-          {MODES.map((m) => (
-            <Button
-              key={m.value}
-              size="xs"
-              variant={rcMode === m.value ? "default" : "outline"}
-              onClick={() => setRcMode(m.value)}
-            >
-              {m.label}
-            </Button>
-          ))}
-        </div>
-        <div className="grid grid-cols-2 gap-2">
-          <Field
-            label="R (Ом)"
-            value={rc.r}
-            onChange={(r) => setRc((s) => ({ ...s, r }))}
-          />
-          <Field
-            label="C (Ф)"
-            value={rc.c}
-            onChange={(c) => setRc((s) => ({ ...s, c }))}
-          />
-          <Field
-            label="fc (Гц)"
-            value={rc.fc}
-            onChange={(fc) => setRc((s) => ({ ...s, fc }))}
-          />
-        </div>
-        {rcMode === "fc" && (
-          <span className="font-mono text-[0.65rem] text-muted-foreground">
-            Для fc заполните R и C.
-          </span>
-        )}
-        {rcResult === null ? (
-          <Alert text="Заполните нужные поля числами вида 1k, 100n, 1.59k." />
-        ) : rcResult.ok && rcMode === "fc" ? (
-          <div className="flex flex-col">
-            <Row
-              label="fc"
-              value={formatSIUnit((rcResult.value as { fc: number }).fc, "Гц")}
-            />
-            <Row
-              label="период"
-              value={formatSIUnit(
-                (rcResult.value as { period: number }).period,
-                "с"
-              )}
-            />
+        <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_220px] sm:items-start">
+          <div className="flex flex-col gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {MODES.map((m) => (
+                <Button
+                  key={m.value}
+                  size="xs"
+                  variant={rcMode === m.value ? "default" : "outline"}
+                  onClick={() => setRcMode(m.value)}
+                >
+                  {m.label}
+                </Button>
+              ))}
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <Field
+                label="R (Ом)"
+                value={rc.r}
+                onChange={(r) => setRc((s) => ({ ...s, r }))}
+              />
+              <Field
+                label="C (Ф)"
+                value={rc.c}
+                onChange={(c) => setRc((s) => ({ ...s, c }))}
+              />
+              <Field
+                label="fc (Гц)"
+                value={rc.fc}
+                onChange={(fc) => setRc((s) => ({ ...s, fc }))}
+              />
+            </div>
+            {rcMode === "fc" && (
+              <span className="font-mono text-[0.65rem] text-muted-foreground">
+                Для fc заполните R и C.
+              </span>
+            )}
+            {rcResult === null ? (
+              <Alert text="Заполните нужные поля числами вида 1k, 100n, 1.59k." />
+            ) : rcResult.ok && rcMode === "fc" ? (
+              <div className="flex flex-col">
+                <Row
+                  label="fc"
+                  value={formatSIUnit(
+                    (rcResult.value as { fc: number }).fc,
+                    "Гц"
+                  )}
+                />
+                <Row
+                  label="период"
+                  value={formatSIUnit(
+                    (rcResult.value as { period: number }).period,
+                    "с"
+                  )}
+                />
+              </div>
+            ) : rcResult.ok && rcMode === "c" ? (
+              <Row
+                label="C"
+                value={formatSIUnit((rcResult.value as { c: number }).c, "Ф")}
+              />
+            ) : rcResult.ok ? (
+              <Row
+                label="R"
+                value={formatSIUnit((rcResult.value as { r: number }).r, "Ом")}
+              />
+            ) : (
+              <Alert text={rcResult.error} />
+            )}
+            <p className="font-mono text-[0.65rem] text-muted-foreground">
+              fc = 1 / (2πRC); поддержка 1k, 100n, 1.59k.
+            </p>
           </div>
-        ) : rcResult.ok && rcMode === "c" ? (
-          <Row
-            label="C"
-            value={formatSIUnit((rcResult.value as { c: number }).c, "Ф")}
-          />
-        ) : rcResult.ok ? (
-          <Row
-            label="R"
-            value={formatSIUnit((rcResult.value as { r: number }).r, "Ом")}
-          />
-        ) : (
-          <Alert text={rcResult.error} />
-        )}
-        <p className="font-mono text-[0.65rem] text-muted-foreground">
-          fc = 1 / (2πRC); поддержка 1k, 100n, 1.59k.
-        </p>
+          <RcSchema />
+        </div>
       </ToolPanel>
 
       <ToolPanel index="05" title="Цветовая маркировка резистора">
@@ -568,6 +601,7 @@ export function CalcTab() {
             )
           })}
         </div>
+        <ResistorBandsSchema bands={activeBands} className="max-w-80" />
         {bandResult.ok ? (
           <div className="flex flex-col">
             <Row
