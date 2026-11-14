@@ -64,7 +64,9 @@ TELEGRAM_CHAT_ID=     # id чата/канала, куда приходят за
 ## Деплой
 
 Репозиторий: <https://gitlab.com/ztu-group924042/engineering-toolbox>.
-Production: <https://engineering-toolbox-mu.vercel.app>.
+Production: <https://engineering-toolbox-livid.vercel.app>. Vercel: проект
+`engineering-toolbox` (team ZTU_team), root directory `./` — в этом репозитории
+корень и есть приложение.
 
 **Важно:** адреса вида `engineering-toolbox-<hash>-ztu-team.vercel.app` —
 immutable deployment URL; после передеплоя они отдают `DEPLOYMENT_NOT_FOUND`.
