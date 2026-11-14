@@ -16,6 +16,7 @@
     "test": "npm run test:unit",
     "test:unit": "node tests/unit/calc.test.mjs && node tests/unit/protobuf.test.mjs",
     "test:ui": "python tests/ui/run_all.py",
+    "check": "npm run lint && npm run typecheck && npm run test:unit && npm run build",
     "model:pcb": "node scripts/step-to-glb.mjs resourse/Plate.stp .tmp/pcb-step.glb && npx -y @gltf-transform/cli optimize .tmp/pcb-step.glb public/models/pcb.glb --compress meshopt --simplify true --simplify-ratio 0.5 --simplify-error 0.001 --palette false",
     "model:pcb:stl": "node scripts/stl-to-glb.mjs resourse/Plate.stl .tmp/pcb.glb 0.1 && npx -y @gltf-transform/cli optimize .tmp/pcb.glb public/models/pcb.glb --compress meshopt --simplify --simplify-ratio 0.3 --simplify-error 0.001"
   },

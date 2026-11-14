@@ -144,7 +144,7 @@ production UI): лендинг из пяти экранов, форма обра
 
 ## Проверки перед сдачей
 
-- `npm run lint`, `npm run typecheck`, `npm run build`, `npm test`.
+- `npm run check` — lint + typecheck + unit + build одной командой.
 - `npm run test:ui` при запущенном dev-сервере (Playwright + axe).
 - `/`, `/tools`, `/feedback` в light и dark; 375 / 768 / 1024 / 1440 px.
 - Клавиатурная навигация и `focus-visible`; контраст ≥ 4.5:1.

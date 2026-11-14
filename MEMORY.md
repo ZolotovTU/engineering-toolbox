@@ -132,6 +132,10 @@
   `app/manifest.ts`, `public/sw.js`, `public/icon.svg` и `PwaRegister`:
   офлайн-оболочка и кэш `/_next/static/`, проверено перезагрузкой offline.
   Тесты: `units_all.py`, `modbus_response.py`, `pwa.py`.
+- 2026-11-14: **CI отключён по политике GitLab.** Пайплайн не запускается без
+  подтверждения личности, Россия в списке стран отсутствует. `.gitlab-ci.yml`
+  удалён, добавлен `npm run check` (lint → typecheck → unit → build); гейт —
+  локальные проверки + сборка Vercel на каждый push.
 
 ## Решения и причины
 

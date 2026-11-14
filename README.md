@@ -62,12 +62,18 @@ npm run model:pcb:stl  # резервный путь из STL
 ## Тесты
 
 ```bash
+npm run check       # lint + typecheck + unit + build — гейт перед push
 npm run test        # unit: расчёты и protobuf-векторы
 npm run test:ui     # Playwright: вкладки, форма, a11y (нужен dev-сервер)
 ```
 
-Подробности — `tests/README.md`. CI (`.gitlab-ci.yml`) гоняет lint, typecheck,
-unit-тесты и сборку на каждый merge request.
+Подробности — `tests/README.md`.
+
+**Про CI:** GitLab требует подтверждения личности для запуска пайплайнов на
+своих раннерах, а Россия в списке поддерживаемых стран отсутствует. Поэтому
+гейт качества — `npm run check` локально плюс сборка на Vercel при каждом push:
+красный билд блокирует деплой. Конфиг GitLab CI из репозитория убран, чтобы не
+показывать заведомо красный пайплайн.
 
 ## Шрифты
 
