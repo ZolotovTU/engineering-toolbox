@@ -63,12 +63,15 @@ TELEGRAM_CHAT_ID=     # id чата/канала, куда приходят за
 
 ## Деплой
 
+Репозиторий: <https://gitlab.com/ztu-group924042/engineering-toolbox>.
+
 ### Vercel (основной)
 
-1. Репозиторий на GitHub (приватный).
-2. `vercel.com/new` → импорт репозитория → root directory `engineering-toolbox`.
-3. Environment Variables: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`.
-4. Deploy. Дальше каждая ветка и PR получают preview, `main` — production.
+1. Импорт GitLab-репозитория: `vercel.com/new` → «Continue with GitLab» →
+   проект `engineering-toolbox` → root directory `engineering-toolbox`.
+2. Environment Variables: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`.
+3. Deploy. Дальше каждая ветка и merge request получают preview, `main` —
+   production.
 
 CLI-вариант:
 
