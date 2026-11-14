@@ -72,7 +72,8 @@ main.max-w-3xl.p-6
 
 - Переключение ориентации — через `useSyncExternalStore` + `matchMedia`,
   без hydration mismatch.
-- Меню: `font-mono`, подписи Protobuf / CRC / Modbus RTU / Калькуляторы.
+- Меню: `font-mono`, иконки lucide 3.5 (`Binary`, `Hash`, `Cable`,
+  `Calculator`), подписи Protobuf / CRC / Modbus RTU / Калькуляторы.
 - Активный инструмент выделен цветом: `bg-primary` + `text-primary-foreground`,
   скругление `rounded-md`, состояние читается не только по цвету (шрифт
   остаётся моно, позиция не меняется).

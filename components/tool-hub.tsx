@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useSyncExternalStore } from "react"
+import { Binary, Cable, Calculator, Hash } from "lucide-react"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Button } from "@/components/ui/button"
 import { ProtobufTab } from "@/components/tabs/protobuf-tab"
@@ -15,10 +16,10 @@ import {
 import { cn } from "@/lib/utils"
 
 const TABS = [
-  { value: "protobuf", label: "Protobuf" },
-  { value: "crc", label: "CRC" },
-  { value: "modbus", label: "Modbus RTU" },
-  { value: "calc", label: "Калькуляторы" },
+  { value: "protobuf", label: "Protobuf", icon: Binary },
+  { value: "crc", label: "CRC", icon: Hash },
+  { value: "modbus", label: "Modbus RTU", icon: Cable },
+  { value: "calc", label: "Калькуляторы", icon: Calculator },
 ] as const
 
 type TabValue = (typeof TABS)[number]["value"]
@@ -96,9 +97,10 @@ export function ToolHub() {
             isNarrow ? "w-full overflow-x-auto" : "w-44 shrink-0"
           )}
         >
-          {TABS.map((t) => (
-            <TabsTrigger key={t.value} value={t.value}>
-              {t.label}
+          {TABS.map(({ value, label, icon: Icon }) => (
+            <TabsTrigger key={value} value={value}>
+              <Icon aria-hidden className="size-3.5" />
+              {label}
             </TabsTrigger>
           ))}
         </TabsList>
