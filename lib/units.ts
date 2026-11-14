@@ -29,6 +29,24 @@ export const FREQUENCY_UNITS: Unit[] = [
   { id: "mhz", label: "МГц", factor: 1e6 },
 ]
 
+export const VOLTAGE_UNITS: Unit[] = [
+  { id: "v", label: "В", factor: 1 },
+  { id: "mv", label: "мВ", factor: 1e-3 },
+  { id: "kv", label: "кВ", factor: 1e3 },
+]
+
+export const CURRENT_UNITS: Unit[] = [
+  { id: "a", label: "А", factor: 1 },
+  { id: "ma", label: "мА", factor: 1e-3 },
+  { id: "ua", label: "мкА", factor: 1e-6 },
+]
+
+export const POWER_UNITS: Unit[] = [
+  { id: "w", label: "Вт", factor: 1 },
+  { id: "mw", label: "мВт", factor: 1e-3 },
+  { id: "uw", label: "мкВт", factor: 1e-6 },
+]
+
 export function unitFactor(units: Unit[], id: string | undefined): number {
   return units.find((unit) => unit.id === id)?.factor ?? 1
 }

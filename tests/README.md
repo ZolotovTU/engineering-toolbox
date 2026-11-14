@@ -36,3 +36,12 @@ python tests/ui/production.py https://engineering-toolbox-livid.vercel.app --any
 
 `--anycast` пинит хост на `76.76.21.21` — обход блокировки новых edge-IP Vercel
 из некоторых сетей.
+
+## PWA
+
+Сервис-воркер регистрируется только в production-сборке:
+
+```bash
+npm run build && npx next start -p 3003
+python tests/ui/pwa.py     # ждёт SW, затем проверяет offline-перезагрузку
+```

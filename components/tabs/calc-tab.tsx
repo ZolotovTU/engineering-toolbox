@@ -37,11 +37,14 @@ import {
   type OhmKey,
   type Result,
 } from "@/lib/calc"
-import { formatSIUnit, parseSI } from "@/lib/si"
+import { formatSIUnit } from "@/lib/si"
 import {
   CAPACITANCE_UNITS,
+  CURRENT_UNITS,
   FREQUENCY_UNITS,
+  POWER_UNITS,
   RESISTANCE_UNITS,
+  VOLTAGE_UNITS,
   readValue,
   sanitizeDecimal,
   unitFactor,
@@ -49,13 +52,6 @@ import {
 } from "@/lib/units"
 
 type Parsed = { value: number | null; invalid: boolean }
-
-/** Parses an SI value ("4.7k", "100n", "1k5"); empty input means "not set". */
-function parseField(raw: string): Parsed {
-  if (raw.trim() === "") return { value: null, invalid: false }
-  const value = parseSI(raw)
-  return { value, invalid: value === null }
-}
 
 /** Number input with a unit picker; the value is converted to base units. */
 function UnitField({
@@ -119,30 +115,6 @@ function UnitField({
   )
 }
 
-function Field({
-  label,
-  value,
-  onChange,
-}: {
-  label: string
-  value: string
-  onChange: (value: string) => void
-}) {
-  return (
-    <label className="flex flex-col gap-1">
-      <span className="font-mono text-[0.65rem] text-muted-foreground">
-        {label}
-      </span>
-      <Input
-        className="h-8"
-        value={value}
-        onChange={(e) => onChange(sanitizeDecimal(e.target.value))}
-        spellCheck={false}
-        inputMode="decimal"
-      />
-    </label>
-  )
-}
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
@@ -267,14 +239,17 @@ export function CalcTab() {
     i: "",
     r: "250",
     p: "",
+    uUnit: "v",
+    iUnit: "a",
     rUnit: "ohm",
+    pUnit: "w",
   })
   const ohmParsed = useMemo(
     () => ({
-      u: parseField(ohm.u),
-      i: parseField(ohm.i),
+      u: readValue(ohm.u, unitFactor(VOLTAGE_UNITS, ohm.uUnit ?? "v")),
+      i: readValue(ohm.i, unitFactor(CURRENT_UNITS, ohm.iUnit ?? "a")),
       r: readValue(ohm.r, unitFactor(RESISTANCE_UNITS, ohm.rUnit ?? "ohm")),
-      p: parseField(ohm.p),
+      p: readValue(ohm.p, unitFactor(POWER_UNITS, ohm.pUnit ?? "w")),
     }),
     [ohm]
   )
@@ -306,11 +281,16 @@ export function CalcTab() {
     r1: "10",
     r2: "10",
     vout: "2.5",
+    vinUnit: "v",
     r1Unit: "kohm",
     r2Unit: "kohm",
+    voutUnit: "v",
   })
   const divResult = useMemo(() => {
-    const vin = parseField(div.vin)
+    const vin = readValue(
+      div.vin,
+      unitFactor(VOLTAGE_UNITS, div.vinUnit ?? "v")
+    )
     const r1 = readValue(
       div.r1,
       unitFactor(RESISTANCE_UNITS, div.r1Unit ?? "kohm")
@@ -331,7 +311,10 @@ export function CalcTab() {
       }
       return dividerForward(vin.value, r1.value, r2.value)
     }
-    const vout = parseField(div.vout)
+    const vout = readValue(
+      div.vout,
+      unitFactor(VOLTAGE_UNITS, div.voutUnit ?? "v")
+    )
     if (
       vout.invalid ||
       vin.value === null ||
@@ -348,16 +331,26 @@ export function CalcTab() {
     vin: "5",
     vf: "2",
     ifMa: "20",
+    vinUnit: "v",
+    vfUnit: "v",
+    ifUnit: "ma",
   })
   const ledResult = useMemo(() => {
-    const vin = parseField(led.vin)
-    const vf = parseField(led.vf)
-    const ifMa = parseField(led.ifMa)
-    if (vin.invalid || vf.invalid || ifMa.invalid) return null
-    if (vin.value === null || vf.value === null || ifMa.value === null) {
+    const vin = readValue(
+      led.vin,
+      unitFactor(VOLTAGE_UNITS, led.vinUnit ?? "v")
+    )
+    const vf = readValue(led.vf, unitFactor(VOLTAGE_UNITS, led.vfUnit ?? "v"))
+    const current = readValue(
+      led.ifMa,
+      unitFactor(CURRENT_UNITS, led.ifUnit ?? "ma")
+    )
+    if (vin.invalid || vf.invalid || current.invalid) return null
+    if (vin.value === null || vf.value === null || current.value === null) {
       return null
     }
-    return ledResistor(vin.value, vf.value, ifMa.value)
+    // ledResistor expects milliamps.
+    return ledResistor(vin.value, vf.value, current.value * 1000)
   }, [led])
 
   // 04 — RC filter
@@ -423,15 +416,21 @@ export function CalcTab() {
         <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_220px] sm:items-start">
           <div className="flex flex-col gap-2">
             <div className="grid grid-cols-2 gap-2">
-              <Field
-                label="U (В)"
+              <UnitField
+                label="U"
+                units={VOLTAGE_UNITS}
+                unit={ohm.uUnit ?? "v"}
                 value={ohm.u}
                 onChange={(u) => setOhm((s) => ({ ...s, u }))}
+                onUnitChange={(uUnit) => setOhm((s) => ({ ...s, uUnit }))}
               />
-              <Field
-                label="I (А)"
+              <UnitField
+                label="I"
+                units={CURRENT_UNITS}
+                unit={ohm.iUnit ?? "a"}
                 value={ohm.i}
                 onChange={(i) => setOhm((s) => ({ ...s, i }))}
+                onUnitChange={(iUnit) => setOhm((s) => ({ ...s, iUnit }))}
               />
               <UnitField
                 label="R"
@@ -441,10 +440,13 @@ export function CalcTab() {
                 onChange={(r) => setOhm((s) => ({ ...s, r }))}
                 onUnitChange={(rUnit) => setOhm((s) => ({ ...s, rUnit }))}
               />
-              <Field
-                label="P (Вт)"
+              <UnitField
+                label="P"
+                units={POWER_UNITS}
+                unit={ohm.pUnit ?? "w"}
                 value={ohm.p}
                 onChange={(p) => setOhm((s) => ({ ...s, p }))}
+                onUnitChange={(pUnit) => setOhm((s) => ({ ...s, pUnit }))}
               />
             </div>
             <p className="font-mono text-[0.65rem] text-muted-foreground">
@@ -488,10 +490,13 @@ export function CalcTab() {
               </Button>
             </div>
             <div className="grid grid-cols-2 gap-2">
-              <Field
-                label="Vin (В)"
+              <UnitField
+                label="Vin"
+                units={VOLTAGE_UNITS}
+                unit={div.vinUnit ?? "v"}
                 value={div.vin}
                 onChange={(vin) => setDiv((s) => ({ ...s, vin }))}
+                onUnitChange={(vinUnit) => setDiv((s) => ({ ...s, vinUnit }))}
               />
               <UnitField
                 label="R1"
@@ -511,10 +516,15 @@ export function CalcTab() {
                   onUnitChange={(r2Unit) => setDiv((s) => ({ ...s, r2Unit }))}
                 />
               ) : (
-                <Field
-                  label="Vout (В)"
+                <UnitField
+                  label="Vout"
+                  units={VOLTAGE_UNITS}
+                  unit={div.voutUnit ?? "v"}
                   value={div.vout}
                   onChange={(vout) => setDiv((s) => ({ ...s, vout }))}
+                  onUnitChange={(voutUnit) =>
+                    setDiv((s) => ({ ...s, voutUnit }))
+                  }
                 />
               )}
             </div>
@@ -573,20 +583,29 @@ export function CalcTab() {
         <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_220px] sm:items-start">
           <div className="flex flex-col gap-2">
             <div className="grid grid-cols-2 gap-2">
-              <Field
-                label="Vin (В)"
+              <UnitField
+                label="Vin"
+                units={VOLTAGE_UNITS}
+                unit={led.vinUnit ?? "v"}
                 value={led.vin}
                 onChange={(vin) => setLed((s) => ({ ...s, vin }))}
+                onUnitChange={(vinUnit) => setLed((s) => ({ ...s, vinUnit }))}
               />
-              <Field
-                label="Vf (В)"
+              <UnitField
+                label="Vf"
+                units={VOLTAGE_UNITS}
+                unit={led.vfUnit ?? "v"}
                 value={led.vf}
                 onChange={(vf) => setLed((s) => ({ ...s, vf }))}
+                onUnitChange={(vfUnit) => setLed((s) => ({ ...s, vfUnit }))}
               />
-              <Field
-                label="If (мА)"
+              <UnitField
+                label="If"
+                units={CURRENT_UNITS}
+                unit={led.ifUnit ?? "ma"}
                 value={led.ifMa}
                 onChange={(ifMa) => setLed((s) => ({ ...s, ifMa }))}
+                onUnitChange={(ifUnit) => setLed((s) => ({ ...s, ifUnit }))}
               />
             </div>
             {ledResult === null ? (

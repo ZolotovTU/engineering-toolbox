@@ -1,51 +1,74 @@
 /**
- * Modbus RTU request layout: one byte per cell, two-byte fields bracketed.
- * The CRC field is tinted because it is the part the tool computes/validates.
+ * Modbus RTU frame layout. A request is fixed: slave, fn, addr, value, CRC.
+ * A response is dynamic: slave, fn, byte count, data bytes, CRC.
+ * The CRC pair is tinted because it is the part the tool computes/validates.
  */
 export function ModbusFrameSchema({
   bytes,
+  kind = "request",
   className,
 }: {
   bytes?: string[]
+  kind?: "request" | "response"
   className?: string
 }) {
-  const cell = 34
-  const startX = 12
+  const isResponse = kind === "response"
+  const list = bytes ?? []
+  const total = isResponse ? Math.max(list.length, 5) : 8
+  const cell = Math.min(34, 272 / total)
+  const width = cell * total
+  const startX = (300 - width) / 2
   const y = 36
   const h = 30
 
-  const fields = [
-    { label: "slave", from: 0, to: 1 },
-    { label: "fn", from: 1, to: 2 },
-    { label: "адрес", from: 2, to: 4 },
-    { label: "кол-во/знач.", from: 4, to: 6 },
-    { label: "CRC (LE)", from: 6, to: 8 },
-  ]
+  const fields = isResponse
+    ? [
+        { label: "slave", from: 0, to: 1 },
+        { label: "fn", from: 1, to: 2 },
+        { label: "счётчик", from: 2, to: 3 },
+        { label: "данные", from: 3, to: Math.max(total - 2, 3) },
+        { label: "CRC (LE)", from: Math.max(total - 2, 3), to: total },
+      ]
+    : [
+        { label: "slave", from: 0, to: 1 },
+        { label: "fn", from: 1, to: 2 },
+        { label: "адрес", from: 2, to: 4 },
+        { label: "кол-во/знач.", from: 4, to: 6 },
+        { label: "CRC (LE)", from: 6, to: 8 },
+      ]
 
   return (
     <svg
       viewBox="0 0 300 100"
       role="img"
-      aria-label="Схема кадра Modbus RTU: slave, функция, адрес, значение, CRC"
+      aria-label={
+        isResponse
+          ? "Схема ответа Modbus RTU: slave, функция, счётчик, данные, CRC"
+          : "Схема кадра Modbus RTU: slave, функция, адрес, значение, CRC"
+      }
       className={
         "h-auto w-full rounded-lg border bg-muted/20 text-muted-foreground " +
         (className ?? "")
       }
     >
-      <title>Кадр Modbus RTU: поля запроса</title>
+      <title>
+        {isResponse
+          ? "Ответ Modbus RTU: поля"
+          : "Кадр Modbus RTU: поля запроса"}
+      </title>
 
       {/* CRC tint: computed/checked part */}
       <rect
-        x={startX + 6 * cell}
+        x={startX + Math.max(total - 2, 3) * cell}
         y={y}
-        width={2 * cell}
+        width={Math.min(2, total - Math.max(total - 2, 3)) * cell}
         height={h}
         className="fill-primary/10"
       />
 
       {/* byte cells and values */}
       <g stroke="currentColor" strokeWidth="1" fill="none">
-        {Array.from({ length: 8 }, (_, index) => (
+        {Array.from({ length: total }, (_, index) => (
           <rect
             key={index}
             x={startX + index * cell}
@@ -56,7 +79,7 @@ export function ModbusFrameSchema({
           />
         ))}
       </g>
-      {Array.from({ length: 8 }, (_, index) => (
+      {Array.from({ length: total }, (_, index) => (
         <text
           key={index}
           x={startX + index * cell + cell / 2}
@@ -65,10 +88,10 @@ export function ModbusFrameSchema({
           stroke="none"
           className={
             "fill-current font-mono text-[9px] " +
-            (index >= 6 ? "text-primary" : "text-foreground")
+            (index >= total - 2 ? "text-primary" : "text-foreground")
           }
         >
-          {bytes?.[index] ?? "—"}
+          {list[index] ?? "—"}
         </text>
       ))}
 
@@ -107,7 +130,7 @@ export function ModbusFrameSchema({
       })}
 
       {/* byte offsets */}
-      {[0, 1, 2, 3, 4, 5, 6, 7].map((index) => (
+      {Array.from({ length: total }, (_, index) => (
         <text
           key={index}
           x={startX + index * cell + cell / 2}
@@ -126,7 +149,9 @@ export function ModbusFrameSchema({
         className="fill-current font-mono text-[7.5px]"
         stroke="none"
       >
-        байты 0–7 · CRC считается по первым шести
+        {isResponse
+          ? "ответ · CRC проверяется по всем байтам до него"
+          : "запрос · CRC считается по первым шести"}
       </text>
     </svg>
   )

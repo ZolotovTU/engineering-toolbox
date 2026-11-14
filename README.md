@@ -75,6 +75,11 @@ Roboto и JetBrains Mono лежат в `app/fonts/*.woff2` (latin + cyrillic),
 подключены через `app/fonts.css`. Сборка не обращается к Google Fonts, поэтому
 работает и на российском хостинге.
 
+- **PWA**: `app/manifest.ts` + `public/sw.js` + `components/pwa-register.tsx`.
+  Воркер кэширует оболочку (`/`, `/tools`, `/feedback`, `/icon.svg`,
+  `/manifest.webmanifest`) и хешированные чанки `/_next/static/`; навигация —
+  network-first с офлайн-фолбэком. Регистрация только в production.
+
 ## Деплой
 
 Репозиторий: <https://gitlab.com/ztu-group924042/engineering-toolbox>.

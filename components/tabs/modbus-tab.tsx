@@ -121,6 +121,7 @@ export function ModbusTab() {
         </div>
         <ModbusFrameSchema
           className="max-w-lg"
+          kind={decoded.kind === "response" ? "response" : "request"}
           bytes={
             parsed.bytes.length
               ? bytesToHex(parsed.bytes).split(" ")

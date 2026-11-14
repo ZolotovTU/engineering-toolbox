@@ -17,6 +17,8 @@ SCRIPTS = [
     "motion.py",
     "selects.py",
     "units.py",
+    "units_all.py",
+    "modbus_response.py",
     "input_rules.py",
     "a11y.py",
 ]
