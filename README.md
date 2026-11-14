@@ -10,12 +10,12 @@ shadcn/ui (Base UI, `base-mira`), Motion, GSAP, three + `@react-three/fiber`.
 
 ## Возможности
 
-| Маршрут | Что делает |
-|---|---|
-| `/` | Лендинг: hero с 3D-платой → инструменты → доверие → цены/FAQ → заявка |
-| `/tools` | Комбайн: 4 вкладки, share-link, состояние в `localStorage` |
-| `/feedback` | Форма обратной связи (баг / идея / вопрос) с серверной отправкой |
-| `/veil-preview` | Исходный блок Tailark Veil — референс, в продукт не входит |
+| Маршрут         | Что делает                                                            |
+| --------------- | --------------------------------------------------------------------- |
+| `/`             | Лендинг: hero с 3D-платой → инструменты → доверие → цены/FAQ → заявка |
+| `/tools`        | Комбайн: 4 вкладки, share-link, состояние в `localStorage`            |
+| `/feedback`     | Форма обратной связи (баг / идея / вопрос) с серверной отправкой      |
+| `/veil-preview` | Исходный блок Tailark Veil — референс, в продукт не входит            |
 
 - **Protobuf:** wire types 0/1/2/5, legacy-группы, 64-битные значения через
   `BigInt`, ошибки со смещением.
@@ -46,37 +46,38 @@ npm run model:pcb      # STEP → оптимизированный GLB
 npm run model:pcb:stl  # резервный путь из STL
 ```
 
-## Переменные окружения
+## Отправка формы
 
-Форма `/feedback` отправляет сообщения в Telegram Bot API. Скопируйте
-`.env.example` в `.env.local` и заполните:
+Форма `/feedback` отправляет сообщения через [Web3Forms](https://web3forms.com)
+— статический сервис без своего бэкенда. Ключ лежит в
+`components/feedback-form.tsx` (`WEB3FORMS_KEY`): он публичный по дизайну
+сервиса, а ограничение по домену настраивается в панели Web3Forms.
 
-```dotenv
-TELEGRAM_BOT_TOKEN=   # токен бота от @BotFather
-TELEGRAM_CHAT_ID=     # id чата/канала, куда приходят заявки
-# TELEGRAM_API_BASE=  # опционально: свой прокси к Bot API
-```
-
-Без переменных приложение работает, форма отвечает 503 с понятным текстом.
-Токен используется только в `app/api/feedback/route.ts` и никогда не попадает
-в клиентский бандл. В репозиторий `.env.local` не коммитится.
+- Переменные окружения не нужны.
+- Получатель писем — адрес, указанный при регистрации формы.
+- Серверный роут не используется: запрос идёт с клиента напрямую на
+  `https://api.web3forms.com/submit`.
+- При недоступности сервиса форма показывает ошибку и сохраняет введённый
+  текст; honeypot (`botcheck`) отсекает ботов.
 
 ## Деплой
 
 Репозиторий: <https://gitlab.com/ztu-group924042/engineering-toolbox>.
-Production: <https://engineering-toolbox-mu.vercel.app>.
+Production: <https://engineering-toolbox-livid.vercel.app>. Vercel: проект
+`engineering-toolbox` (team ZTU_team), root directory `./` — в этом репозитории
+корень и есть приложение.
 
 **Важно:** адреса вида `engineering-toolbox-<hash>-ztu-team.vercel.app` —
 immutable deployment URL; после передеплоя они отдают `DEPLOYMENT_NOT_FOUND`.
-Публичная ссылка — только production-алиас `engineering-toolbox-mu.vercel.app`.
+Публичная ссылка — только production-алиас `engineering-toolbox-livid.vercel.app`.
 
 ### Vercel (основной)
 
 1. Импорт GitLab-репозитория: `vercel.com/new` → «Continue with GitLab» →
-   проект `engineering-toolbox` → root directory `engineering-toolbox`.
-2. Environment Variables: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`.
-3. Deploy. Дальше каждая ветка и merge request получают preview, `main` —
-   production.
+   проект `engineering-toolbox` → **root directory `./`**.
+2. Deploy — переменные окружения не нужны, отправка формы работает через
+   Web3Forms с клиента.
+3. Дальше каждая ветка и merge request получают preview, `main` — production.
 4. **Settings → Deployment Protection → Vercel Authentication = Disabled**,
    иначе публичная ссылка просит логин Vercel.
 
@@ -91,8 +92,9 @@ vercel --prod   # production
 
 ### TimeWeb Cloud (резерв для РФ)
 
-App Platform → приложение из GitHub → Node.js, команда сборки `npm run build`,
-запуск `npm start`, те же переменные окружения. Next.js работает как SSR.
+App Platform → приложение из GitLab → Framework `Next.js`, **включить SSR**
+(нужно для серверных возможностей Next), сборка `npm run build`, запуск
+`npm start`. Переменные окружения не требуются.
 
 ## Проверки перед сдачей
 
@@ -104,9 +106,9 @@ App Platform → приложение из GitHub → Node.js, команда с
 
 ## Документация проекта
 
-- `../TZ.md` — требования и чек-лист приёмки.
-- `../PLAN.md` — этапы работ.
-- `../DESIGN.md` — обзор дизайн-системы.
+- `TZ.md` — требования и чек-лист приёмки.
+- `PLAN.md` — этапы работ.
+- `DESIGN.md` — обзор дизайн-системы.
 - `design-system/MASTER.md`, `design-system/pages/*` — контракт по токенам,
   страницам и состояниям.
 - `../MEMORY.md` — решения, проверенные факты, известные ограничения.

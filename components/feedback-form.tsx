@@ -8,6 +8,17 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { ToolPanel } from "@/components/tool-panel"
 
+/**
+ * Web3Forms access key. The service is designed for client-side use, so the
+ * key is public by definition; restrict allowed domains in the Web3Forms
+ * dashboard instead of hiding it.
+ */
+const WEB3FORMS_KEY = "66f10bef-fa12-4cc3-b43b-00e10b043b34"
+const WEB3FORMS_ENDPOINT = "https://api.web3forms.com/submit"
+
+/** Fallback channel when the form service is unreachable from the network. */
+const FEEDBACK_EMAIL = "timorfiuz5@gmail.com"
+
 const KINDS = [
   { value: "bug", label: "Баг" },
   { value: "idea", label: "Идея" },
@@ -20,7 +31,24 @@ type Status = "idle" | "sending" | "ok" | "error"
 const MIN_MESSAGE = 10
 const MAX_MESSAGE = 2000
 
-/** Feedback form: client validation, one POST, explicit success state. */
+const kindLabel = (kind: Kind) =>
+  KINDS.find((k) => k.value === kind)?.label ?? kind
+
+/** mailto fallback: keeps the message when the form service is unreachable. */
+function mailtoHref(kind: Kind, message: string, contact: string): string {
+  const body = [
+    message.trim(),
+    "",
+    contact.trim() ? `Контакт: ${contact.trim()}` : "",
+  ]
+    .join("\n")
+    .trim()
+  return `mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent(
+    `Инженерный комбайн · ${kindLabel(kind)}`
+  )}&body=${encodeURIComponent(body)}`
+}
+
+/** Feedback form: client validation, one POST to Web3Forms, explicit states. */
 export function FeedbackForm() {
   const [kind, setKind] = useState<Kind>("bug")
   const [message, setMessage] = useState("")
@@ -51,27 +79,38 @@ export function FeedbackForm() {
     setStatus("sending")
 
     try {
-      const response = await fetch("/api/feedback", {
+      const response = await fetch(WEB3FORMS_ENDPOINT, {
         method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ kind, message: trimmed, contact, website }),
+        headers: {
+          "content-type": "application/json",
+          accept: "application/json",
+        },
+        body: JSON.stringify({
+          access_key: WEB3FORMS_KEY,
+          subject: `Инженерный комбайн · ${kindLabel(kind)}`,
+          from_name: "Инженерный комбайн",
+          kind: kindLabel(kind),
+          message: trimmed,
+          contact: contact.trim() || "не указан",
+          // Honeypot is a real field of the service: bots tick it, people do not.
+          botcheck: website !== "",
+        }),
       })
       const data = (await response.json().catch(() => null)) as {
-        ok?: boolean
-        error?: string
+        success?: boolean
       } | null
-      if (response.ok && data?.ok) {
+      if (response.ok && data?.success) {
         setStatus("ok")
         setMessage("")
         setContact("")
         return
       }
-      setError(
-        data?.error ?? "Не удалось отправить сообщение. Попробуйте ещё раз."
-      )
+      setError("Сервис не принял сообщение. Попробуйте ещё раз через минуту.")
       setStatus("error")
     } catch {
-      setError("Нет связи с сервером. Проверьте сеть и попробуйте ещё раз.")
+      setError(
+        "Нет связи с сервисом отправки. Проверьте сеть и попробуйте ещё раз."
+      )
       setStatus("error")
     }
   }
@@ -188,9 +227,17 @@ export function FeedbackForm() {
         </div>
 
         {error && (
-          <p role="alert" className="text-xs text-destructive">
-            {error}
-          </p>
+          <div className="flex flex-col gap-1.5">
+            <p role="alert" className="text-xs text-destructive">
+              {error}
+            </p>
+            <a
+              href={mailtoHref(kind, message, contact)}
+              className="w-fit font-mono text-[0.7rem] text-foreground underline underline-offset-2 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            >
+              Отправить письмом на {FEEDBACK_EMAIL}
+            </a>
+          </div>
         )}
 
         <div className="flex flex-wrap items-center gap-3">
