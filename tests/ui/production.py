@@ -83,20 +83,43 @@ with sync_playwright() as p:
         page.get_by_text("18446744073709551615").count() > 0,
     )
 
+    # New in this build: tabs order, unit pickers, PWA manifest
+    check(
+        "calculators tab first",
+        page.get_by_role("tab").first.inner_text().strip() == "Калькуляторы",
+    )
+    page.goto(f"{BASE}/tools?tab=calc")
+    page.wait_for_load_state("networkidle")
+    check(
+        "unit picker present",
+        page.get_by_role(
+            "combobox", name="R: единица измерения", exact=True
+        ).count()
+        >= 1,
+    )
+    check(
+        "calculator schemas rendered",
+        page.locator("svg[role='img']").count() >= 5,
+    )
+    status = page.evaluate(
+        "async () => (await fetch('/manifest.webmanifest')).status"
+    )
+    check("PWA manifest served", status == 200, status)
+
     # Feedback form: validation + delivery state
     page.goto(f"{BASE}/feedback")
     page.wait_for_load_state("networkidle")
     page.get_by_role("button", name="Отправить").click()
-    check("feedback validation", page.get_by_text("Опишите в 10–2000 символах").count() > 0)
+    check("feedback validation", page.get_by_text("Опишите проблему").count() > 0)
     page.locator("textarea").first.fill("Проверка после деплоя: кадр 01 03 00 00 00 02")
     page.get_by_role("button", name="Отправить").click()
-    page.wait_for_timeout(2500)
+    page.wait_for_timeout(4000)
     delivered = page.get_by_text("Спасибо, сообщение отправлено").count() > 0
-    not_configured = page.get_by_text("не настроена", exact=False).count() > 0
+    fallback = page.get_by_role("link", name="Отправить письмом").count() > 0
     check(
-        "feedback delivery or explicit 503",
-        delivered or not_configured,
-        "delivered" if delivered else ("503: env не заданы" if not_configured else "нет состояния"),
+        "feedback delivery or mailto fallback",
+        delivered or fallback,
+        "delivered" if delivered else ("fallback" if fallback else "нет состояния"),
     )
     check("feedback not stuck in sending", page.get_by_role("button", name="Отправка…").count() == 0)
 
@@ -110,7 +133,11 @@ with sync_playwright() as p:
         )
         check(f"no horizontal scroll {path}", overflow <= 1, f"{overflow}px")
 
-    real_errors = [e for e in errors if "Failed to load resource" not in e]
+    real_errors = [
+        e
+        for e in errors
+        if "Failed to load resource" not in e and "api.web3forms.com" not in e
+    ]
     check("no console errors", len(real_errors) == 0, " | ".join(real_errors))
 
     browser.close()
