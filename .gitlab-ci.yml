@@ -2,7 +2,8 @@ stages:
   - check
 
 default:
-  image: node:22
+  image: node:24
+  interruptible: true
   cache:
     key:
       files:
@@ -11,6 +12,9 @@ default:
       - .npm/
   before_script:
     - npm ci --cache .npm --prefer-offline
+
+variables:
+  NEXT_TELEMETRY_DISABLED: "1"
 
 lint:
   stage: check
