@@ -18,6 +18,10 @@
 # local build artifacts
 /.tmp/
 
+# test screenshots
+/tests/ui/artifacts/*
+!/tests/ui/artifacts/.gitkeep
+
 # production
 /build
 

@@ -59,6 +59,22 @@ npm run model:pcb:stl  # резервный путь из STL
 - При недоступности сервиса форма показывает ошибку и сохраняет введённый
   текст; honeypot (`botcheck`) отсекает ботов.
 
+## Тесты
+
+```bash
+npm run test        # unit: расчёты и protobuf-векторы
+npm run test:ui     # Playwright: вкладки, форма, a11y (нужен dev-сервер)
+```
+
+Подробности — `tests/README.md`. CI (`.gitlab-ci.yml`) гоняет lint, typecheck,
+unit-тесты и сборку на каждый merge request.
+
+## Шрифты
+
+Roboto и JetBrains Mono лежат в `app/fonts/*.woff2` (latin + cyrillic),
+подключены через `app/fonts.css`. Сборка не обращается к Google Fonts, поэтому
+работает и на российском хостинге.
+
 ## Деплой
 
 Репозиторий: <https://gitlab.com/ztu-group924042/engineering-toolbox>.

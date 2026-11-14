@@ -117,6 +117,14 @@
   первой и стали вкладкой по умолчанию. A11y-аудит axe-core: 0 нарушений на
   `/`, `/tools`, `/feedback` в обеих темах (исправлены 6 полей без label
   в `UnitField` и контраст подписи в мокапе).
+- 2026-11-14: **P1: тесты, CI, шрифты, Lighthouse.** Тесты перенесены в
+  `tests/` (`npm test`, `npm run test:ui`), добавлен `.gitlab-ci.yml`
+  (lint/typecheck/unit/build). `npm audit fix` обновил 12 пакетов; остались
+  12 moderate в dev-инструментах shadcn/typescript-eslint (fix только через
+  ломающий downgrade). Шрифты self-hosted: `app/fonts/*.woff2` + `fonts.css`,
+  8 файлов ~209 КБ, запросов к Google при загрузке — 0. Lighthouse mobile на
+  локальном prod: 80 / 100 / 100 / 100 (TBT 890 мс на 4× CPU), добавлен
+  `<main>` на лендинг.
 
 ## Решения и причины
 

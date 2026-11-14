@@ -1,0 +1,37 @@
+stages:
+  - check
+
+default:
+  image: node:22
+  cache:
+    key:
+      files:
+        - package-lock.json
+    paths:
+      - .npm/
+  before_script:
+    - npm ci --cache .npm --prefer-offline
+
+lint:
+  stage: check
+  script:
+    - npm run lint
+
+typecheck:
+  stage: check
+  script:
+    - npm run typecheck
+
+unit:
+  stage: check
+  script:
+    - npm run test:unit
+
+build:
+  stage: check
+  script:
+    - npm run build
+  artifacts:
+    expire_in: 1 week
+    paths:
+      - .next/
