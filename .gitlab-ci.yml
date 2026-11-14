@@ -1,20 +1,20 @@
 stages:
   - check
 
-default:
-  image: node:24
-  interruptible: true
-  cache:
-    key:
-      files:
-        - package-lock.json
-    paths:
-      - .npm/
-  before_script:
-    - npm ci --cache .npm --prefer-offline
+image: node:24
 
 variables:
   NEXT_TELEMETRY_DISABLED: "1"
+
+cache:
+  key:
+    files:
+      - package-lock.json
+  paths:
+    - .npm/
+
+before_script:
+  - npm ci --cache .npm --prefer-offline
 
 lint:
   stage: check
