@@ -186,6 +186,52 @@ App Platform → приложение из GitLab → Framework `Next.js`, **в�
 - Share-link открывается в чистой вкладке; форма доходит до «спасибо».
 - Публичная ссылка проверяется в инкогнито и с телефона.
 
+## Сдача ДЗ по backend
+
+| Требование курса | Что сдаётся |
+| --- | --- |
+| Схема данных из PRD | `architecture.md`: 8 таблиц, связи, RLS, бизнес-сценарий публикации |
+| БД и доступ агента | Supabase Cloud, миграции `0001–0004`; MCP-серверы `supabase` и `supabase-admin` в `opencode.json` |
+| Auth, RLS, негативные тесты | Supabase Auth; `backend/tests/test_access_rls.py` — 8/8 на живом проекте; `scripts/check_supabase.py` — у `anon` нет доступа |
+| API по спеке через TDD | `docs/api.md` → FastAPI; 47 контрактных тестов, Swagger `/docs` |
+| Фронт на живых данных | `/login`, `/library`, `/library/[mapId]`, `/library/assist` |
+| AI-фича | ответы по документации и справочнику с цитатами, лимит 20/час, evals 10/10 |
+
+Скриншоты живого сценария:
+
+![Лендинг и переход в библиотеку](docs/screenshots/landing.png)
+
+![Карта регистров: версии и публикация](docs/screenshots/register-map.png)
+
+![Ответ ассистента со ссылкой на источник](docs/screenshots/assist.png)
+
+![Редактор справочника для роли editor](docs/screenshots/catalog-editor.png)
+
+### Как проверить
+
+```bash
+# backend
+cd backend
+python -m pytest -q                                  # 47 контрактных
+python -m pytest -m integration tests/test_access_rls.py -q   # 8 RLS
+python scripts/check_supabase.py                     # схема и права anon
+python scripts/smoke_api.py                          # сквозной сценарий
+
+# frontend (в корне)
+npm run check                                        # lint, types, unit, build
+python tests/ui/library.py                           # вход, каталог, карта, AI
+python tests/ui/a11y.py                              # axe: 0 нарушений
+```
+
+### Что осталось до публичной ссылки
+
+- push ветки `beckend` и merge в `main`;
+- переменные Vercel: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
+  `NEXT_PUBLIC_API_URL=/api`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`,
+  `POLZA_API_KEY`, `LLM_MODEL`, `LLM_FALLBACK_MODEL`, `EMBEDDING_MODEL`,
+  `EMBEDDING_DIMENSIONS`, `RAG_TOP_K`;
+- проверка `https://<домен>/api/health` и `GET /api/ai/health` с токеном.
+
 ## Документация проекта
 
 - `TZ.md` — требования и чек-лист приёмки.
