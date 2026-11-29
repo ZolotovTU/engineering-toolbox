@@ -123,7 +123,7 @@ Desktop-контейнер: `mx-auto grid w-full max-w-5xl gap-10 px-6 pt-32 pb-
 | CRC          | `sm:col-span-2`               | три алгоритма + BE/LE          |
 | Modbus RTU   | —                             | кадр + `CRC OK`                |
 | Калькуляторы | —                             | `5 В / 250 Ом → 20 мА`         |
-| Библиотека   | `sm:col-span-2`               | `E24 · IEC 60063`, `источник`  |
+| Библиотека   | `sm:col-span-2 lg:col-span-4` | `E24 · IEC 60063`, `источник`  |
 
 Анатомия карточки:
 

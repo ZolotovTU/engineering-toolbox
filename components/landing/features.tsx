@@ -135,15 +135,15 @@ const FEATURES: Feature[] = [
     title: "Справочник и AI",
     description:
       "Корпуса, номиналы, карты регистров Modbus и ответы по документации с цитатами.",
-    span: "sm:col-span-2",
+    span: "sm:col-span-2 lg:col-span-4",
     href: "/library",
     preview: (
-      <div className="space-y-1.5 rounded-lg border bg-muted/30 p-3 font-mono text-[0.6rem]">
-        <div className="flex items-center justify-between gap-2">
+      <div className="grid gap-2 font-mono text-[0.6rem] sm:grid-cols-2">
+        <div className="flex items-center justify-between gap-2 rounded-md border bg-card px-2 py-1.5">
           <span>E24 · IEC 60063</span>
           <span className="text-muted-foreground">номиналы</span>
         </div>
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center justify-between gap-2 rounded-md border bg-card px-2 py-1.5">
           <span>GPIO CRL → режим</span>
           <span className="text-success">источник</span>
         </div>
@@ -154,7 +154,7 @@ const FEATURES: Feature[] = [
 
 export function LandingFeatures() {
   return (
-    <section id="features" className="border-t">
+    <section id="features" className="scroll-mt-24 border-t">
       <Reveal className="mx-auto w-full max-w-5xl px-6 py-20">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-2xl">
