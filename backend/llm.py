@@ -85,7 +85,7 @@ class PolzaLlmClient:
                     "/chat/completions",
                     json=body,
                     timeout=httpx.Timeout(
-                        min(remaining, 12.0), connect=min(5.0, remaining)
+                        min(remaining, 6.0), connect=min(4.0, remaining)
                     ),
                 )
             except httpx.HTTPError as exc:
@@ -153,7 +153,7 @@ class PolzaLlmClient:
                     "/embeddings",
                     json={"model": model, "input": texts},
                     timeout=httpx.Timeout(
-                        min(remaining, 12.0), connect=min(5.0, remaining)
+                        min(remaining, 6.0), connect=min(4.0, remaining)
                     ),
                 )
             except httpx.HTTPError as exc:

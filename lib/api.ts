@@ -200,6 +200,8 @@ export function describeApiError(error: unknown): string {
     if (error.status === 403) return "Недостаточно прав для этого действия."
     if (error.status === 404) return "Запись не найдена."
     if (error.status === 422) return "Проверьте значения полей."
+    if (error.status === 429)
+      return "Лимит 20 вопросов в час исчерпан — попробуйте позже."
     if (error.status === 503)
       return "Сервис временно недоступен, повторите позже."
     return `Ошибка API: ${error.code}`

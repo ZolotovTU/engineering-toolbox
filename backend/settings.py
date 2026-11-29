@@ -34,6 +34,7 @@ class Settings(BaseSettings):
     embedding_model: str = "text-embedding-3-small"
     embedding_dimensions: int = 1536
     rag_top_k: int = 5
+    ai_rate_limit_per_hour: int = 20
 
     @property
     def api_url(self) -> str:

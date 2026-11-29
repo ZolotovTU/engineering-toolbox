@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import Link from "next/link"
 import { ArrowLeft, ExternalLink, Sparkles } from "lucide-react"
 
@@ -16,18 +16,30 @@ export default function AssistPage() {
 
   const [question, setQuestion] = useState("")
   const [sending, setSending] = useState(false)
+  const [slow, setSlow] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [answer, setAnswer] = useState<AssistAnswer | null>(null)
   const [meta, setMeta] = useState<string | null>(null)
 
+  useEffect(() => {
+    if (!sending) return
+    const timer = setTimeout(() => setSlow(true), 8000)
+    return () => clearTimeout(timer)
+  }, [sending])
+
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!token || sending) return
+    if (sending) return
+    if (!token) {
+      setError("Сессия истекла — войдите заново.")
+      return
+    }
     if (question.trim().length < 3) {
       setError("Вопрос слишком короткий.")
       return
     }
     setSending(true)
+    setSlow(false)
     setError(null)
     setAnswer(null)
     setMeta(null)
@@ -98,6 +110,11 @@ export default function AssistPage() {
               {meta ? (
                 <span className="font-mono text-[0.55rem] text-muted-foreground">
                   {meta}
+                </span>
+              ) : null}
+              {sending && slow ? (
+                <span className="font-mono text-[0.55rem] text-muted-foreground">
+                  модель отвечает дольше обычного…
                 </span>
               ) : null}
             </div>

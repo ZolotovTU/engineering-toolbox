@@ -741,7 +741,7 @@ def assist(
         recent = rag.count_recent(60)
     except Exception as exc:  # noqa: BLE001
         map_store_errors(exc)
-    if recent >= 20:
+    if recent >= settings.ai_rate_limit_per_hour:
         error(status.HTTP_429_TOO_MANY_REQUESTS, "rate_limited")
 
     try:
