@@ -139,8 +139,26 @@ export class ApiError extends Error {
   }
 }
 
-const BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000"
+const BASE_URL = resolveBaseUrl()
+
+function resolveBaseUrl(): string {
+  const configured = process.env.NEXT_PUBLIC_API_URL?.trim()
+  const isProduction = process.env.NODE_ENV === "production"
+
+  // Local development talks to uvicorn directly; a production build must use
+  // the same-origin Vercel function. A localhost URL in production can only be
+  // a stale env var, so it is replaced instead of breaking the UI.
+  if (!configured) {
+    return isProduction ? "/api" : "http://127.0.0.1:8000"
+  }
+  if (
+    isProduction &&
+    /^https?:\/\/(127\.0\.0\.1|localhost)(?::|\/|$)/i.test(configured)
+  ) {
+    return "/api"
+  }
+  return configured.replace(/\/+$/, "")
+}
 
 type RequestOptions = {
   token: string
@@ -207,7 +225,9 @@ export function describeApiError(error: unknown): string {
     return `Ошибка API: ${error.code}`
   }
   if (error instanceof TypeError) {
-    return "Сеть недоступна. Проверьте, что backend запущен на 127.0.0.1:8000."
+    return process.env.NODE_ENV === "production"
+      ? "Сервис API недоступен. Повторите запрос позже."
+      : "Сеть недоступна. Проверьте, что backend запущен на 127.0.0.1:8000."
   }
   return "Не удалось выполнить запрос."
 }

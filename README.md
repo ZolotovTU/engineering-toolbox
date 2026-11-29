@@ -143,8 +143,8 @@ immutable deployment URL; после передеплоя они отдают `D
    проект `engineering-toolbox` → **root directory `./`**.
 2. Переменные окружения (Project → Settings → Environment Variables):
    - фронт: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
-     `NEXT_PUBLIC_API_URL=/api` (относительный путь работает и на preview, и
-     на production; локально в `.env.local` — `http://127.0.0.1:8000`);
+     `NEXT_PUBLIC_API_URL=/api` (если не задать, production-сборка сама
+     использует `/api`; локально в `.env.local` — `http://127.0.0.1:8000`);
    - API-функция: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`,
      `POLZA_API_KEY`, `LLM_MODEL`, `LLM_FALLBACK_MODEL`, `LLM_MAX_TOKENS`,
      `AI_TOTAL_TIMEOUT_SECONDS`, `AI_MAX_ATTEMPTS`, `EMBEDDING_MODEL`,
