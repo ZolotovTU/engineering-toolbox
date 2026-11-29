@@ -36,6 +36,9 @@ uvicorn main:app --reload --port 8000
 
 Swagger: <http://127.0.0.1:8000/docs>.
 
+Прод-вариант: `../api/index.py` — ASGI-обёртка для Vercel, снимает префикс
+`/api` и отдаёт тот же `main:app`; локально код не меняется.
+
 ## Миграция
 
 1. Создать проект Supabase Cloud.

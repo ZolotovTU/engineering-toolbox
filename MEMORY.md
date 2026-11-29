@@ -267,6 +267,14 @@
   в инструменты. Текст hero разделяет офлайн-инструменты и облачную
   библиотеку. Проверка: `tests/ui/navigation.py` (landing → library → tools,
   консоль чистая), скриншот `tests/ui/artifacts/landing.png`.
+- 2026-11-29: **API подготовлен к Vercel.** `api/index.py` — ASGI-обёртка,
+  снимающая префикс `/api`; `vercel.json` переписывает `/api/:path*` на
+  функцию (`maxDuration` 60 с, `includeFiles: backend/**`); корневой
+  `requirements.txt` — только runtime-зависимости. Проверено локально
+  `uvicorn api.index:app`: `/health`, `/api/health`, `/api/openapi.json` → 200.
+  Для Vercel `NEXT_PUBLIC_API_URL=/api` (относительный путь работает на
+  preview и production); локально — `http://127.0.0.1:8000`. Осталось:
+  env-переменные в Vercel и merge/push `beckend` в `main`.
 
 ## Решения и причины
 

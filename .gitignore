@@ -46,5 +46,9 @@ pnpm-debug.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# python
+__pycache__/
+*.pyc
+
 # source 3D assets (optimized exports live in public/models)
 /resourse/

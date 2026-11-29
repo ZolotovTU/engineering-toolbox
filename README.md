@@ -141,10 +141,20 @@ immutable deployment URL; после передеплоя они отдают `D
 
 1. Импорт GitLab-репозитория: `vercel.com/new` → «Continue with GitLab» →
    проект `engineering-toolbox` → **root directory `./`**.
-2. Deploy — переменные окружения не нужны, отправка формы работает через
-   Web3Forms с клиента.
-3. Дальше каждая ветка и merge request получают preview, `main` — production.
-4. **Settings → Deployment Protection → Vercel Authentication = Disabled**,
+2. Переменные окружения (Project → Settings → Environment Variables):
+   - фронт: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
+     `NEXT_PUBLIC_API_URL=/api` (относительный путь работает и на preview, и
+     на production; локально в `.env.local` — `http://127.0.0.1:8000`);
+   - API-функция: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`,
+     `POLZA_API_KEY`, `LLM_MODEL`, `LLM_FALLBACK_MODEL`, `LLM_MAX_TOKENS`,
+     `AI_TOTAL_TIMEOUT_SECONDS`, `AI_MAX_ATTEMPTS`, `EMBEDDING_MODEL`,
+     `EMBEDDING_DIMENSIONS`, `RAG_TOP_K`.
+3. API — одна Python-функция `api/index.py`: `vercel.json` переписывает
+   `/api/*` на неё (`maxDuration` 60 с, `includeFiles: backend/**`). Локально
+   тот же код запускается через `uvicorn` из `backend/`.
+4. `main` — production, ветки и MR — preview. Проверить на preview вход,
+   каталог, карту, публикацию и вопрос ассистенту.
+5. **Settings → Deployment Protection → Vercel Authentication = Disabled**,
    иначе публичная ссылка просит логин Vercel.
 
 CLI-вариант:
@@ -158,14 +168,16 @@ vercel --prod   # production
 
 ### TimeWeb Cloud (резерв для РФ)
 
-App Platform → приложение из GitLab → Framework `Next.js`, **включить SSR**
-(нужно для серверных возможностей Next), сборка `npm run build`, запуск
-`npm start`. Переменные окружения не требуются.
+App Platform → приложение из GitLab → Framework `Next.js`, **включить SSR**,
+сборка `npm run build`, запуск `npm start`. API при таком варианте нужен
+отдельный Python-хостинг (`uvicorn main:app`), а `NEXT_PUBLIC_API_URL`
+указывает на его адрес.
 
 ## Проверки перед сдачей
 
 - `npm run lint`, `npm run typecheck`, `npm run build`.
-- `/`, `/tools`, `/feedback` в light и dark; 375 / 768 / 1024 / 1440 px.
+- `/`, `/tools`, `/feedback`, `/library`, `/library/[mapId]`, `/library/assist`
+  в light и dark; 375 / 768 / 1024 / 1440 px.
 - `prefers-reduced-motion`: контент виден сразу, 3D заменено PNG.
 - Share-link открывается в чистой вкладке; форма доходит до «спасибо».
 - Публичная ссылка проверяется в инкогнито и с телефона.
