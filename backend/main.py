@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import re
 import time
 import uuid
@@ -44,6 +45,7 @@ from supabase_clients import (
 )
 
 app = FastAPI(title="PROBE API", version="0.1.0")
+logger = logging.getLogger("probe.api")
 
 
 def get_settings() -> Settings:
@@ -298,6 +300,29 @@ def me(
         "display_name": (profile or {}).get("display_name"),
         "role": (profile or {}).get("role", "user"),
     }
+
+
+@app.get("/ai/health")
+def ai_health(
+    _: Annotated[CurrentUser, Depends(get_current_user)],
+    llm: Annotated[LlmClient, Depends(get_llm)],
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> dict[str, Any]:
+    """Diagnostics for the AI wiring: config names and one tiny embedding."""
+    result: dict[str, Any] = {
+        "llm_model": settings.llm_model,
+        "llm_fallback_model": settings.llm_fallback_model,
+        "embedding_model": settings.embedding_model,
+        "key_configured": bool(settings.polza_api_key.strip()),
+    }
+    try:
+        vectors = llm.embed(["ping"])
+        result["ok"] = True
+        result["dimensions"] = len(vectors[0])
+    except (LlmUnavailable, LlmInvalidOutput) as exc:
+        result["ok"] = False
+        result["error"] = str(exc)[:200]
+    return result
 
 
 # ---------------------------------------------------------------------------
@@ -813,9 +838,11 @@ def assist(
 
     try:
         vectors = llm.embed([body.question])
-    except LlmInvalidOutput:
+    except LlmInvalidOutput as exc:
+        logger.warning("assist embedding invalid: %s", exc)
         error(status.HTTP_503_SERVICE_UNAVAILABLE, "ai_invalid_output")
-    except LlmUnavailable:
+    except LlmUnavailable as exc:
+        logger.warning("assist embedding unavailable: %s", exc)
         error(status.HTTP_503_SERVICE_UNAVAILABLE, "ai_unavailable")
 
     try:
@@ -894,7 +921,8 @@ def assist(
             schema=ASSIST_SCHEMA,
             name="DocAnswer",
         )
-    except LlmUnavailable:
+    except LlmUnavailable as exc:
+        logger.warning("assist llm unavailable: %s", exc)
         log("unavailable", None)
         error(status.HTTP_503_SERVICE_UNAVAILABLE, "ai_unavailable")
 

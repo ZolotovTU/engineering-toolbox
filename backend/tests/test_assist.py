@@ -64,6 +64,14 @@ def test_assist_rejects_fact_missing_in_citations(api, user_headers):
     assert response.json()["detail"]["code"] == "ai_invalid_output"
 
 
+def test_ai_health_reports_configuration(api, user_headers):
+    response = api.client.get("/ai/health", headers=user_headers)
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["ok"] is True
+    assert body["dimensions"] == 1536
+
+
 def test_assist_requires_session(api):
     response = api.client.post("/assist", json={"question": QUESTION})
     assert response.status_code == 401

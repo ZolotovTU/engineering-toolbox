@@ -220,8 +220,20 @@ export function describeApiError(error: unknown): string {
     if (error.status === 422) return "Проверьте значения полей."
     if (error.status === 429)
       return "Лимит 20 вопросов в час исчерпан — попробуйте позже."
-    if (error.status === 503)
-      return "Сервис временно недоступен, повторите позже."
+    if (error.status === 503) {
+      switch (error.code) {
+        case "ai_unavailable":
+          return "AI-провайдер недоступен. Проверьте POLZA_API_KEY и LLM_MODEL на сервере."
+        case "ai_invalid_output":
+          return "Ответ модели не прошёл проверку — повторите вопрос."
+        case "auth_unavailable":
+          return "Сервис входа недоступен. Повторите позже."
+        case "store_unavailable":
+          return "База данных недоступна. Повторите позже."
+        default:
+          return `Сервис временно недоступен (${error.code}).`
+      }
+    }
     return `Ошибка API: ${error.code}`
   }
   if (error instanceof TypeError) {
