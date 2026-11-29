@@ -2,10 +2,10 @@ import type { MetadataRoute } from "next"
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "PROBE — инженерный инструмент",
+    name: "PROBE — инженерный инструмент и библиотека",
     short_name: "PROBE",
     description:
-      "Hex, контрольные суммы, кадры Modbus RTU и электронные расчёты локально в браузере.",
+      "Офлайн-инструменты (protobuf, CRC, Modbus, калькуляторы) и облачная библиотека: справочник, карты регистров, ответы по документации.",
     start_url: "/",
     display: "standalone",
     background_color: "#ffffff",

@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     template: "%s · PROBE",
   },
   description:
-    "Hex, контрольные суммы, кадры Modbus RTU и электронные расчёты в одном окне. Локально, без регистрации.",
+    "Офлайн-инструменты для embedded: protobuf, CRC, Modbus RTU, калькуляторы. Плюс облачный справочник, карты регистров и ответы по документации с источниками.",
 }
 
 export const viewport: Viewport = {

@@ -5,7 +5,7 @@ export function LandingFooter() {
   return (
     <footer className="border-t">
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-3 px-6 py-8 font-mono text-[0.7rem] text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-        <p>PROBE: локальный инструмент для повседневных задач.</p>
+        <p>PROBE: офлайн-инструменты и облачная библиотека.</p>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
           <Link
             href="/library"

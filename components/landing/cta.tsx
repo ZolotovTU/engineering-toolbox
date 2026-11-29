@@ -16,7 +16,8 @@ export function LandingCta() {
         </h2>
         <p className="mx-auto mt-3 max-w-xl text-balance text-muted-foreground">
           Напишите, что не сработало и что ожидали увидеть. Сообщение уходит
-          напрямую владельцу инструмента, без тикет-системы.
+          напрямую владельцу продукта, без тикет-системы. Нужна запись в
+          справочнике или карта регистров — тоже пишите.
         </p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <Button
@@ -37,6 +38,13 @@ export function LandingCta() {
             variant="outline"
             className="h-10 px-5 text-sm"
             render={<Link href="/tools">Открыть инструменты</Link>}
+          />
+          <Button
+            nativeButton={false}
+            size="lg"
+            variant="outline"
+            className="h-10 px-5 text-sm"
+            render={<Link href="/library">Библиотека</Link>}
           />
         </div>
         <p className="mt-5 font-mono text-[0.65rem] text-muted-foreground">
