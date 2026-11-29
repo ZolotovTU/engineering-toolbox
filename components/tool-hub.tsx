@@ -91,7 +91,7 @@ export function ToolHub() {
       >
         <TabsList
           aria-label="Инструменты"
-          className="w-full overflow-x-auto font-mono md:w-44 md:shrink-0"
+          className="w-full overflow-x-auto font-mono [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:w-44 md:shrink-0 md:overflow-visible"
         >
           {TABS.map(({ value, label, icon: Icon }) => (
             <TabsTrigger key={value} value={value}>

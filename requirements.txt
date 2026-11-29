@@ -1,0 +1,6 @@
+# Runtime dependencies for the Vercel Python function (api/index.py).
+# Local development uses backend/requirements.txt, which also has pytest.
+fastapi
+httpx
+pydantic-settings
+python-dotenv

@@ -1,6 +1,13 @@
 import type { ReactNode } from "react"
 import Link from "next/link"
-import { Binary, Cable, Calculator, Hash, type LucideIcon } from "lucide-react"
+import {
+  Binary,
+  BookOpen,
+  Cable,
+  Calculator,
+  Hash,
+  type LucideIcon,
+} from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { Reveal } from "@/components/landing/reveal"
@@ -11,6 +18,7 @@ type Feature = {
   title: string
   description: string
   span: string
+  href?: string
   extra?: ReactNode
   preview: ReactNode
 }
@@ -121,11 +129,32 @@ const FEATURES: Feature[] = [
       </div>
     ),
   },
+  {
+    icon: BookOpen,
+    index: "05 / library",
+    title: "Справочник и AI",
+    description:
+      "Корпуса, номиналы, карты регистров Modbus и ответы по документации с цитатами.",
+    span: "sm:col-span-2 lg:col-span-4",
+    href: "/library",
+    preview: (
+      <div className="grid gap-2 font-mono text-[0.6rem] sm:grid-cols-2">
+        <div className="flex items-center justify-between gap-2 rounded-md border bg-card px-2 py-1.5">
+          <span>E24 · IEC 60063</span>
+          <span className="text-muted-foreground">номиналы</span>
+        </div>
+        <div className="flex items-center justify-between gap-2 rounded-md border bg-card px-2 py-1.5">
+          <span>GPIO CRL → режим</span>
+          <span className="text-success">источник</span>
+        </div>
+      </div>
+    ),
+  },
 ]
 
 export function LandingFeatures() {
   return (
-    <section id="features" className="border-t">
+    <section id="features" className="scroll-mt-24 border-t">
       <Reveal className="mx-auto w-full max-w-5xl px-6 py-20">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-2xl">
@@ -133,15 +162,15 @@ export function LandingFeatures() {
               02 / Инструменты
             </div>
             <h2 className="mt-3 font-mono text-2xl font-medium tracking-[-0.03em] sm:text-3xl">
-              Четыре инструмента в одном окне
+              Четыре инструмента и библиотека
             </h2>
             <p className="mt-3 text-balance text-muted-foreground">
-              Вкладки сохраняют введённые данные при переключении, поэтому можно
-              разбирать кадр и параллельно считать CRC, не теряя контекст.
+              Офлайн-расчёты остаются в браузере, а справочник, карты регистров
+              и ответы по документации живут в облаке и открываются после входа.
             </p>
           </div>
           <div className="font-mono text-[0.65rem] text-muted-foreground">
-            4 модуля · 0 запросов при расчёте
+            4 модуля офлайн · библиотека по входу
           </div>
         </div>
 
@@ -153,12 +182,13 @@ export function LandingFeatures() {
               title,
               description,
               span,
+              href = "/tools",
               extra,
               preview,
             }) => (
               <Link
                 key={title}
-                href="/tools"
+                href={href}
                 className={cn(
                   "group relative flex flex-col overflow-hidden rounded-xl border bg-card p-5 transition-colors hover:border-foreground/20 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none",
                   span

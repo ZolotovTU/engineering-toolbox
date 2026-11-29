@@ -1,0 +1,14 @@
+{
+  "sources": [
+    {
+      "library_id": "/xywml/stm32f1_hal_doc",
+      "title": "STM32F1 HAL manual",
+      "vendor": "STMicroelectronics / community mirror",
+      "kind": "hal_manual",
+      "source_url": "https://github.com/xywml/stm32f1_hal_doc",
+      "reputation": "Medium",
+      "topics": ["GPIO", "RCC", "USART", "DMA"],
+      "published": true
+    }
+  ]
+}
