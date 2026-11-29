@@ -35,13 +35,21 @@ export default function LibraryPage() {
 
   return (
     <main className="mx-auto w-full max-w-5xl p-6">
-      <Link
-        href="/"
-        className="mb-4 inline-flex items-center gap-1 rounded-sm font-mono text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-      >
-        <ArrowLeft className="size-3.5" />
-        На главную
-      </Link>
+      <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-1 rounded-sm font-mono text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        >
+          <ArrowLeft className="size-3.5" />
+          На главную
+        </Link>
+        <Link
+          href="/tools"
+          className="rounded-sm font-mono text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        >
+          Инструменты
+        </Link>
+      </div>
 
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>

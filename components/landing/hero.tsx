@@ -13,7 +13,7 @@ import { PcbVisual } from "@/components/landing/pcb-visual"
 import { Button } from "@/components/ui/button"
 
 const HIGHLIGHTS = [
-  "Без регистрации",
+  "Инструменты без входа",
   "Расчёты не уходят на сервер",
   "Работает в тёмной теме",
 ]
@@ -96,6 +96,12 @@ export function LandingHero() {
               PROBE
             </span>
           </Link>
+          <Link
+            href="/library"
+            className="rounded-full px-2 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          >
+            Библиотека
+          </Link>
           <Button
             nativeButton={false}
             size="sm"
@@ -114,7 +120,7 @@ export function LandingHero() {
         <div className="hero-copy text-center lg:text-left">
           <div className="inline-flex items-center gap-2 rounded-full border bg-card/60 px-3 py-1 font-mono text-[0.65rem] tracking-[0.18em] text-muted-foreground uppercase">
             <span className="size-1.5 rounded-full bg-success" />
-            Protobuf · CRC · Modbus RTU · Калькуляторы
+            Protobuf · CRC · Modbus RTU · Калькуляторы · Библиотека
           </div>
 
           <h1 className="hero-title mt-6 max-w-xl font-mono text-4xl font-medium tracking-[-0.04em] text-balance sm:text-5xl lg:text-6xl">
@@ -122,8 +128,9 @@ export function LandingHero() {
           </h1>
 
           <p className="mt-5 max-w-xl text-base text-balance text-muted-foreground sm:text-lg">
-            Hex, контрольные суммы, кадры Modbus RTU и электронные расчёты в
-            одном окне. Всё считается локально, в браузере.
+            Hex, контрольные суммы, кадры Modbus RTU и электронные расчёты —
+            локально в браузере. Справочник, карты регистров и ответы по
+            документации — в облаке после входа.
           </p>
 
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
@@ -144,6 +151,13 @@ export function LandingHero() {
               variant="outline"
               className="h-10 px-5 text-sm"
               render={<Link href="#features">Что внутри</Link>}
+            />
+            <Button
+              nativeButton={false}
+              size="lg"
+              variant="outline"
+              className="h-10 px-5 text-sm"
+              render={<Link href="/library">Библиотека</Link>}
             />
           </div>
 
