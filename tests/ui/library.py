@@ -10,6 +10,7 @@ from __future__ import annotations
 import re
 import time
 import urllib.request
+import uuid
 from pathlib import Path
 
 import httpx
@@ -94,6 +95,28 @@ def main() -> int:
         page.get_by_label("Поиск по справочнику").fill("E24")
         expect(page.get_by_text("Ряд E24 (IEC 60063)")).to_be_visible(timeout=20000)
         expect(page.get_by_text("найдено: 1")).to_be_visible(timeout=20000)
+
+        # Editor: create a draft catalog item and verify it is visible.
+        probe_code = f"ui-smoke-{uuid.uuid4().hex[:6]}"
+        page.get_by_label("Поиск по справочнику").fill("")
+        page.get_by_role("button", name="Новая запись").click()
+        page.get_by_label("Код").fill(probe_code)
+        page.get_by_label("Название").fill("UI smoke note")
+        page.get_by_label("Кратко").fill("Временная запись из Playwright")
+        page.get_by_role("button", name="Сохранить").click()
+        page.get_by_label("Поиск по справочнику").fill(probe_code)
+        expect(page.get_by_text("UI smoke note")).to_be_visible(timeout=20000)
+
+        cleanup_item = httpx.delete(
+            f"{env('SUPABASE_URL').rstrip('/')}/rest/v1/catalog_items",
+            params={"code": f"eq.{probe_code}"},
+            headers={
+                "apikey": env("SUPABASE_SERVICE_KEY"),
+                "Authorization": f"Bearer {env('SUPABASE_SERVICE_KEY')}",
+            },
+            timeout=20,
+        )
+        print("catalog editor: create ok, cleanup", cleanup_item.status_code)
 
         expect(page.get_by_text("Карт пока нет.")).to_be_visible(timeout=20000)
 

@@ -103,7 +103,10 @@ export default function LibraryPage() {
         </div>
       ) : (
         <div className="flex flex-col gap-4">
-          <CatalogPanel token={session.access_token} />
+          <CatalogPanel
+            token={session.access_token}
+            role={profile?.role ?? "user"}
+          />
           <MapsPanel token={session.access_token} />
         </div>
       )}

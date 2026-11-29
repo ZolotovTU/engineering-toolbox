@@ -100,6 +100,17 @@ export type PublishResult = {
   superseded_version: number | null
 }
 
+export type CatalogItemInput = {
+  kind: CatalogKind
+  code: string
+  title: string
+  summary: string
+  data?: Record<string, unknown>
+  tags?: string[]
+  source_url?: string | null
+  published?: boolean
+}
+
 export type AssistCitation = {
   chunk_id: string
   library_id: string
@@ -258,6 +269,30 @@ export const api = {
       return request<Page<CatalogItem>>(`/catalog${qs}`, {
         token,
         signal: options.signal,
+      })
+    },
+    create(token: string, body: CatalogItemInput): Promise<CatalogItem> {
+      return request<CatalogItem>("/catalog", {
+        token,
+        method: "POST",
+        body,
+      })
+    },
+    patch(
+      token: string,
+      itemId: string,
+      body: Omit<CatalogItemInput, "kind" | "code">
+    ): Promise<CatalogItem> {
+      return request<CatalogItem>(`/catalog/${itemId}`, {
+        token,
+        method: "PATCH",
+        body,
+      })
+    },
+    remove(token: string, itemId: string): Promise<void> {
+      return request<void>(`/catalog/${itemId}`, {
+        token,
+        method: "DELETE",
       })
     },
   },
