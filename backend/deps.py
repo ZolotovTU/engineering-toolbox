@@ -50,6 +50,14 @@ class InvalidInputError(Exception):
         self.details = details
 
 
+class LlmUnavailable(Exception):
+    """Provider is unreachable, rejects the key, or exhausted its attempts."""
+
+
+class LlmInvalidOutput(Exception):
+    """Provider replied, but the answer violates the contract."""
+
+
 @dataclass(frozen=True)
 class PublishOutcome:
     status: Literal[
@@ -123,6 +131,20 @@ class ProfileStore(Protocol):
     def get_profile(self, user_id: str) -> dict[str, Any] | None: ...
 
 
+class RagStore(Protocol):
+    def search(
+        self,
+        query_vec: list[float],
+        model_id: str,
+        library_id: str | None,
+        match_count: int,
+    ) -> list[dict[str, Any]]: ...
+
+    def log_run(self, payload: dict[str, Any]) -> None: ...
+
+    def count_recent(self, minutes: int) -> int: ...
+
+
 class DocStore(Protocol):
     def list_sources(self) -> list[dict[str, Any]]: ...
 
@@ -147,3 +169,7 @@ def get_doc_store() -> DocStore:
 
 def get_profile_store() -> ProfileStore:
     raise RuntimeError("Profile store is not wired")
+
+
+def get_rag_store() -> RagStore:
+    raise RuntimeError("RAG store is not wired")

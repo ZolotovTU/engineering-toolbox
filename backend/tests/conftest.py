@@ -11,7 +11,9 @@ from tests.fakes import (  # noqa: E402
     FakeAuthClient,
     FakeCatalogStore,
     FakeDocStore,
+    FakeLlm,
     FakeProfileStore,
+    FakeRagStore,
     FakeRegisterStore,
 )
 
@@ -23,12 +25,16 @@ def api() -> SimpleNamespace:
     catalog = FakeCatalogStore(editor=False)
     docs = FakeDocStore()
     profiles = FakeProfileStore()
+    rag = FakeRagStore()
+    llm = FakeLlm()
 
     app_module.app.dependency_overrides[app_module.get_auth_client] = lambda: auth
     app_module.app.dependency_overrides[app_module.get_registers] = lambda: store
     app_module.app.dependency_overrides[app_module.get_catalog] = lambda: catalog
     app_module.app.dependency_overrides[app_module.get_docs] = lambda: docs
     app_module.app.dependency_overrides[app_module.get_profiles] = lambda: profiles
+    app_module.app.dependency_overrides[app_module.get_rag] = lambda: rag
+    app_module.app.dependency_overrides[app_module.get_llm] = lambda: llm
 
     client = TestClient(app_module.app)
     yield SimpleNamespace(
@@ -38,6 +44,8 @@ def api() -> SimpleNamespace:
         catalog=catalog,
         docs=docs,
         profiles=profiles,
+        rag=rag,
+        llm=llm,
         anna_id=ANNA_ID,
         client_app=app_module,
     )

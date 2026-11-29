@@ -19,6 +19,7 @@ shadcn/ui (Base UI, `base-mira`), Motion, GSAP, three + `@react-three/fiber`,
 | `/login`    | Вход в библиотеку через Supabase Auth                                 |
 | `/library`  | Справочник электронщика и карты регистров на живых данных             |
 | `/library/[mapId]` | Карта: версии, редактор регистров, публикация, экспорт `.h`     |
+| `/library/assist`  | Ответы по документации с цитатами и источниками                |
 
 - **Protobuf:** wire types 0/1/2/5, legacy-группы, 64-битные значения через
   `BigInt`, ошибки со смещением.
@@ -77,7 +78,26 @@ uvicorn main:app --port 8000
 Без входа `/library` показывает приглашение войти, `/tools` остаётся
 полностью офлайн. Проверка живого сценария: `python tests/ui/library.py`
 (вход, 46 записей справочника, поиск E24, создание карты, регистр, публикация
-v1, экспорт `.h`, новая версия и публикация v2, очистка).
+v1, экспорт `.h`, новая версия и публикация v2, вопрос ассистенту, очистка).
+
+## AI-помощник
+
+`/library/assist` отвечает только по выжимкам из `docs/knowledge/` и всегда
+показывает источник. Провайдер — polza.ai (OpenAI-совместимый):
+`google/gemma-3-27b-it`, резерв `mistralai/mistral-small-24b-instruct-2501`,
+эмбеддинги `openai/text-embedding-3-small` (1536). Ключ — `POLZA_API_KEY`
+в `backend/.env` (только сервер).
+
+```bash
+cd backend
+python cli.py ingest-docs          # выжимки -> chunks -> embeddings
+python cli.py search-docs "GPIO"   # поиск без LLM
+python cli.py embed-one "GPIO"     # один эмбеддинг: модель, длина, usage
+python cli.py evals --base http://127.0.0.1:8000   # 10 кейсов в CSV
+```
+
+Лимит — 20 вопросов в час на пользователя, журнал в `qa_runs`; невалидный
+ответ (чужая цитата, число не из источника) не показывается как успех.
 
 ## Тесты
 

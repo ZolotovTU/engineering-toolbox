@@ -100,6 +100,31 @@ export type PublishResult = {
   superseded_version: number | null
 }
 
+export type AssistCitation = {
+  chunk_id: string
+  library_id: string
+  topic: string
+  source_url: string
+}
+
+export type AssistAnswer = {
+  answer: string
+  citations: AssistCitation[]
+  needs_clarification: boolean
+  insufficient_context: boolean
+}
+
+export type AssistResponse = {
+  data: AssistAnswer
+  meta: {
+    request_id: string
+    model: string
+    origin: "snapshot" | "live"
+    latency_ms: number
+    usage: Record<string, unknown> | null
+  }
+}
+
 export class ApiError extends Error {
   status: number
   code: string
@@ -201,6 +226,19 @@ export const api = {
         signal: options.signal,
       })
     },
+  },
+
+  assist(
+    token: string,
+    question: string,
+    signal?: AbortSignal
+  ): Promise<AssistResponse> {
+    return request<AssistResponse>("/assist", {
+      token,
+      method: "POST",
+      body: { question },
+      signal,
+    })
   },
 
   maps: {

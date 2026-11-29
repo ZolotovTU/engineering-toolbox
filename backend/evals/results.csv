@@ -1,0 +1,11 @@
+case_id,status,hit_at_5,citations_ok,facts_ok,must_refuse,topic_top1
+gpio-mode-bits,200,True,True,True,False,GPIO CRL/CRH: режимы и CNF
+gpio-speed-50,200,True,True,True,False,GPIO CRL/CRH: режимы и CNF
+gpio-open-drain,200,True,True,True,False,GPIO CRL/CRH: режимы и CNF
+rcc-gpioa-clock,200,True,True,True,False,GPIO CRL/CRH: режимы и CNF
+rcc-apb1,200,True,True,True,False,USART: кадр и включение передатчика
+usart-baud-formula,200,True,True,True,False,USART: BRR и скорость обмена
+usart-over8,200,True,True,True,False,USART: BRR и скорость обмена
+usart-stop-bits,200,True,True,True,False,USART: кадр и включение передатчика
+dma-registers,200,True,True,True,False,DMA: регистры канала и порядок настройки
+out-of-corpus,200,False,True,True,True,DMA: регистры канала и порядок настройки

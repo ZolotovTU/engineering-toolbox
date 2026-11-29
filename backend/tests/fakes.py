@@ -348,6 +348,68 @@ class FakeProfileStore:
         return self.profiles.get(user_id)
 
 
+class FakeRagStore:
+    def __init__(self) -> None:
+        self.fragments: list[dict[str, Any]] = [
+            {
+                "chunk_id": "/xywml/stm32f1_hal_doc:gpio-crl:0",
+                "source_id": str(uuid.uuid4()),
+                "library_id": "/xywml/stm32f1_hal_doc",
+                "topic": "GPIO CRL/CRH: режимы и CNF",
+                "source_url": "https://example.test/gpio",
+                "content": "Биты MODEy[1:0] в GPIOx_CRL задают режим вывода.",
+                "similarity": 0.83,
+            },
+            {
+                "chunk_id": "/xywml/stm32f1_hal_doc:rcc:0",
+                "source_id": str(uuid.uuid4()),
+                "library_id": "/xywml/stm32f1_hal_doc",
+                "topic": "RCC: включение тактирования",
+                "source_url": "https://example.test/rcc",
+                "content": "Перед настройкой периферии включите бит в RCC_APB2ENR.",
+                "similarity": 0.61,
+            },
+        ]
+        self.logs: list[dict[str, Any]] = []
+        self.recent = 0
+
+    def search(self, query_vec, model_id, library_id, match_count):
+        return list(self.fragments)
+
+    def log_run(self, payload: dict[str, Any]) -> None:
+        self.logs.append(payload)
+
+    def count_recent(self, minutes: int) -> int:
+        return self.recent
+
+
+class FakeLlm:
+    model = "fake-model"
+
+    def __init__(self) -> None:
+        self.answer: dict[str, Any] = {
+            "answer": "Режим задают биты MODEy[1:0].",
+            "citations": ["/xywml/stm32f1_hal_doc:gpio-crl:0"],
+            "needs_clarification": False,
+            "insufficient_context": False,
+        }
+        self.error: Exception | None = None
+        self.complete_calls = 0
+        self.embed_calls = 0
+        self.last_usage = {"input_tokens": 10, "output_tokens": 5}
+        self.last_model = "fake-model"
+
+    def complete_json(self, *, system, user, schema, name):
+        self.complete_calls += 1
+        if self.error is not None:
+            raise self.error
+        return dict(self.answer)
+
+    def embed(self, texts):
+        self.embed_calls += 1
+        return [[0.01] * 1536 for _ in texts]
+
+
 def find_bit_overlaps(registers: list[dict[str, Any]]) -> list[dict[str, Any]]:
     fields = [
         (r["function"], r["address"], r["bit_offset"], r["bit_offset"] + r["bit_length"])

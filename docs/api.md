@@ -25,9 +25,9 @@
 | 403 | `forbidden` | роль не позволяет операцию |
 | 404 | `map_not_found` / `source_not_found` / `catalog_item_not_found` | объект отсутствует или чужой |
 | 409 | `already_published`, `empty_map`, `overlap`, `version_conflict`, `catalog_item_exists`, `map_has_published_version` | конфликт состояния |
-| 422 | `address_out_of_range`, `embedding_model_mismatch`, `invalid_map`, `validation_error` | невалидные данные |
+| 422 | `address_out_of_range`, `embedding_model_mismatch`, `invalid_map`, `validation_error`, `live_mode_unavailable` | невалидные данные |
 | 429 | `rate_limited` | превышен лимит AI-запросов |
-| 503 | `ai_unavailable`, `auth_unavailable` | внешний сервис недоступен |
+| 503 | `ai_unavailable`, `ai_invalid_output`, `auth_unavailable` | внешний сервис недоступен или ответ не подтверждён |
 
 Чужой объект всегда отдаёт `404`, а не `403`: существование чужих данных не
 раскрывается.
@@ -295,9 +295,8 @@
 }
 ```
 
-`mode`: `snapshot` (по умолчанию, поиск по выжимкам) или `live` (запрос в
-Context7, только если ключ настроен; ответ помечается `origin=live`). При
-недоступности `live` — fallback на `snapshot`, а не ошибка.
+`mode`: `snapshot` (по умолчанию, поиск по выжимкам). `live` зарезервирован
+под вызов Context7 в рантайме и сейчас отвечает `422 live_mode_unavailable`.
 
 `200`:
 
@@ -327,6 +326,11 @@ Context7, только если ключ настроен; ответ помеч
 | 422 | `embedding_model_mismatch` | модель запроса ≠ модель корпуса |
 | 429 | `rate_limited` | > 20 вопросов в час на пользователя |
 | 503 | `ai_unavailable` | провайдер недоступен после всех попыток |
+| 503 | `ai_invalid_output` | ответ не прошёл проверку цитат или фактов |
+
+Сервер нормализует `citations` (принимает `id` и `[id]`), проверяет, что каждый
+`chunk_id` взят из переданных фрагментов, и что числа/адреса из ответа есть в
+цитируемом тексте. Неподтверждённый ответ не показывается как успех.
 
 Отсутствие материала — это не ошибка: `200` с
 `insufficient_context=true`, пустым `citations` и `needs_clarification=true`;

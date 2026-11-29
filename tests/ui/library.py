@@ -143,6 +143,18 @@ def main() -> int:
         )
         expect(page.get_by_text("pub v2")).to_be_visible(timeout=20000)
 
+        # Assistant: answer with a citation from the knowledge snapshot.
+        page.goto(f"{WEB}/library/assist", wait_until="domcontentloaded")
+        page.get_by_label("Вопрос по документации").fill(
+            "Какие биты в GPIOx_CRL задают режим вывода?"
+        )
+        page.get_by_role("button", name="Спросить").click()
+        expect(page.get_by_text(re.compile("MODE", re.IGNORECASE))).to_be_visible(
+            timeout=60000
+        )
+        expect(page.get_by_text("источники")).to_be_visible(timeout=20000)
+        page.screenshot(path=str(ARTIFACTS / "assist.png"), full_page=True)
+
         ARTIFACTS.mkdir(parents=True, exist_ok=True)
         target = ARTIFACTS / "library.png"
         page.screenshot(path=str(target), full_page=True)

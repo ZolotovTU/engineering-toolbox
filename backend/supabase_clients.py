@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 import httpx
@@ -513,6 +514,61 @@ class SupabaseProfileStore(_HttpClient):
             "display_name": row.get("display_name"),
             "role": row.get("role", "user"),
         }
+
+
+class SupabaseRagStore(_HttpClient):
+    def search(
+        self,
+        query_vec: list[float],
+        model_id: str,
+        library_id: str | None,
+        match_count: int,
+    ) -> list[dict[str, Any]]:
+        # pgvector input as text: PostgREST passes a JSON string, Postgres
+        # casts it to vector through the type input function.
+        vector = "[" + ",".join(f"{value:.8f}" for value in query_vec) + "]"
+        response = self.request(
+            "POST",
+            "/rest/v1/rpc/match_doc_chunks",
+            json={
+                "query_vec": vector,
+                "model_id": model_id,
+                "filter_library": library_id,
+                "match_count": match_count,
+            },
+            headers={"Content-Type": "application/json"},
+        )
+        payload = self.check(response, "rag search")
+        return payload if isinstance(payload, list) else []
+
+    def log_run(self, payload: dict[str, Any]) -> None:
+        self.check(
+            self.request(
+                "POST",
+                "/rest/v1/qa_runs",
+                json=payload,
+                headers={
+                    "Content-Type": "application/json",
+                    "Prefer": "return=minimal",
+                },
+            ),
+            "qa log",
+        )
+
+    def count_recent(self, minutes: int) -> int:
+        since = (datetime.now(timezone.utc) - timedelta(minutes=minutes)).isoformat()
+        response = self.request(
+            "GET",
+            "/rest/v1/qa_runs",
+            params={
+                "select": "id",
+                "created_at": f"gte.{since}",
+                "limit": "1",
+            },
+            headers={"Prefer": "count=exact"},
+        )
+        self.check(response, "qa count")
+        return _total_from_content_range(response)
 
 
 class SupabaseDocStore(_HttpClient):

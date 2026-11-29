@@ -58,6 +58,12 @@ export default function LibraryPage() {
               {profile?.display_name ?? session.user.email}
               {profile ? ` · ${profile.role}` : ""}
             </span>
+            <Link
+              href="/library/assist"
+              className="rounded-md border px-2 py-1 font-mono text-[0.65rem] transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            >
+              Спросить по документации
+            </Link>
             <Button variant="outline" size="sm" onClick={signOut}>
               <LogOut />
               Выйти

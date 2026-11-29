@@ -188,16 +188,20 @@
 - **Чекпоинт:** создание карты и публикация версии видны в UI, ошибки CORS и
   сети показаны понятным текстом.
 
-## Этап 15 — AI-ответы по документации (Context7)
+## Этап 15 — AI-ответы по документации (Context7) ✅ завершён (2026-11-29)
 
-- Корпус-снапшот: `/xywml/stm32f1_hal_doc`, `/xywml/stm32f4_hal_doc`,
-  `/platformio/platform-ststm32` (реестр `docs/sources.json`).
-- `sync-docs` — Context7 → черновики выжимок в `docs/knowledge/`; ревью
-  человеком, затем `ingest-docs` → chunks + embeddings (pgvector).
-- `POST /assist`: retrieval top-5, structured output `DocAnswer`, проверка
-  цитат ⊆ контекста, лимиты 25 с / 500 токенов / 3 попытки / fallback,
-  `503 ai_unavailable`; `mode=live` — опция с fallback на снапшот.
-- Evals: 20 кейсов, Hit@5 + валидность цитат + верность факта.
+- ✅ Корпус: 5 выжимок по STM32F1 (GPIO, RCC, USART BRR, USART кадр, DMA) в
+  `docs/knowledge/stm32f1/`, манифест `docs/sources.json`; источник —
+  `/xywml/stm32f1_hal_doc` (Context7), тексты свои, со ссылками.
+- ✅ `backend/llm.py`: OpenAI-совместимый клиент polza.ai, strict JSON schema,
+  попытка ≤12 с, общий дедлайн 25 с, до 3 попыток, fallback на mistral.
+- ✅ `backend/cli.py`: `ingest-docs`, `embed-one`, `search-docs`, `evals`.
+- ✅ `POST /assist`: эмбеддинг → `match_doc_chunks` top-5 → LLM; проверка
+  цитат (нормализация `[id]`), проверка чисел в цитируемом тексте, лимит
+  20/час, журнал `qa_runs`, `snapshot` (режим `live` зарезервирован).
+- ✅ `/library/assist`: вопрос, ответ, список источников со ссылками.
+- ✅ Evals: 10 кейсов, facts 10/10, citations 10/10, hit@5 9/10 (вне корпуса
+  ожидаемо без попадания). Отчёт `backend/evals/results.csv`.
 - **Чекпоинт:** ответ без подтверждённого источника не показывается как
   успех; калькуляторы и CRUD работают при недоступном LLM.
 

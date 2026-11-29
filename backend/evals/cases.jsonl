@@ -1,0 +1,10 @@
+{"id": "gpio-mode-bits", "question": "Какие биты в GPIOx_CRL задают режим вывода?", "expected_library": "/xywml/stm32f1_hal_doc", "expected_topic": "GPIO", "expected_facts": ["MODE"], "must_refuse": false}
+{"id": "gpio-speed-50", "question": "Как настроить вывод на максимальную скорость 50 МГц?", "expected_library": "/xywml/stm32f1_hal_doc", "expected_topic": "GPIO", "expected_facts": ["11"], "must_refuse": false}
+{"id": "gpio-open-drain", "question": "Чем отличается push-pull от open-drain в настройке вывода?", "expected_library": "/xywml/stm32f1_hal_doc", "expected_topic": "GPIO", "expected_facts": ["CNF"], "must_refuse": false}
+{"id": "rcc-gpioa-clock", "question": "Каким битом включается тактирование GPIOA?", "expected_library": "/xywml/stm32f1_hal_doc", "expected_topic": "RCC", "expected_facts": ["IOPAEN"], "must_refuse": false}
+{"id": "rcc-apb1", "question": "Где включается тактирование USART2 и таймеров TIM2-TIM4?", "expected_library": "/xywml/stm32f1_hal_doc", "expected_topic": "RCC", "expected_facts": ["APB1"], "must_refuse": false}
+{"id": "usart-baud-formula", "question": "Как рассчитывается делитель USARTDIV для BRR при 16 выборках?", "expected_library": "/xywml/stm32f1_hal_doc", "expected_topic": "USART", "expected_facts": ["16"], "must_refuse": false}
+{"id": "usart-over8", "question": "Что меняет режим OVER8 в USART?", "expected_library": "/xywml/stm32f1_hal_doc", "expected_topic": "USART", "expected_facts": ["OVER8"], "must_refuse": false}
+{"id": "usart-stop-bits", "question": "Как выставить два стоп-бита в кадре USART?", "expected_library": "/xywml/stm32f1_hal_doc", "expected_topic": "USART", "expected_facts": ["STOP"], "must_refuse": false}
+{"id": "dma-registers", "question": "Какие регистры настраиваются у канала DMA и в каком порядке?", "expected_library": "/xywml/stm32f1_hal_doc", "expected_topic": "DMA", "expected_facts": ["CNDTR"], "must_refuse": false}
+{"id": "out-of-corpus", "question": "Какой IP-адрес по умолчанию у STM32F103?", "expected_library": "/xywml/stm32f1_hal_doc", "expected_topic": "нет", "expected_facts": [], "must_refuse": true}

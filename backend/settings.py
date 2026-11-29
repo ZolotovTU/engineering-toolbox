@@ -22,12 +22,17 @@ class Settings(BaseSettings):
 
     cors_origins: str = "http://localhost:3000"
 
+    # polza.ai is OpenAI-compatible: one key for chat and embeddings.
+    polza_api_key: str = ""
+    polza_base_url: str = "https://polza.ai/api/v1"
+
     llm_model: str = ""
     llm_fallback_model: str = ""
     llm_max_tokens: int = 500
     ai_total_timeout_seconds: int = 25
     ai_max_attempts: int = 3
     embedding_model: str = "text-embedding-3-small"
+    embedding_dimensions: int = 1536
     rag_top_k: int = 5
 
     @property

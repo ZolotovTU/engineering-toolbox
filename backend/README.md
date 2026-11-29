@@ -11,7 +11,9 @@
 | `main.py` | `/health`, `/me`, карты регистров, каталог, `doc-sources`, экспорт C-заголовка |
 | `deps.py` | протоколы `AuthClient` / `RegisterStore` / `CatalogStore` / `DocStore` и доменные ошибки |
 | `supabase_clients.py` | httpx-клиенты Auth и PostgREST (токен на запрос, без глобальной сессии) |
-| `tests/` | 38 контрактных тестов на фейках + 8 интеграционных RLS-тестов |
+| `tests/` | 45 контрактных тестов на фейках + 8 интеграционных RLS-тестов |
+| `llm.py` | клиент polza.ai: strict JSON schema, retry, fallback, эмбеддинги |
+| `cli.py` | `ingest-docs`, `embed-one`, `search-docs`, `evals` |
 | `scripts/check_supabase.py` | проверка схемы и прав `anon` без вывода секретов |
 | `scripts/seed_users.py` | создание Анны/Бориса и роли `editor` |
 | `scripts/smoke_api.py` | сквозной сценарий на живом PostgREST (create → publish → export → cleanup) |
@@ -55,7 +57,7 @@ replace`), но RLS-политики пересоздаются через `drop
 
 ```bash
 cd backend
-python -m pytest -q                                  # 38 контрактных, без сети
+python -m pytest -q                                  # 45 контрактных, без сети
 python -m pytest -m integration tests/test_access_rls.py -q   # 8 RLS на живом проекте
 python scripts/check_supabase.py                     # схема + права anon
 python scripts/smoke_api.py                          # сквозной сценарий на живом PostgREST
@@ -65,9 +67,26 @@ python scripts/smoke_api.py                          # сквозной сцен
 вставить регистр в её черновик, обычный пользователь не может писать в
 `catalog_items`.
 
+## AI-помощник
+
+`POST /assist` отвечает по выжимкам `../docs/knowledge/` через pgvector.
+
+```bash
+python cli.py ingest-docs          # выжимки -> chunks -> embeddings
+python cli.py embed-one "GPIO"     # модель, длина, первые 8 чисел, usage
+python cli.py search-docs "GPIO"   # top-5 без LLM
+python cli.py evals --base http://127.0.0.1:8000   # 10 кейсов -> evals/results.csv
+```
+
+Провайдер — polza.ai (`POLZA_API_KEY` в `.env`), модели в `LLM_MODEL` /
+`LLM_FALLBACK_MODEL`, эмбеддинги в `EMBEDDING_MODEL` (1536). Лимит — 20
+вопросов в час на пользователя, журнал — `qa_runs`; ответ без подтверждённых
+цитат не отдаётся как успех.
+
 ## Ограничения текущего этапа
 
 - `PUT .../registers` не транзакционен (delete + insert), но вход валидируется
   до записи; при обрыве сети возможна частичная потеря черновика. В SQL-версии
   публикации конфликты проверяются атомарно.
-- `POST /assist` появится на этапе 15 вместе с корпусом выжимок.
+- Режим `mode=live` (вызов Context7 в рантайме) зарезервирован и отвечает
+  `422 live_mode_unavailable`; прод работает на снапшоте.
