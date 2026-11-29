@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 import time
 import uuid
@@ -718,6 +719,64 @@ def _facts(text: str) -> list[str]:
     return [token.lower().replace(",", ".") for token in NUMBER_TOKEN.findall(text)]
 
 
+def _number_matches(fact: str, cited: str) -> bool:
+    """Accept the same value written with another SI prefix (4.7k -> 4700)."""
+    if fact.startswith("0x"):
+        return fact in cited
+    try:
+        target = float(fact)
+    except ValueError:
+        return fact in cited
+    for token in NUMBER_TOKEN.findall(cited):
+        if token.startswith("0x"):
+            continue
+        try:
+            value = float(token.replace(",", "."))
+        except ValueError:
+            continue
+        for power in range(-9, 10):
+            scaled = value * (10**power)
+            if abs(scaled - target) <= max(1e-9, abs(target) * 1e-6):
+                return True
+    return False
+
+
+def _catalog_fragment(item: dict[str, Any]) -> dict[str, Any]:
+    data = item.get("data") or {}
+    parts = [
+        f"Код: {item.get('code')}",
+        f"Название: {item.get('title')}",
+        f"Описание: {item.get('summary')}",
+    ]
+    if item.get("kind") == "nominal" and data.get("values"):
+        raw_values = [float(value) for value in data["values"]]
+        scale = 100 if max(raw_values) >= 100 else 10
+        normalized = [value / scale for value in raw_values]
+        parts.append(
+            "Номиналы (×10^n): "
+            + ", ".join(f"{value:g}" for value in normalized)
+        )
+    body = data.get("body_mm")
+    if isinstance(body, list) and len(body) == 2:
+        parts.append(f"Размеры: {body[0]} × {body[1]} мм")
+    if data:
+        payload = {
+            key: value
+            for key, value in data.items()
+            if not (item.get("kind") == "nominal" and key == "values")
+        }
+        if payload:
+            parts.append("Параметры: " + json.dumps(payload, ensure_ascii=False))
+    return {
+        "chunk_id": f"catalog:{item.get('id')}",
+        "library_id": "/probe/catalog",
+        "topic": item.get("title") or item.get("code") or "справочник",
+        "source_url": item.get("source_url") or "/library",
+        "content": "\n".join(parts),
+        "similarity": 1.0,
+    }
+
+
 def _log_qa(rag: RagStore, payload: dict[str, Any]) -> None:
     try:
         rag.log_run(payload)
@@ -744,6 +803,14 @@ def assist(
     if recent >= settings.ai_rate_limit_per_hour:
         error(status.HTTP_429_TOO_MANY_REQUESTS, "rate_limited")
 
+    catalog_fragments: list[dict[str, Any]] = []
+    try:
+        catalog_fragments = [
+            _catalog_fragment(item) for item in rag.search_catalog(body.question, 3)
+        ]
+    except Exception:  # noqa: BLE001 - catalog lookup must not block the answer
+        catalog_fragments = []
+
     try:
         vectors = llm.embed([body.question])
     except LlmInvalidOutput:
@@ -752,14 +819,18 @@ def assist(
         error(status.HTTP_503_SERVICE_UNAVAILABLE, "ai_unavailable")
 
     try:
-        fragments = rag.search(
+        doc_fragments = rag.search(
             vectors[0],
             settings.embedding_model,
             body.filters.library_id,
             settings.rag_top_k,
         )
     except Exception as exc:  # noqa: BLE001
-        map_store_errors(exc)
+        if not catalog_fragments:
+            map_store_errors(exc)
+        doc_fragments = []
+
+    fragments = (catalog_fragments + doc_fragments)[: settings.rag_top_k]
 
     retrieved = [
         {
@@ -791,7 +862,7 @@ def assist(
 
     if not fragments:
         empty = {
-            "answer": "В загруженной документации нет ответа на этот вопрос.",
+            "answer": "В справочнике и документации нет ответа на этот вопрос.",
             "citations": [],
             "needs_clarification": True,
             "insufficient_context": True,
@@ -842,7 +913,9 @@ def assist(
             str(by_id[chunk_id].get("content") or "").lower()
             for chunk_id in citation_ids
         )
-        invalid = any(fact not in cited_text for fact in _facts(answer_text))
+        invalid = any(
+            not _number_matches(fact, cited_text) for fact in _facts(answer_text)
+        )
 
     if invalid:
         log("invalid_output", None)

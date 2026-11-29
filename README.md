@@ -82,8 +82,8 @@ v1, экспорт `.h`, новая версия и публикация v2, в�
 
 ## AI-помощник
 
-`/library/assist` отвечает только по выжимкам из `docs/knowledge/` и всегда
-показывает источник. Провайдер — polza.ai (OpenAI-совместимый):
+`/library/assist` отвечает только по выжимкам из `docs/knowledge/` и записям
+справочника, всегда показывая источник. Провайдер — polza.ai (OpenAI-совместимый):
 `google/gemma-3-27b-it`, резерв `mistralai/mistral-small-24b-instruct-2501`,
 эмбеддинги `openai/text-embedding-3-small` (1536). Ключ — `POLZA_API_KEY`
 в `backend/.env` (только сервер).

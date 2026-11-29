@@ -372,9 +372,13 @@ class FakeRagStore:
         ]
         self.logs: list[dict[str, Any]] = []
         self.recent = 0
+        self.catalog_items: list[dict[str, Any]] = []
 
     def search(self, query_vec, model_id, library_id, match_count):
         return list(self.fragments)
+
+    def search_catalog(self, query: str, limit: int):
+        return list(self.catalog_items)
 
     def log_run(self, payload: dict[str, Any]) -> None:
         self.logs.append(payload)

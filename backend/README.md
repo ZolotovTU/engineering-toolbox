@@ -72,7 +72,8 @@ python scripts/smoke_api.py                          # сквозной сцен
 
 ## AI-помощник
 
-`POST /assist` отвечает по выжимкам `../docs/knowledge/` через pgvector.
+`POST /assist` отвечает по выжимкам `../docs/knowledge/` и записям
+справочника через pgvector и точный поиск.
 
 ```bash
 python cli.py ingest-docs          # выжимки -> chunks -> embeddings

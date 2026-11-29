@@ -67,3 +67,34 @@ def test_assist_rejects_fact_missing_in_citations(api, user_headers):
 def test_assist_requires_session(api):
     response = api.client.post("/assist", json={"question": QUESTION})
     assert response.status_code == 401
+
+
+def test_assist_uses_catalog_for_reference_questions(api, user_headers):
+    api.rag.fragments = []
+    api.rag.catalog_items = [
+        {
+            "id": "0805",
+            "kind": "package",
+            "code": "0805",
+            "title": "SMD 0805 (2012 metric)",
+            "summary": "Корпус 2.0 × 1.25 мм",
+            "data": {"body_mm": [2.0, 1.25]},
+            "tags": ["smd"],
+            "source_url": "https://example.test/0805",
+            "version": 1,
+            "published": True,
+        }
+    ]
+    api.llm.answer = {
+        "answer": "Корпус 0805: 2.0 × 1.25 мм.",
+        "citations": ["catalog:0805"],
+        "needs_clarification": False,
+        "insufficient_context": False,
+    }
+
+    response = ask(api, user_headers, "SMD 0805 размер в мм")
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["data"]["citations"][0]["library_id"] == "/probe/catalog"
+    assert body["data"]["citations"][0]["source_url"] == "https://example.test/0805"
+    assert api.llm.complete_calls == 1

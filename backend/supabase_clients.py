@@ -517,6 +517,29 @@ class SupabaseProfileStore(_HttpClient):
 
 
 class SupabaseRagStore(_HttpClient):
+    def search_catalog(self, query: str, limit: int = 3) -> list[dict[str, Any]]:
+        """Exact-ish lookup in the reference catalog by words of the question."""
+        tokens = _catalog_tokens(query)
+        if not tokens:
+            return []
+        conditions = [
+            f"{field}.ilike.*{token}*"
+            for token in tokens
+            for field in ("code", "title", "summary")
+        ]
+        response = self.request(
+            "GET",
+            "/rest/v1/catalog_items",
+            params={
+                "select": CATALOG_FIELDS,
+                "published": "eq.true",
+                "or": "(" + ",".join(conditions) + ")",
+                "limit": str(max(1, min(limit, 5))),
+            },
+        )
+        payload = self.check(response, "catalog lookup")
+        return payload if isinstance(payload, list) else []
+
     def search(
         self,
         query_vec: list[float],
@@ -668,6 +691,46 @@ def _safe_query(value: Any) -> str | None:
         return None
     cleaned = re.sub(r'[,()"\\]', " ", value).strip()
     return cleaned or None
+
+
+CATALOG_STOPWORDS = {
+    "в",
+    "во",
+    "на",
+    "и",
+    "или",
+    "для",
+    "что",
+    "какой",
+    "какие",
+    "какова",
+    "сколько",
+    "это",
+    "мм",
+    "см",
+    "размер",
+    "размеры",
+    "the",
+    "a",
+    "of",
+    "in",
+    "mm",
+}
+
+
+def _catalog_tokens(query: str) -> list[str]:
+    words = re.findall(r"[A-Za-zА-Яа-я0-9][A-Za-zА-Яа-я0-9.+_-]*", query)
+    tokens: list[str] = []
+    for word in words:
+        if len(word) < 2 or word.lower() in CATALOG_STOPWORDS:
+            continue
+        tokens.append(word)
+        if len(tokens) == 5:
+            break
+    # "SMD 0805": the generic word matches every package, while the token with
+    # digits is the actual code. Prefer precise tokens when they exist.
+    precise = [token for token in tokens if any(ch.isdigit() for ch in token)]
+    return precise or tokens
 
 
 def _numeric(value: Any) -> float:
