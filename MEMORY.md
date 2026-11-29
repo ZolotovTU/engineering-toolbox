@@ -484,6 +484,15 @@ DC 88 53` OK; `01 03 00 00 00 02 C4 0C` — намеренно BAD.
 - 3D-плата показывается только на desktop; на мобильном hero текстовый.
 - Исходные `resourse/Plate.stp` (34.2 МБ) и `Plate.stl` (37.4 МБ) не
   коммитятся — только GLB/PNG.
+- **Leaked password protection недоступен на плане Free** (функция Supabase Pro
+  и выше): advisor `auth_leaked_password_protection` остаётся предупреждением.
+  Решение пользователя — оставить как есть; тестовые пароли сгенерированы
+  локально (`secrets.token_urlsafe`). Политику длины/символов на той же
+  странице (Auth → Providers → Email) можно ужесточать и на Free.
+- **Деплой API — Vercel Python Function**: холодный старт функции и лимит
+  `maxDuration` 60 с; AI-запрос ограничен 25 с, поэтому укладывается.
+  `NEXT_PUBLIC_API_URL` на Vercel должен быть `/api` (относительный), иначе
+  preview-билды будут ходить в прод-API.
 
 ## Открытые вопросы
 
