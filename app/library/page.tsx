@@ -61,7 +61,7 @@ export default function LibraryPage() {
           </p>
         </div>
         {session ? (
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center justify-end gap-3">
             <span className="font-mono text-[0.6rem] text-muted-foreground">
               {profile?.display_name ?? session.user.email}
               {profile ? ` · ${profile.role}` : ""}

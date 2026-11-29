@@ -17,7 +17,7 @@ export default function ToolsPage() {
         <ArrowLeft className="size-3.5" />
         На главную
       </Link>
-      <div className="mb-4 flex items-start justify-between gap-4">
+      <div className="mb-4 flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="font-mono text-lg font-medium tracking-tight">
             PROBE
@@ -26,7 +26,7 @@ export default function ToolsPage() {
             4 модуля · локальный расчёт
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-2">
           <Link
             href="/library"
             className="rounded-sm font-mono text-[0.65rem] text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
