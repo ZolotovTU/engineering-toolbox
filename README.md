@@ -6,7 +6,8 @@ protobuf wire decoder, CRC/контрольные суммы, разбор и с
 программе курса UX/UI.
 
 **Стек:** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4,
-shadcn/ui (Base UI, `base-mira`), Motion, GSAP, three + `@react-three/fiber`.
+shadcn/ui (Base UI, `base-mira`), Motion, GSAP, three + `@react-three/fiber`,
+`@supabase/supabase-js` (библиотека).
 
 ## Возможности
 
@@ -15,6 +16,8 @@ shadcn/ui (Base UI, `base-mira`), Motion, GSAP, three + `@react-three/fiber`.
 | `/`         | Лендинг: hero с 3D-платой → инструменты → доверие → цены/FAQ → заявка |
 | `/tools`    | Инструмент: 4 вкладки, share-link, состояние в `localStorage`         |
 | `/feedback` | Форма обратной связи (баг / идея / вопрос) через Web3Forms            |
+| `/login`    | Вход в библиотеку через Supabase Auth                                 |
+| `/library`  | Справочник электронщика и карты регистров на живых данных             |
 
 - **Protobuf:** wire types 0/1/2/5, legacy-группы, 64-битные значения через
   `BigInt`, ошибки со смещением.
@@ -58,6 +61,21 @@ npm run model:pcb:stl  # резервный путь из STL
   `https://api.web3forms.com/submit`.
 - При недоступности сервиса форма показывает ошибку и сохраняет введённый
   текст; honeypot (`botcheck`) отсекает ботов.
+
+## Библиотека (Supabase)
+
+`/login` и `/library` работают с API и Supabase, поэтому нужны переменные
+из `.env.example` в `.env.local`: URL проекта, publishable key и адрес API.
+Backend запускается отдельно:
+
+```bash
+cd backend
+uvicorn main:app --port 8000
+```
+
+Без входа `/library` показывает приглашение войти, `/tools` остаётся
+полностью офлайн. Проверка живого сценария: `python tests/ui/library.py`
+(вход, 46 записей справочника, поиск E24, создание карты, очистка).
 
 ## Тесты
 
@@ -135,6 +153,9 @@ App Platform → приложение из GitLab → Framework `Next.js`, **в�
 - `TZ.md` — требования и чек-лист приёмки.
 - `PLAN.md` — этапы работ.
 - `DESIGN.md` — обзор дизайн-системы.
+- `architecture.md` — схема данных, RLS и AI-функция backend-этапа.
+- `docs/api.md` — контракт API (до кода).
+- `backend/README.md` — запуск API, миграция, тесты доступа.
 - `design-system/MASTER.md`, `design-system/pages/*` — контракт по токенам,
   страницам и состояниям.
 - `../MEMORY.md` — решения, проверенные факты, известные ограничения.

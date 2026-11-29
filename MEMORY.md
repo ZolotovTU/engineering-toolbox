@@ -150,6 +150,95 @@
   Раскладка `Tabs`/`TabsList` переведена на CSS-медиазапросы
   (`flex-col md:flex-row`, `w-full overflow-x-auto md:w-44`), ARIA-ориентация
   по-прежнему из `matchMedia`.
+- 2026-11-26: **начат backend-этап (курс OTUS).** Спроектированы
+  `architecture.md` (сущности, RLS, бизнес-сценарий, AI-функция) и
+  `docs/api.md` (контракт до кода). Решения: API — **FastAPI + Supabase**
+  (совпадает с примером курса, pytest/TestClient, Swagger, MCP); домен —
+  **карты регистров Modbus + справочник электронщика**; AI-фича — **ответы по
+  документации**, источник — **Context7-снапшот** (свои выжимки + ссылки в
+  `doc_chunks`, pgvector обязателен для retrieval, PDF не хранятся).
+  Проверено в Context7: `/xywml/stm32f1_hal_doc` (53 837 сниппетов, Medium),
+  `/xywml/stm32f4_hal_doc` (68 797), `/platformio/platform-ststm32` (280,
+  High); официального RM0008 нет, поэтому цитата — `library_id` +
+  `source_url` + тема, без страниц. `TZ.md` и `PLAN.md` дополнены этапами
+  10–16; «Не цели» больше не запрещают БД.
+- 2026-11-26: **собран каркас backend (этапы 10–11).**
+  `supabase/migrations/0001_init.sql` — 8 таблиц, RLS, триггеры (профиль,
+  первая версия карты, `updated_at`, версия каталога), RPC `publish_register_map_version`,
+  `create_register_map_version`, `match_doc_chunks`; синтаксис проверен
+  `pglast` (100 инструкций). `backend/` — FastAPI: `/health`, `/me`,
+  карты регистров (CRUD, версии, публикация, экспорт C-заголовка), каталог,
+  `doc-sources`; httpx-клиенты Supabase, протоколы + фейки, 30 контрактных
+  тестов зелёные без сети, 4 RLS-теста пропускаются без живого проекта.
+  Решение: версии карт не получают `UPDATE` для `authenticated` — публикация
+  и создание версий идут через `security definer` RPC с проверкой владельца,
+  поэтому опубликованная версия иммутабельна по построению; пересечения
+  битовых полей проверяются при публикации, а не при сохранении черновика.
+- 2026-11-26: **миграции применены на живом проекте Supabase.** `0001` +
+  `0002_harden_grants.sql`; `scripts/check_supabase.py` подтверждает: все
+  8 таблиц и 3 RPC для `anon` дают `401 42501`. Найдено и закрыто по ходу:
+  `match_doc_chunks` падал без `extensions` в `search_path` (pgvector живёт в
+  схеме `extensions`, а не в `public`); Supabase выдаёт `EXECUTE` новым
+  функциям ролям `anon`/`authenticated` через default privileges, поэтому
+  `revoke ... from public` не помогает — нужен явный `revoke ... from anon`;
+  `register_maps` переведён на поколоночные гранты, чтобы владелец не мог
+  подделать `published_version`/`owner_id` в обход публикации.
+- 2026-11-29: **этапы 10–12 подтверждены на живом проекте.** Аккаунты
+  `anna` (editor) и `boris` (user) созданы `scripts/seed_users.py`;
+  RLS-тесты — 4/4; `scripts/smoke_api.py` прошёл весь сценарий через API и
+  настоящий PostgREST: create → 3 регистра → экспорт C-заголовка → publish →
+  v2 draft → `superseded` → блокировка удаления (409) → изоляция Бориса
+  (404) → cleanup сервисным ключом (204). Найден и исправлен баг тестов:
+  `conftest.py` выставлял `SUPABASE_URL=http://supabase.test` через
+  `os.environ.setdefault`, из-за чего `load_dotenv` не перезаписывал значение
+  и интеграционные тесты падали на DNS. `pytest` по умолчанию идёт с
+  `-m "not integration"` (30 тестов, без сети), интеграционные — явно.
+- 2026-11-29: **этап 13 завершён — справочник.** `seeds/catalog.json` (46
+  записей: 5 рядов IEC 60063, 13 корпусов, AWG 10–30, 4 материала, 3
+  заметки) залит `scripts/seed_catalog.py` (upsert по `kind,code`).
+  Найдена и исправлена ошибка политики: `catalog_items_read` пускал только
+  `published`, из-за чего `INSERT ... RETURNING` редактора падал с 42501 —
+  миграция `0003` добавляет `or public.is_editor()`. Проверено: редактор
+  создаёт черновик (201), обычный пользователь — 403, Борис не видит чужой
+  черновик; 5/5 интеграционных тестов. MCP Supabase настроен проектно
+  (`opencode.json`, `read_only=true`), ждёт OAuth-входа через `/mcps`.
+- 2026-11-29: **MCP подключён и проверен; security hardening применён агентом.**
+  `supabase` (read-only) и `supabase-admin` (write) в `Test_proto/opencode.json`.
+  Через MCP: 8 таблиц с RLS, 19 политик, 0 грантов у `anon`;
+  `get_advisors` нашёл 3 предупреждения → миграция `0004_security_hardening`
+  (24 инструкции) применена через `apply_migration`; остались 2 намеренных
+  SECURITY DEFINER RPC (`publish_register_map_version`,
+  `create_register_map_version`) и настройка Auth «leaked password protection».
+- 2026-11-29: **независимое ревью GLM Flash (`PASS_WITH_NOTES`) и исправления.**
+  Закрыто: `DELETE /catalog/{id}` больше не отдаёт 204 на несуществующую
+  запись и на запрет (404/403, проверка до и после запроса); `PATCH` чужой
+  роли отдаёт 403, а не 404; `GET /catalog` больше не фильтрует `published`
+  вручную — черновики видит editor через RLS; фейки повторяют семантику
+  PostgREST (поэтому баги ловятся юнит-тестами); `GET /me` отдаёт
+  `display_name`/`role`; дубликат `code` → 409 `catalog_item_exists`;
+  поисковый запрос санитизируется от символов грамматики PostgREST; конверт
+  ошибок унифицирован на `details`; экспорт C-заголовка дедуплицирует имена.
+  Тесты: 38 контрактных + 8 интеграционных (добавлены иммутабельность
+  published-версии, невидимость неопубликованного источника, изоляция
+  `qa_runs`).
+- 2026-11-29: **этап 14, вертикальный срез фронта.** `@supabase/supabase-js`,
+  `lib/supabase.ts` (ленивый клиент, без env сборка не падает),
+  `lib/api.ts` (Bearer + конверт `detail.code`, `describeApiError`),
+  `hooks/use-session.ts`, `/login` и `/library`. Справочник: фильтр по виду,
+  поиск с debounce 250 мс, карточки с тегами и источником. Карты: список,
+  форма создания, статусы `draft`/`pub vN`. `.env.local` собран из
+  `backend/.env` скриптом (значения не печатались), в `.gitignore` добавлено
+  исключение `!.env.example`. Проверки: lint/typecheck/build чистые;
+  `tests/ui/library.py` (Playwright) — вход Анной, 46 записей, поиск E24,
+  создание карты и cleanup через service key; консоль без ошибок.
+  Next.js 16.4.3 сообщает о security advisory — апгрейд не выполнялся.
+- 2026-11-29: **security-апгрейд Next.js 16.4.3 → 16.4.6.** Выполнен
+  `next upgrade --agent=security`; в `next.config.ts` добавлено
+  `experimental.agentUpgrade: "security"`. Проверки после апгрейда:
+  `next --version` = 16.4.6, lint/typecheck чистые, 36 unit, `next build` без
+  advisory, `tests/ui/library.py` и `tests/ui/tools.py` зелёные, dev-сервер
+  перезапущен. Изменения не коммитились — в рабочем дереве вся работа
+  этапов 10–14.
 
 ## Решения и причины
 
@@ -207,10 +296,20 @@
   (`access_key` — публичный ключ в `components/feedback-form.tsx`).
   Серверный роут `app/api/feedback` удалён: меньше точек отказа, статический
   деплой, домен ограничивается в панели сервиса.
+- **AI-фича — Q&A по документации, Context7 как снапшот** (2026-11-26):
+  live-вызовы Context7 в рантайме отклонены — внешняя точка отказа, лимиты и
+  невоспроизводимые evals. PDF-корпус отклонён — лицензия производителя и
+  приватный bucket. Выбран снапшот: Context7 читает агент/CLI, в git лежат
+  собственные выжимки с ревью, в БД — `doc_chunks` с эмбеддингами; `mode=live`
+  остаётся опцией демонстрации с fallback на снапшот.
+- **`pgvector` — обязателен для AI-фичи** (2026-11-26): пользователь просил
+  «оставить как опцию», но retrieval по документации без векторов не собрать.
+  Как опция остаётся только поиск похожих карт регистров; отказ от векторов
+  означал бы отказ от AI-пункта ДЗ.
 
 ## Проверенные факты (не пересчитывать)
 
-- **Стек `engineering-toolbox/`**: Next.js 16.4.3, React 19.3.1, Tailwind v4, TS 5,
+- **Стек `engineering-toolbox/`**: Next.js 16.4.6, React 19.3.1, Tailwind v4, TS 5,
   shadcn CLI 4.x, `@base-ui/react` 1.9, lucide, next-themes.
 - **Скрипты**: `dev` / `build` / `start` / `lint` (eslint) / `format`
   (prettier) / `typecheck` (`tsc --noEmit`). Все запускать из `engineering-toolbox/`.
@@ -305,6 +404,21 @@ DC 88 53` OK; `01 03 00 00 00 02 C4 0C` — намеренно BAD.
   текст в длинных абзацах падал в fallback.
 - **Playwright на машине — Python-версия** (`playwright.exe` из Python
   Scripts), не npm. Проверки лежат в `.tmp/*.py` (в git не попадают).
+- **pgvector в Supabase живёт в схеме `extensions`**: тип — `extensions.vector(1536)`,
+  оператор `<=>` и opclass `vector_cosine_ops` тоже там. Функции с этими
+  операторами обязаны иметь `search_path = public, extensions` (иначе
+  `42883: operator does not exist: extensions.vector <=> extensions.vector`).
+- **Supabase default privileges**: новые функции в `public` получают
+  `EXECUTE` для `anon` и `authenticated`. `revoke ... from public` их не
+  снимает — нужен явный `revoke ... from anon`; проверяется
+  `backend/scripts/check_supabase.py`.
+- **`register_maps` — поколоночные гранты**: `authenticated` пишет только
+  `device, vendor, model, slave_id, description, visibility`; `owner_id`,
+  `published_version`, `created_at`, `updated_at` меняет только сервер
+  (RPC/триггеры).
+- **`.env` vs `.env.example`**: реальные ключи Supabase попали в
+  `.env.example` при настройке; перенесены в `backend/.env` (в `.gitignore`),
+  в примере оставлены заглушки. Значения в переписку и логи не выводятся.
 
 ## Известные ограничения
 
