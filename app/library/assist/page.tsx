@@ -8,7 +8,31 @@ import { ToolPanel } from "@/components/tool-panel"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { useSession } from "@/hooks/use-session"
-import { api, describeApiError, type AssistAnswer } from "@/lib/api"
+import {
+  api,
+  ApiError,
+  describeApiError,
+  type AssistAnswer,
+} from "@/lib/api"
+
+const RETRY_DELAY_MS = 1500
+
+async function requestAnswer(token: string, question: string) {
+  try {
+    return await api.assist(token, question)
+  } catch (cause) {
+    // A single provider timeout is common; retry once before showing an error.
+    if (
+      cause instanceof ApiError &&
+      cause.status === 503 &&
+      cause.code === "ai_unavailable"
+    ) {
+      await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS))
+      return api.assist(token, question)
+    }
+    throw cause
+  }
+}
 
 export default function AssistPage() {
   const { session, ready } = useSession()
@@ -44,7 +68,7 @@ export default function AssistPage() {
     setAnswer(null)
     setMeta(null)
     try {
-      const response = await api.assist(token, question.trim())
+      const response = await requestAnswer(token, question.trim())
       setAnswer(response.data)
       setMeta(`${response.meta.model} · ${response.meta.latency_ms} мс`)
     } catch (cause) {
