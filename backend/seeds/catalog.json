@@ -1,0 +1,1087 @@
+{
+  "items": [
+    {
+      "kind": "nominal",
+      "code": "E6",
+      "title": "Ряд E6 (IEC 60063)",
+      "summary": "6 номиналов на декаду, допуск ±20 %. Номинал = значение × 10^n.",
+      "data": {
+        "series": "E6",
+        "tolerance": 20,
+        "values": [
+          10,
+          15,
+          22,
+          33,
+          47,
+          68
+        ]
+      },
+      "tags": [
+        "nominal",
+        "iec60063",
+        "e6"
+      ],
+      "source_url": "https://en.wikipedia.org/wiki/E_series_of_preferred_numbers",
+      "published": true
+    },
+    {
+      "kind": "nominal",
+      "code": "E12",
+      "title": "Ряд E12 (IEC 60063)",
+      "summary": "12 номиналов на декаду, допуск ±10 %. Номинал = значение × 10^n.",
+      "data": {
+        "series": "E12",
+        "tolerance": 10,
+        "values": [
+          10,
+          12,
+          15,
+          18,
+          22,
+          27,
+          33,
+          39,
+          47,
+          56,
+          68,
+          82
+        ]
+      },
+      "tags": [
+        "nominal",
+        "iec60063",
+        "e12"
+      ],
+      "source_url": "https://en.wikipedia.org/wiki/E_series_of_preferred_numbers",
+      "published": true
+    },
+    {
+      "kind": "nominal",
+      "code": "E24",
+      "title": "Ряд E24 (IEC 60063)",
+      "summary": "24 номиналов на декаду, допуск ±5 %. Номинал = значение × 10^n.",
+      "data": {
+        "series": "E24",
+        "tolerance": 5,
+        "values": [
+          10,
+          11,
+          12,
+          13,
+          15,
+          16,
+          18,
+          20,
+          22,
+          24,
+          27,
+          30,
+          33,
+          36,
+          39,
+          43,
+          47,
+          51,
+          56,
+          62,
+          68,
+          75,
+          82,
+          91
+        ]
+      },
+      "tags": [
+        "nominal",
+        "iec60063",
+        "e24"
+      ],
+      "source_url": "https://en.wikipedia.org/wiki/E_series_of_preferred_numbers",
+      "published": true
+    },
+    {
+      "kind": "nominal",
+      "code": "E48",
+      "title": "Ряд E48 (IEC 60063)",
+      "summary": "48 номиналов на декаду, допуск ±2 %. Номинал = значение × 10^n.",
+      "data": {
+        "series": "E48",
+        "tolerance": 2,
+        "values": [
+          100,
+          105,
+          110,
+          115,
+          121,
+          127,
+          133,
+          140,
+          147,
+          154,
+          162,
+          169,
+          178,
+          187,
+          196,
+          205,
+          215,
+          226,
+          237,
+          249,
+          261,
+          274,
+          287,
+          301,
+          316,
+          332,
+          348,
+          365,
+          383,
+          402,
+          422,
+          442,
+          464,
+          487,
+          511,
+          536,
+          562,
+          590,
+          619,
+          649,
+          681,
+          715,
+          750,
+          787,
+          825,
+          866,
+          909,
+          953
+        ]
+      },
+      "tags": [
+        "nominal",
+        "iec60063",
+        "e48"
+      ],
+      "source_url": "https://en.wikipedia.org/wiki/E_series_of_preferred_numbers",
+      "published": true
+    },
+    {
+      "kind": "nominal",
+      "code": "E96",
+      "title": "Ряд E96 (IEC 60063)",
+      "summary": "96 номиналов на декаду, допуск ±1 %. Номинал = значение × 10^n.",
+      "data": {
+        "series": "E96",
+        "tolerance": 1,
+        "values": [
+          100,
+          102,
+          105,
+          107,
+          110,
+          113,
+          115,
+          118,
+          121,
+          124,
+          127,
+          130,
+          133,
+          137,
+          140,
+          143,
+          147,
+          150,
+          154,
+          158,
+          162,
+          165,
+          169,
+          174,
+          178,
+          182,
+          187,
+          191,
+          196,
+          200,
+          205,
+          210,
+          215,
+          221,
+          226,
+          232,
+          237,
+          243,
+          249,
+          255,
+          261,
+          267,
+          274,
+          280,
+          287,
+          294,
+          301,
+          309,
+          316,
+          324,
+          332,
+          340,
+          348,
+          357,
+          365,
+          374,
+          383,
+          392,
+          402,
+          412,
+          422,
+          432,
+          442,
+          453,
+          464,
+          475,
+          487,
+          499,
+          511,
+          523,
+          536,
+          549,
+          562,
+          576,
+          590,
+          604,
+          619,
+          634,
+          649,
+          665,
+          681,
+          698,
+          715,
+          732,
+          750,
+          768,
+          787,
+          806,
+          825,
+          845,
+          866,
+          887,
+          909,
+          931,
+          953,
+          976
+        ]
+      },
+      "tags": [
+        "nominal",
+        "iec60063",
+        "e96"
+      ],
+      "source_url": "https://en.wikipedia.org/wiki/E_series_of_preferred_numbers",
+      "published": true
+    },
+    {
+      "kind": "package",
+      "code": "0201",
+      "title": "SMD 0201 (0603 metric)",
+      "summary": "Корпус 0.6 × 0.3 мм, шаг 0.4 мм. Размеры номинальные; посадочные места — по IPC-7351.",
+      "data": {
+        "standard": "IPC-7351",
+        "name": "0201",
+        "metric": "0603",
+        "body_mm": [
+          0.6,
+          0.3
+        ],
+        "pitch_mm": 0.4
+      },
+      "tags": [
+        "smd",
+        "package",
+        "passive"
+      ],
+      "source_url": "https://en.wikipedia.org/wiki/Surface-mount_technology",
+      "published": true
+    },
+    {
+      "kind": "package",
+      "code": "0402",
+      "title": "SMD 0402 (1005 metric)",
+      "summary": "Корпус 1.0 × 0.5 мм, шаг 0.5 мм. Размеры номинальные; посадочные места — по IPC-7351.",
+      "data": {
+        "standard": "IPC-7351",
+        "name": "0402",
+        "metric": "1005",
+        "body_mm": [
+          1.0,
+          0.5
+        ],
+        "pitch_mm": 0.5
+      },
+      "tags": [
+        "smd",
+        "package",
+        "passive"
+      ],
+      "source_url": "https://en.wikipedia.org/wiki/Surface-mount_technology",
+      "published": true
+    },
+    {
+      "kind": "package",
+      "code": "0603",
+      "title": "SMD 0603 (1608 metric)",
+      "summary": "Корпус 1.6 × 0.8 мм, шаг 0.8 мм. Размеры номинальные; посадочные места — по IPC-7351.",
+      "data": {
+        "standard": "IPC-7351",
+        "name": "0603",
+        "metric": "1608",
+        "body_mm": [
+          1.6,
+          0.8
+        ],
+        "pitch_mm": 0.8
+      },
+      "tags": [
+        "smd",
+        "package",
+        "passive"
+      ],
+      "source_url": "https://en.wikipedia.org/wiki/Surface-mount_technology",
+      "published": true
+    },
+    {
+      "kind": "package",
+      "code": "0805",
+      "title": "SMD 0805 (2012 metric)",
+      "summary": "Корпус 2.0 × 1.25 мм, шаг 0.95 мм. Размеры номинальные; посадочные места — по IPC-7351.",
+      "data": {
+        "standard": "IPC-7351",
+        "name": "0805",
+        "metric": "2012",
+        "body_mm": [
+          2.0,
+          1.25
+        ],
+        "pitch_mm": 0.95
+      },
+      "tags": [
+        "smd",
+        "package",
+        "passive"
+      ],
+      "source_url": "https://en.wikipedia.org/wiki/Surface-mount_technology",
+      "published": true
+    },
+    {
+      "kind": "package",
+      "code": "1206",
+      "title": "SMD 1206 (3216 metric)",
+      "summary": "Корпус 3.2 × 1.6 мм, шаг 1.25 мм. Размеры номинальные; посадочные места — по IPC-7351.",
+      "data": {
+        "standard": "IPC-7351",
+        "name": "1206",
+        "metric": "3216",
+        "body_mm": [
+          3.2,
+          1.6
+        ],
+        "pitch_mm": 1.25
+      },
+      "tags": [
+        "smd",
+        "package",
+        "passive"
+      ],
+      "source_url": "https://en.wikipedia.org/wiki/Surface-mount_technology",
+      "published": true
+    },
+    {
+      "kind": "package",
+      "code": "1210",
+      "title": "SMD 1210 (3225 metric)",
+      "summary": "Корпус 3.2 × 2.5 мм, шаг 1.25 мм. Размеры номинальные; посадочные места — по IPC-7351.",
+      "data": {
+        "standard": "IPC-7351",
+        "name": "1210",
+        "metric": "3225",
+        "body_mm": [
+          3.2,
+          2.5
+        ],
+        "pitch_mm": 1.25
+      },
+      "tags": [
+        "smd",
+        "package",
+        "passive"
+      ],
+      "source_url": "https://en.wikipedia.org/wiki/Surface-mount_technology",
+      "published": true
+    },
+    {
+      "kind": "package",
+      "code": "2010",
+      "title": "SMD 2010 (5025 metric)",
+      "summary": "Корпус 5.0 × 2.5 мм, шаг 1.5 мм. Размеры номинальные; посадочные места — по IPC-7351.",
+      "data": {
+        "standard": "IPC-7351",
+        "name": "2010",
+        "metric": "5025",
+        "body_mm": [
+          5.0,
+          2.5
+        ],
+        "pitch_mm": 1.5
+      },
+      "tags": [
+        "smd",
+        "package",
+        "passive"
+      ],
+      "source_url": "https://en.wikipedia.org/wiki/Surface-mount_technology",
+      "published": true
+    },
+    {
+      "kind": "package",
+      "code": "2512",
+      "title": "SMD 2512 (6432 metric)",
+      "summary": "Корпус 6.3 × 3.2 мм, шаг 1.9 мм. Размеры номинальные; посадочные места — по IPC-7351.",
+      "data": {
+        "standard": "IPC-7351",
+        "name": "2512",
+        "metric": "6432",
+        "body_mm": [
+          6.3,
+          3.2
+        ],
+        "pitch_mm": 1.9
+      },
+      "tags": [
+        "smd",
+        "package",
+        "passive"
+      ],
+      "source_url": "https://en.wikipedia.org/wiki/Surface-mount_technology",
+      "published": true
+    },
+    {
+      "kind": "package",
+      "code": "SOT-23",
+      "title": "SOT-23",
+      "summary": "Корпус 2.9 × 1.3 мм, шаг выводов 0.95 мм (JEDEC TO-236).",
+      "data": {
+        "standard": "JEDEC TO-236",
+        "name": "SOT-23",
+        "body_mm": [
+          2.9,
+          1.3
+        ],
+        "pitch_mm": 0.95
+      },
+      "tags": [
+        "smd",
+        "package",
+        "ic"
+      ],
+      "source_url": "https://en.wikipedia.org/wiki/Surface-mount_technology",
+      "published": true
+    },
+    {
+      "kind": "package",
+      "code": "SOIC-8",
+      "title": "SOIC-8",
+      "summary": "Корпус 4.9 × 3.9 мм, шаг выводов 1.27 мм (JEDEC MS-012).",
+      "data": {
+        "standard": "JEDEC MS-012",
+        "name": "SOIC-8",
+        "body_mm": [
+          4.9,
+          3.9
+        ],
+        "pitch_mm": 1.27
+      },
+      "tags": [
+        "smd",
+        "package",
+        "ic"
+      ],
+      "source_url": "https://en.wikipedia.org/wiki/Surface-mount_technology",
+      "published": true
+    },
+    {
+      "kind": "package",
+      "code": "TSSOP-20",
+      "title": "TSSOP-20",
+      "summary": "Корпус 6.5 × 4.4 мм, шаг выводов 0.65 мм (JEDEC MO-153).",
+      "data": {
+        "standard": "JEDEC MO-153",
+        "name": "TSSOP-20",
+        "body_mm": [
+          6.5,
+          4.4
+        ],
+        "pitch_mm": 0.65
+      },
+      "tags": [
+        "smd",
+        "package",
+        "ic"
+      ],
+      "source_url": "https://en.wikipedia.org/wiki/Surface-mount_technology",
+      "published": true
+    },
+    {
+      "kind": "package",
+      "code": "LQFP-48",
+      "title": "LQFP-48",
+      "summary": "Корпус 7.0 × 7.0 мм, шаг выводов 0.5 мм (JEDEC MS-026).",
+      "data": {
+        "standard": "JEDEC MS-026",
+        "name": "LQFP-48",
+        "body_mm": [
+          7.0,
+          7.0
+        ],
+        "pitch_mm": 0.5
+      },
+      "tags": [
+        "smd",
+        "package",
+        "ic"
+      ],
+      "source_url": "https://en.wikipedia.org/wiki/Surface-mount_technology",
+      "published": true
+    },
+    {
+      "kind": "package",
+      "code": "QFN-32",
+      "title": "QFN-32",
+      "summary": "Корпус 5.0 × 5.0 мм, шаг выводов 0.5 мм (JEDEC MO-220).",
+      "data": {
+        "standard": "JEDEC MO-220",
+        "name": "QFN-32",
+        "body_mm": [
+          5.0,
+          5.0
+        ],
+        "pitch_mm": 0.5
+      },
+      "tags": [
+        "smd",
+        "package",
+        "ic"
+      ],
+      "source_url": "https://en.wikipedia.org/wiki/Surface-mount_technology",
+      "published": true
+    },
+    {
+      "kind": "wire",
+      "code": "AWG10",
+      "title": "AWG 10",
+      "summary": "Диаметр 2.588 мм, сечение 5.261 мм² (по ASTM B258). Допустимый ток зависит от изоляции и условий охлаждения.",
+      "data": {
+        "awg": 10,
+        "diameter_mm": 2.5882,
+        "area_mm2": 5.2612
+      },
+      "tags": [
+        "wire",
+        "awg"
+      ],
+      "source_url": "https://en.wikipedia.org/wiki/American_wire_gauge",
+      "published": true
+    },
+    {
+      "kind": "wire",
+      "code": "AWG11",
+      "title": "AWG 11",
+      "summary": "Диаметр 2.305 мм, сечение 4.172 мм² (по ASTM B258). Допустимый ток зависит от изоляции и условий охлаждения.",
+      "data": {
+        "awg": 11,
+        "diameter_mm": 2.3048,
+        "area_mm2": 4.1723
+      },
+      "tags": [
+        "wire",
+        "awg"
+      ],
+      "source_url": "https://en.wikipedia.org/wiki/American_wire_gauge",
+      "published": true
+    },
+    {
+      "kind": "wire",
+      "code": "AWG12",
+      "title": "AWG 12",
+      "summary": "Диаметр 2.053 мм, сечение 3.309 мм² (по ASTM B258). Допустимый ток зависит от изоляции и условий охлаждения.",
+      "data": {
+        "awg": 12,
+        "diameter_mm": 2.0525,
+        "area_mm2": 3.3088
+      },
+      "tags": [
+        "wire",
+        "awg"
+      ],
+      "source_url": "https://en.wikipedia.org/wiki/American_wire_gauge",
+      "published": true
+    },
+    {
+      "kind": "wire",
+      "code": "AWG13",
+      "title": "AWG 13",
+      "summary": "Диаметр 1.828 мм, сечение 2.624 мм² (по ASTM B258). Допустимый ток зависит от изоляции и условий охлаждения.",
+      "data": {
+        "awg": 13,
+        "diameter_mm": 1.8278,
+        "area_mm2": 2.624
+      },
+      "tags": [
+        "wire",
+        "awg"
+      ],
+      "source_url": "https://en.wikipedia.org/wiki/American_wire_gauge",
+      "published": true
+    },
+    {
+      "kind": "wire",
+      "code": "AWG14",
+      "title": "AWG 14",
+      "summary": "Диаметр 1.628 мм, сечение 2.081 мм² (по ASTM B258). Допустимый ток зависит от изоляции и условий охлаждения.",
+      "data": {
+        "awg": 14,
+        "diameter_mm": 1.6277,
+        "area_mm2": 2.0809
+      },
+      "tags": [
+        "wire",
+        "awg"
+      ],
+      "source_url": "https://en.wikipedia.org/wiki/American_wire_gauge",
+      "published": true
+    },
+    {
+      "kind": "wire",
+      "code": "AWG15",
+      "title": "AWG 15",
+      "summary": "Диаметр 1.450 мм, сечение 1.650 мм² (по ASTM B258). Допустимый ток зависит от изоляции и условий охлаждения.",
+      "data": {
+        "awg": 15,
+        "diameter_mm": 1.4495,
+        "area_mm2": 1.6502
+      },
+      "tags": [
+        "wire",
+        "awg"
+      ],
+      "source_url": "https://en.wikipedia.org/wiki/American_wire_gauge",
+      "published": true
+    },
+    {
+      "kind": "wire",
+      "code": "AWG16",
+      "title": "AWG 16",
+      "summary": "Диаметр 1.291 мм, сечение 1.309 мм² (по ASTM B258). Допустимый ток зависит от изоляции и условий охлаждения.",
+      "data": {
+        "awg": 16,
+        "diameter_mm": 1.2908,
+        "area_mm2": 1.3087
+      },
+      "tags": [
+        "wire",
+        "awg"
+      ],
+      "source_url": "https://en.wikipedia.org/wiki/American_wire_gauge",
+      "published": true
+    },
+    {
+      "kind": "wire",
+      "code": "AWG17",
+      "title": "AWG 17",
+      "summary": "Диаметр 1.150 мм, сечение 1.038 мм² (по ASTM B258). Допустимый ток зависит от изоляции и условий охлаждения.",
+      "data": {
+        "awg": 17,
+        "diameter_mm": 1.1495,
+        "area_mm2": 1.0378
+      },
+      "tags": [
+        "wire",
+        "awg"
+      ],
+      "source_url": "https://en.wikipedia.org/wiki/American_wire_gauge",
+      "published": true
+    },
+    {
+      "kind": "wire",
+      "code": "AWG18",
+      "title": "AWG 18",
+      "summary": "Диаметр 1.024 мм, сечение 0.823 мм² (по ASTM B258). Допустимый ток зависит от изоляции и условий охлаждения.",
+      "data": {
+        "awg": 18,
+        "diameter_mm": 1.0237,
+        "area_mm2": 0.823
+      },
+      "tags": [
+        "wire",
+        "awg"
+      ],
+      "source_url": "https://en.wikipedia.org/wiki/American_wire_gauge",
+      "published": true
+    },
+    {
+      "kind": "wire",
+      "code": "AWG19",
+      "title": "AWG 19",
+      "summary": "Диаметр 0.912 мм, сечение 0.653 мм² (по ASTM B258). Допустимый ток зависит от изоляции и условий охлаждения.",
+      "data": {
+        "awg": 19,
+        "diameter_mm": 0.9116,
+        "area_mm2": 0.6527
+      },
+      "tags": [
+        "wire",
+        "awg"
+      ],
+      "source_url": "https://en.wikipedia.org/wiki/American_wire_gauge",
+      "published": true
+    },
+    {
+      "kind": "wire",
+      "code": "AWG20",
+      "title": "AWG 20",
+      "summary": "Диаметр 0.812 мм, сечение 0.518 мм² (по ASTM B258). Допустимый ток зависит от изоляции и условий охлаждения.",
+      "data": {
+        "awg": 20,
+        "diameter_mm": 0.8118,
+        "area_mm2": 0.5176
+      },
+      "tags": [
+        "wire",
+        "awg"
+      ],
+      "source_url": "https://en.wikipedia.org/wiki/American_wire_gauge",
+      "published": true
+    },
+    {
+      "kind": "wire",
+      "code": "AWG21",
+      "title": "AWG 21",
+      "summary": "Диаметр 0.723 мм, сечение 0.410 мм² (по ASTM B258). Допустимый ток зависит от изоляции и условий охлаждения.",
+      "data": {
+        "awg": 21,
+        "diameter_mm": 0.7229,
+        "area_mm2": 0.4105
+      },
+      "tags": [
+        "wire",
+        "awg"
+      ],
+      "source_url": "https://en.wikipedia.org/wiki/American_wire_gauge",
+      "published": true
+    },
+    {
+      "kind": "wire",
+      "code": "AWG22",
+      "title": "AWG 22",
+      "summary": "Диаметр 0.644 мм, сечение 0.326 мм² (по ASTM B258). Допустимый ток зависит от изоляции и условий охлаждения.",
+      "data": {
+        "awg": 22,
+        "diameter_mm": 0.6438,
+        "area_mm2": 0.3255
+      },
+      "tags": [
+        "wire",
+        "awg"
+      ],
+      "source_url": "https://en.wikipedia.org/wiki/American_wire_gauge",
+      "published": true
+    },
+    {
+      "kind": "wire",
+      "code": "AWG23",
+      "title": "AWG 23",
+      "summary": "Диаметр 0.573 мм, сечение 0.258 мм² (по ASTM B258). Допустимый ток зависит от изоляции и условий охлаждения.",
+      "data": {
+        "awg": 23,
+        "diameter_mm": 0.5733,
+        "area_mm2": 0.2582
+      },
+      "tags": [
+        "wire",
+        "awg"
+      ],
+      "source_url": "https://en.wikipedia.org/wiki/American_wire_gauge",
+      "published": true
+    },
+    {
+      "kind": "wire",
+      "code": "AWG24",
+      "title": "AWG 24",
+      "summary": "Диаметр 0.511 мм, сечение 0.205 мм² (по ASTM B258). Допустимый ток зависит от изоляции и условий охлаждения.",
+      "data": {
+        "awg": 24,
+        "diameter_mm": 0.5106,
+        "area_mm2": 0.2047
+      },
+      "tags": [
+        "wire",
+        "awg"
+      ],
+      "source_url": "https://en.wikipedia.org/wiki/American_wire_gauge",
+      "published": true
+    },
+    {
+      "kind": "wire",
+      "code": "AWG25",
+      "title": "AWG 25",
+      "summary": "Диаметр 0.455 мм, сечение 0.162 мм² (по ASTM B258). Допустимый ток зависит от изоляции и условий охлаждения.",
+      "data": {
+        "awg": 25,
+        "diameter_mm": 0.4547,
+        "area_mm2": 0.1624
+      },
+      "tags": [
+        "wire",
+        "awg"
+      ],
+      "source_url": "https://en.wikipedia.org/wiki/American_wire_gauge",
+      "published": true
+    },
+    {
+      "kind": "wire",
+      "code": "AWG26",
+      "title": "AWG 26",
+      "summary": "Диаметр 0.405 мм, сечение 0.129 мм² (по ASTM B258). Допустимый ток зависит от изоляции и условий охлаждения.",
+      "data": {
+        "awg": 26,
+        "diameter_mm": 0.4049,
+        "area_mm2": 0.1288
+      },
+      "tags": [
+        "wire",
+        "awg"
+      ],
+      "source_url": "https://en.wikipedia.org/wiki/American_wire_gauge",
+      "published": true
+    },
+    {
+      "kind": "wire",
+      "code": "AWG27",
+      "title": "AWG 27",
+      "summary": "Диаметр 0.361 мм, сечение 0.102 мм² (по ASTM B258). Допустимый ток зависит от изоляции и условий охлаждения.",
+      "data": {
+        "awg": 27,
+        "diameter_mm": 0.3606,
+        "area_mm2": 0.1021
+      },
+      "tags": [
+        "wire",
+        "awg"
+      ],
+      "source_url": "https://en.wikipedia.org/wiki/American_wire_gauge",
+      "published": true
+    },
+    {
+      "kind": "wire",
+      "code": "AWG28",
+      "title": "AWG 28",
+      "summary": "Диаметр 0.321 мм, сечение 0.081 мм² (по ASTM B258). Допустимый ток зависит от изоляции и условий охлаждения.",
+      "data": {
+        "awg": 28,
+        "diameter_mm": 0.3211,
+        "area_mm2": 0.081
+      },
+      "tags": [
+        "wire",
+        "awg"
+      ],
+      "source_url": "https://en.wikipedia.org/wiki/American_wire_gauge",
+      "published": true
+    },
+    {
+      "kind": "wire",
+      "code": "AWG29",
+      "title": "AWG 29",
+      "summary": "Диаметр 0.286 мм, сечение 0.064 мм² (по ASTM B258). Допустимый ток зависит от изоляции и условий охлаждения.",
+      "data": {
+        "awg": 29,
+        "diameter_mm": 0.2859,
+        "area_mm2": 0.0642
+      },
+      "tags": [
+        "wire",
+        "awg"
+      ],
+      "source_url": "https://en.wikipedia.org/wiki/American_wire_gauge",
+      "published": true
+    },
+    {
+      "kind": "wire",
+      "code": "AWG30",
+      "title": "AWG 30",
+      "summary": "Диаметр 0.255 мм, сечение 0.051 мм² (по ASTM B258). Допустимый ток зависит от изоляции и условий охлаждения.",
+      "data": {
+        "awg": 30,
+        "diameter_mm": 0.2546,
+        "area_mm2": 0.0509
+      },
+      "tags": [
+        "wire",
+        "awg"
+      ],
+      "source_url": "https://en.wikipedia.org/wiki/American_wire_gauge",
+      "published": true
+    },
+    {
+      "kind": "material",
+      "published": true,
+      "code": "FR-4",
+      "title": "FR-4 (стеклотекстолит)",
+      "summary": "Основной материал печатных плат: эпоксидная смола + стеклоткань, класс горючести UL94 V-0.",
+      "data": {
+        "er": 4.4,
+        "tg_c": 130,
+        "note": "εr и Tg зависят от марки (Tg 130–180 °C)"
+      },
+      "tags": [
+        "pcb",
+        "dielectric"
+      ],
+      "source_url": "https://en.wikipedia.org/wiki/FR-4"
+    },
+    {
+      "kind": "material",
+      "published": true,
+      "code": "COPPER",
+      "title": "Медь (Cu)",
+      "summary": "Проводник слоёв платы и проводов; удельное сопротивление 1,68·10⁻⁸ Ом·м при 20 °C.",
+      "data": {
+        "resistivity_ohm_m": 1.68e-08,
+        "conductivity_s_m": 59600000.0
+      },
+      "tags": [
+        "conductor",
+        "pcb"
+      ],
+      "source_url": "https://en.wikipedia.org/wiki/Copper"
+    },
+    {
+      "kind": "material",
+      "published": true,
+      "code": "SAC305",
+      "title": "SAC305 (припой)",
+      "summary": "Бессвинцовый припой Sn96,5/Ag3/Cu0,5: температура плавления около 217 °C.",
+      "data": {
+        "melting_c": 217,
+        "composition": "Sn96.5 Ag3.0 Cu0.5"
+      },
+      "tags": [
+        "solder",
+        "assembly"
+      ],
+      "source_url": "https://en.wikipedia.org/wiki/Solder"
+    },
+    {
+      "kind": "material",
+      "published": true,
+      "code": "POLYIMIDE",
+      "title": "Полиимид (PI)",
+      "summary": "Гибкие шлейфы и плёночные платы: εr около 3,5, рабочие температуры выше FR-4.",
+      "data": {
+        "er": 3.5,
+        "tg_c": 250
+      },
+      "tags": [
+        "flex",
+        "dielectric"
+      ],
+      "source_url": "https://en.wikipedia.org/wiki/Polyimide"
+    },
+    {
+      "kind": "note",
+      "published": true,
+      "code": "MODBUS-FUNCTIONS",
+      "title": "Modbus: коды функций",
+      "summary": "01/02 — чтение битов, 03/04 — чтение регистров, 05/06 — запись одного, 15/16 — запись нескольких, 23 — чтение+запись.",
+      "data": {
+        "functions": {
+          "01": "read coils",
+          "02": "read discrete inputs",
+          "03": "read holding registers",
+          "04": "read input registers",
+          "05": "write single coil",
+          "06": "write single register",
+          "15": "write multiple coils (0x0F)",
+          "16": "write multiple registers (0x10)",
+          "23": "read/write multiple registers (0x17)"
+        }
+      },
+      "tags": [
+        "modbus",
+        "protocol"
+      ],
+      "source_url": "https://modbus.org/specs.php"
+    },
+    {
+      "kind": "note",
+      "published": true,
+      "code": "RESISTOR-COLOR-CODE",
+      "title": "Цветовая маркировка резисторов",
+      "summary": "4 полосы: две цифры, множитель, допуск; 5 полос: три цифры, множитель, допуск. Серебро/золото — множители 0,01 и 0,1.",
+      "data": {
+        "digits": {
+          "black": 0,
+          "brown": 1,
+          "red": 2,
+          "orange": 3,
+          "yellow": 4,
+          "green": 5,
+          "blue": 6,
+          "violet": 7,
+          "grey": 8,
+          "white": 9
+        },
+        "multipliers": {
+          "gold": -1,
+          "silver": -2
+        },
+        "tolerances": {
+          "brown": 1,
+          "red": 2,
+          "green": 0.5,
+          "blue": 0.25,
+          "violet": 0.1,
+          "grey": 0.05,
+          "gold": 5,
+          "silver": 10
+        }
+      },
+      "tags": [
+        "resistor",
+        "marking"
+      ],
+      "source_url": "https://en.wikipedia.org/wiki/Electronic_color_code"
+    },
+    {
+      "kind": "note",
+      "published": true,
+      "code": "TRACE-WIDTH",
+      "title": "Ширина дорожки: от чего зависит",
+      "summary": "Допустимый ток дорожки определяется толщиной меди, допустимым перегревом, внешним/внутренним слоем и температурой среды. Без этих данных одна цифра «ток на мм» некорректна.",
+      "data": {
+        "inputs": [
+          "copper_weight_oz",
+          "temp_rise_c",
+          "layer",
+          "ambient_c"
+        ],
+        "reference": "IPC-2221 / IPC-2152"
+      },
+      "tags": [
+        "pcb",
+        "design"
+      ],
+      "source_url": "https://en.wikipedia.org/wiki/Printed_circuit_board"
+    }
+  ]
+}
