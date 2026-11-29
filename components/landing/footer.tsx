@@ -8,6 +8,12 @@ export function LandingFooter() {
         <p>PROBE: локальный инструмент для повседневных задач.</p>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
           <Link
+            href="/library"
+            className="inline-flex items-center gap-1 rounded-sm transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          >
+            Справочник
+          </Link>
+          <Link
             href="/feedback"
             className="inline-flex items-center gap-1 rounded-sm transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
