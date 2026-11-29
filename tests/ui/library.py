@@ -7,6 +7,7 @@ Reads test credentials from backend/.env; never prints them.
 
 from __future__ import annotations
 
+import re
 import time
 import urllib.request
 from pathlib import Path
@@ -105,9 +106,48 @@ def main() -> int:
         ).to_be_visible(timeout=20000)
         expect(page.get_by_text("UI smoke", exact=True)).to_be_visible()
 
+        # Detail page: add a register, save, publish, export.
+        page.get_by_role("link", name=re.compile("UI smoke")).click()
+        page.wait_for_url(re.compile(r"/library/[0-9a-f-]{36}"), timeout=20000)
+        expect(page.get_by_role("heading", name="UI smoke")).to_be_visible()
+
+        page.get_by_role("button", name="Добавить регистр").click()
+        page.get_by_label("Имя регистра 1").fill("Температура")
+        page.get_by_label("Единица регистра 1").fill("C")
+        page.get_by_role("button", name="Сохранить").click()
+        expect(page.get_by_text("Сохранено: 1 регистр.")).to_be_visible(timeout=20000)
+
+        page.get_by_role("button", name="Опубликовать").click()
+        expect(page.get_by_text("Опубликована версия 1.")).to_be_visible(timeout=20000)
+        expect(page.get_by_text("pub v1")).to_be_visible(timeout=20000)
+
+        with page.expect_download() as download_info:
+            page.get_by_role("button", name="Экспорт .h").click()
+        download = download_info.value
+
+        # New version: copy of v1, editable, publish supersedes v1.
+        page.get_by_role("button", name="Новая версия").click()
+        expect(page.get_by_text("Создан черновик версии 2.")).to_be_visible(
+            timeout=20000
+        )
+        expect(
+            page.get_by_role("button", name=re.compile(r"v2 · черновик"))
+        ).to_be_visible(timeout=20000)
+
+        page.get_by_label("Имя регистра 1").fill("Температура 2")
+        page.get_by_role("button", name="Сохранить").click()
+        expect(page.get_by_text("Сохранено: 1 регистр.")).to_be_visible(timeout=20000)
+        page.get_by_role("button", name="Опубликовать").click()
+        expect(page.get_by_text(re.compile("Опубликована версия 2"))).to_be_visible(
+            timeout=20000
+        )
+        expect(page.get_by_text("pub v2")).to_be_visible(timeout=20000)
+
         ARTIFACTS.mkdir(parents=True, exist_ok=True)
         target = ARTIFACTS / "library.png"
         page.screenshot(path=str(target), full_page=True)
+        detail_target = ARTIFACTS / "library-map.png"
+        page.screenshot(path=str(detail_target), full_page=True)
 
         cleanup = httpx.delete(
             f"{env('SUPABASE_URL').rstrip('/')}/rest/v1/register_maps",
@@ -123,6 +163,7 @@ def main() -> int:
         print("url:", page.url)
         print("catalog: 46 items, E24 search ok")
         print("maps: create ok, cleanup", cleanup.status_code)
+        print("detail: save, publish, export", download.suggested_filename)
         print("console errors:", relevant_errors or "none")
         print("screenshot:", target)
         browser.close()

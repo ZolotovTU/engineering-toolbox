@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import Link from "next/link"
 import { Plus } from "lucide-react"
 
 import { ToolPanel } from "@/components/tool-panel"
@@ -270,35 +271,37 @@ export function MapsPanel({ token }: { token: string }) {
 
       <ul className="flex flex-col gap-2">
         {maps.map((map) => (
-          <li
-            key={map.id}
-            className="flex flex-wrap items-center justify-between gap-2 rounded-xl border bg-card p-3"
-          >
-            <div className="min-w-0">
-              <p className="truncate text-sm font-medium">{map.device}</p>
-              <p className="font-mono text-[0.6rem] text-muted-foreground">
-                {[map.vendor, map.model].filter(Boolean).join(" · ") ||
-                  "без производителя"}{" "}
-                · slave {map.slave_id}
-              </p>
-            </div>
-            <div className="flex shrink-0 items-center gap-2">
-              <span className="rounded-full border px-2 py-0.5 font-mono text-[0.55rem] text-muted-foreground">
-                {map.visibility}
-              </span>
-              {map.published_version ? (
-                <span className="rounded-full border border-success/40 bg-success/10 px-2 py-0.5 font-mono text-[0.55rem]">
-                  pub v{map.published_version}
-                </span>
-              ) : (
+          <li key={map.id}>
+            <Link
+              href={`/library/${map.id}`}
+              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border bg-card p-3 transition-colors hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            >
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium">{map.device}</p>
+                <p className="font-mono text-[0.6rem] text-muted-foreground">
+                  {[map.vendor, map.model].filter(Boolean).join(" · ") ||
+                    "без производителя"}{" "}
+                  · slave {map.slave_id}
+                </p>
+              </div>
+              <div className="flex shrink-0 items-center gap-2">
                 <span className="rounded-full border px-2 py-0.5 font-mono text-[0.55rem] text-muted-foreground">
-                  draft
+                  {map.visibility}
                 </span>
-              )}
-              <span className="font-mono text-[0.55rem] text-muted-foreground">
-                {DATE_FORMAT.format(new Date(map.updated_at))}
-              </span>
-            </div>
+                {map.published_version ? (
+                  <span className="rounded-full border border-success/40 bg-success/10 px-2 py-0.5 font-mono text-[0.55rem]">
+                    pub v{map.published_version}
+                  </span>
+                ) : (
+                  <span className="rounded-full border px-2 py-0.5 font-mono text-[0.55rem] text-muted-foreground">
+                    draft
+                  </span>
+                )}
+                <span className="font-mono text-[0.55rem] text-muted-foreground">
+                  {DATE_FORMAT.format(new Date(map.updated_at))}
+                </span>
+              </div>
+            </Link>
           </li>
         ))}
       </ul>

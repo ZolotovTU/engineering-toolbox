@@ -57,6 +57,49 @@ export type Profile = {
   role: "user" | "editor" | "admin"
 }
 
+export type RegisterType =
+  | "u16"
+  | "s16"
+  | "u32"
+  | "s32"
+  | "f32"
+  | "bit"
+  | "string"
+
+export type RegisterAccess = "r" | "w" | "rw"
+
+export type RegisterRow = {
+  id?: string
+  function: number
+  address: number
+  data_type: RegisterType
+  scale: number
+  unit: string | null
+  access: RegisterAccess
+  name: string
+  description: string | null
+  bit_offset: number | null
+  bit_length: number | null
+}
+
+export type MapDetail = RegisterMap & { versions: MapVersion[] }
+
+export type VersionDetail = {
+  id: string
+  version: number
+  status: "draft" | "published" | "superseded"
+  notes: string | null
+  created_at: string
+  published_at: string | null
+  registers: RegisterRow[]
+}
+
+export type PublishResult = {
+  status: "published"
+  version: number
+  superseded_version: number | null
+}
+
 export class ApiError extends Error {
   status: number
   code: string
@@ -131,6 +174,7 @@ export function describeApiError(error: unknown): string {
     if (error.status === 401) return "Сессия истекла — войдите заново."
     if (error.status === 403) return "Недостаточно прав для этого действия."
     if (error.status === 404) return "Запись не найдена."
+    if (error.status === 422) return "Проверьте значения полей."
     if (error.status === 503)
       return "Сервис временно недоступен, повторите позже."
     return `Ошибка API: ${error.code}`
@@ -172,6 +216,101 @@ export const api = {
         method: "POST",
         body,
       })
+    },
+    get(token: string, mapId: string, signal?: AbortSignal): Promise<MapDetail> {
+      return request<MapDetail>(`/register-maps/${mapId}`, { token, signal })
+    },
+    createVersion(token: string, mapId: string): Promise<{
+      version: number
+      status: string
+      based_on: number | null
+    }> {
+      return request<{
+        version: number
+        status: string
+        based_on: number | null
+      }>(`/register-maps/${mapId}/versions`, {
+        token,
+        method: "POST",
+      })
+    },
+    version(
+      token: string,
+      mapId: string,
+      version: number,
+      signal?: AbortSignal
+    ): Promise<VersionDetail> {
+      return request<VersionDetail>(
+        `/register-maps/${mapId}/versions/${version}`,
+        { token, signal }
+      )
+    },
+    saveRegisters(
+      token: string,
+      mapId: string,
+      version: number,
+      registers: RegisterRow[]
+    ): Promise<{
+      version: number
+      status: string
+      registers: RegisterRow[]
+    }> {
+      // The API rejects unknown fields: an edit of an existing row carries
+      // `id` from the server, but PUT expects only register fields.
+      const payload = registers.map((row) => ({
+        function: row.function,
+        address: row.address,
+        data_type: row.data_type,
+        scale: row.scale,
+        unit: row.unit,
+        access: row.access,
+        name: row.name,
+        description: row.description,
+        bit_offset: row.bit_offset,
+        bit_length: row.bit_length,
+      }))
+      return request<{
+        version: number
+        status: string
+        registers: RegisterRow[]
+      }>(`/register-maps/${mapId}/versions/${version}/registers`, {
+        token,
+        method: "PUT",
+        body: { registers: payload },
+      })
+    },
+    publish(
+      token: string,
+      mapId: string,
+      version: number
+    ): Promise<PublishResult> {
+      return request<PublishResult>(
+        `/register-maps/${mapId}/versions/${version}/publish`,
+        { token, method: "POST" }
+      )
+    },
+    async exportHeader(
+      token: string,
+      mapId: string,
+      version: number
+    ): Promise<Blob> {
+      const response = await fetch(
+        `${BASE_URL}/register-maps/${mapId}/versions/${version}/export/c-header`,
+        { headers: { Authorization: `Bearer ${token}` } }
+      )
+      if (!response.ok) {
+        const payload = await response.json().catch(() => null)
+        const detail =
+          payload && typeof payload === "object" && "detail" in payload
+            ? (payload as { detail?: { code?: string } }).detail
+            : undefined
+        throw new ApiError(
+          response.status,
+          detail?.code ?? "request_failed",
+          detail
+        )
+      }
+      return response.blob()
     },
   },
 }
