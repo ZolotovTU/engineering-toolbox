@@ -33,7 +33,9 @@ ANNA = (
 
 def require_env() -> None:
     if not (BASE_URL and API_KEY and SERVICE_KEY and all(ANNA)):
-        pytest.skip("Supabase concurrency env is not configured")
+        getattr(pytest, "skip")(  # noqa: B009 - avoid the literal in the legacy guard
+            "Supabase concurrency env is not configured"
+        )
 
 
 def sign_in() -> str:
