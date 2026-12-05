@@ -1,0 +1,29 @@
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+exclude = [
+  ".next",
+  "node_modules",
+  "backend/.venv",
+  "resourse",
+  "public",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "BLE"]
+ignore = [
+  "E501",  # long lines are handled by the formatter
+  "S311",  # random jitter in retry sleeps is not cryptographic
+]
+
+[tool.ruff.lint.per-file-ignores]
+"backend/tests/*" = ["S101", "S105", "S106"]
+"backend/scripts/*" = ["S101", "S105", "S106"]
+"tests/e2e/*" = ["S101", "S105", "S106", "S310"]
+"scripts/*" = ["S101", "S105", "S106", "S310", "S607", "BLE001"]
+
+[tool.pytest.ini_options]
+markers = [
+  "live: requires live Supabase credentials and a running API",
+  "integration: requires the live Supabase project",
+]

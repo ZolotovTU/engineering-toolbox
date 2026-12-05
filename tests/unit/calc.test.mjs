@@ -49,4 +49,4 @@ check("E24 nearest 148 → 150", nearestE24(148) === 150, nearestE24(148))
 check("E24 nearest 4700 → 4700", nearestE24(4700) === 4700, nearestE24(4700))
 check("E24 nearest 900 → 910", nearestE24(900) === 910, nearestE24(900))
 
-process.exit(failed ? 1 : 0)
+if (failed) throw new Error(`${failed} calculator checks failed`)

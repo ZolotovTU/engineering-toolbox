@@ -31,6 +31,33 @@ shadcn/ui (Base UI, `base-mira`), Motion, GSAP, three + `@react-three/fiber`,
 - **Share-link:** `?tab=crc&input=…` восстанавливает вкладку и ввод; кнопка
   «поделиться» копирует ссылку.
 
+## Production Ready
+
+[![CI](https://github.com/ZolotovTU/engineering-toolbox/actions/workflows/ci.yml/badge.svg)](https://github.com/ZolotovTU/engineering-toolbox/actions/workflows/ci.yml)
+
+- **Production:** <https://engineering-toolbox-livid.vercel.app>
+- **GitHub:** <https://github.com/ZolotovTU/engineering-toolbox> (GitLab —
+  зеркало: <https://gitlab.com/ztu-group924042/engineering-toolbox>)
+- **Health:** `/api/health` (liveness), `/api/readyz` (Supabase readiness)
+- **Мониторинг:** UptimeRobot на `/api/readyz` (настраивается владельцем) +
+  `.github/workflows/uptime.yml`
+- **Security-аудит:** [docs/security-audit.md](docs/security-audit.md) —
+  gitleaks, pip-audit, npm audit и semgrep: 0 находок; OWASP Top 10 разобран.
+- **E2E:** [docs/e2e-report.md](docs/e2e-report.md) — три golden-сценария
+  (инструменты/share-link, форма, библиотека) + скриншоты.
+- **Runbook:** [docs/RUNBOOK.md](docs/RUNBOOK.md) — деплой, откат, логи,
+  инциденты и ротация ключей.
+- **Гейт merge:** после первого push в GitHub включается branch protection с
+  обязательным `ci-gate`; красный CI блокирует merge, деплой запускается только
+  после зелёного CI на `main`.
+- **AI-ревью:** `.github/workflows/review.yml` + `.opencode/agents/reviewer.md`;
+  комментарий агента остаётся в PR.
+
+<!-- После первого зелёного прогона: ![Зелёный CI](docs/screenshots/ci-green.png) -->
+
+Внешние шаги, которые выполняет владелец после push: branch protection,
+UptimeRobot, секреты Vercel и первый production smoke.
+
 ## Команды
 
 Все команды выполняются из этой папки:
@@ -106,18 +133,21 @@ python cli.py evals --base http://127.0.0.1:8000   # 10 кейсов в CSV
 ## Тесты
 
 ```bash
-npm run check       # lint + typecheck + unit + build — гейт перед push
-npm run test        # unit: расчёты и protobuf-векторы
-npm run test:ui     # Playwright: вкладки, форма, a11y (нужен dev-сервер)
+npm run check             # lint + typecheck + unit + build — локальный гейт
+npm run test:unit         # node:test: расчёты, CRC, Modbus, protobuf, hex, SI
+npm run test:unit:coverage
+npm run test:ui           # Playwright: вкладки, форма, a11y (нужен dev-сервер)
+cd backend && python -m pytest -q          # 120 тестов
+python -m pytest tests/e2e -q              # G1/G2 (dev-сервер)
+python scripts/run_live_e2e.py             # G3 (backend + Supabase)
 ```
 
 Подробности — `tests/README.md`.
 
-**Про CI:** GitLab требует подтверждения личности для запуска пайплайнов на
-своих раннерах, а Россия в списке поддерживаемых стран отсутствует. Поэтому
-гейт качества — `npm run check` локально плюс сборка на Vercel при каждом push:
-красный билд блокирует деплой. Конфиг GitLab CI из репозитория убран, чтобы не
-показывать заведомо красный пайплайн.
+**CI (GitHub Actions):** `ci.yml` гоняет на каждый PR lint, typecheck, unit +
+coverage, build, backend pytest + coverage, offline e2e и security-сканеры.
+Обязательная проверка branch protection — `ci-gate`. GitLab остаётся зеркалом;
+его пайплайны не запускаются (верификация личности и ограничения РФ).
 
 ## Шрифты
 
@@ -132,10 +162,18 @@ Roboto и JetBrains Mono лежат в `app/fonts/*.woff2` (latin + cyrillic),
 
 ## Деплой
 
-Репозиторий: <https://gitlab.com/ztu-group924042/engineering-toolbox>.
+GitHub: <https://github.com/ZolotovTU/engineering-toolbox> (основной).
+GitLab: <https://gitlab.com/ztu-group924042/engineering-toolbox> (зеркало).
 Production: <https://engineering-toolbox-livid.vercel.app>. Vercel: проект
 `engineering-toolbox` (team ZTU_team), root directory `./` — в этом репозитории
 корень и есть приложение.
+
+Деплой — job `deploy` в `ci.yml`: после зелёного `ci-gate` на `main` GitHub
+Actions выполняет `vercel pull → vercel build --prod → vercel deploy --prebuilt
+--prod`, затем `scripts/smoke_prod.py --production`; при падении smoke —
+`vercel rollback`. `deploy.yml` — ручной повторный деплой
+(`workflow_dispatch`). Секреты: `VERCEL_TOKEN`, `VERCEL_ORG_ID`,
+`VERCEL_PROJECT_ID`; переменная `PROD_URL`.
 
 **Важно:** адреса вида `engineering-toolbox-<hash>-ztu-team.vercel.app` —
 immutable deployment URL; после передеплоя они отдают `DEPLOYMENT_NOT_FOUND`.
@@ -143,7 +181,7 @@ immutable deployment URL; после передеплоя они отдают `D
 
 ### Vercel (основной)
 
-1. Импорт GitLab-репозитория: `vercel.com/new` → «Continue with GitLab» →
+1. Импорт GitHub-репозитория: `vercel.com/new` → «Continue with GitHub» →
    проект `engineering-toolbox` → **root directory `./`**.
 2. Переменные окружения (Project → Settings → Environment Variables):
    - фронт: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
@@ -170,6 +208,18 @@ vercel          # preview
 vercel --prod   # production
 ```
 
+### Health и мониторинг
+
+- `GET /api/health` — liveness, без авторизации.
+- `GET /api/readyz` — readiness: проверяет Supabase Auth с таймаутом 2 с.
+- `GET /api/ai/health` — диагностика AI (нужен токен).
+- Каждый ответ API содержит `X-Request-ID`; Vercel logs пишут JSON
+  `request_id / method / path / status / duration_ms` без тел и токенов.
+- UptimeRobot: HTTP-монитор на `/api/readyz`, интервал 5 минут.
+- GitHub `uptime.yml` — резервная проверка каждые 15 минут; падение присылает
+  письмо администратору репозитория.
+- `python scripts/smoke_prod.py --production` — 20+ проверок прода.
+
 ### TimeWeb Cloud (резерв для РФ)
 
 App Platform → приложение из GitLab → Framework `Next.js`, **включить SSR**,
@@ -193,7 +243,7 @@ App Platform → приложение из GitLab → Framework `Next.js`, **в�
 | Схема данных из PRD | `architecture.md`: 8 таблиц, связи, RLS, бизнес-сценарий публикации |
 | БД и доступ агента | Supabase Cloud, миграции `0001–0004`; MCP-серверы `supabase` и `supabase-admin` в `opencode.json` |
 | Auth, RLS, негативные тесты | Supabase Auth; `backend/tests/test_access_rls.py` — 8/8 на живом проекте; `scripts/check_supabase.py` — у `anon` нет доступа |
-| API по спеке через TDD | `docs/api.md` → FastAPI; 47 контрактных тестов, Swagger `/docs` |
+| API по спеке через TDD | `docs/api.md` → FastAPI; 120 контрактных тестов, Swagger `/docs` |
 | Фронт на живых данных | `/login`, `/library`, `/library/[mapId]`, `/library/assist` |
 | AI-фича | ответы по документации и справочнику с цитатами, лимит 20/час, evals 10/10 |
 
@@ -212,7 +262,7 @@ App Platform → приложение из GitLab → Framework `Next.js`, **в�
 ```bash
 # backend
 cd backend
-python -m pytest -q                                  # 47 контрактных
+python -m pytest -q                                  # 120 контрактных
 python -m pytest -m integration tests/test_access_rls.py -q   # 8 RLS
 python scripts/check_supabase.py                     # схема и права anon
 python scripts/smoke_api.py                          # сквозной сценарий

@@ -1,0 +1,14 @@
+# Sensitive paths need the owner's eyes.
+/.github/ @ZolotovTU
+/.opencode/ @ZolotovTU
+/opencode.json @ZolotovTU
+/backend/ @ZolotovTU
+/backend/tests/ @ZolotovTU
+/tests/ @ZolotovTU
+/scripts/ @ZolotovTU
+/package.json @ZolotovTU
+/package-lock.json @ZolotovTU
+/pyproject.toml @ZolotovTU
+/requirements*.txt @ZolotovTU
+/next.config.ts @ZolotovTU
+/SECURITY.md @ZolotovTU

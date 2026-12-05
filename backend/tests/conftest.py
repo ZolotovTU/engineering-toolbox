@@ -2,10 +2,10 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
+import main as app_module  # noqa: E402
 import pytest
 from fastapi.testclient import TestClient
 
-import main as app_module  # noqa: E402
 from tests.fakes import (  # noqa: E402
     ANNA_ID,
     FakeAuthClient,

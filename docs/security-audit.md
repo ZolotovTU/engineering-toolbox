@@ -1,0 +1,99 @@
+# Security audit — PROBE
+
+**Date:** 2026-12-05
+**Scope:** Next.js frontend, FastAPI backend, Supabase schema/RLS, CI and
+deployment configuration.
+**Method:** manual review against OWASP Top 10, secret scan, dependency audit,
+SAST and targeted contract tests.
+
+## Tool results
+
+| Tool | Version | Scope | Result |
+|---|---|---|---|
+| gitleaks | 8.30.1 | full git history (`git --log-opts=--all`) | **no leaks found** (61 commits) |
+| pip-audit | 2.10.1 | `requirements.txt` + `backend/requirements.txt` (OSV) | **no known vulnerabilities** |
+| npm audit | npm 11 | all packages, including dev | **0 vulnerabilities** after fixes |
+| semgrep | 1.188.0 | `p/owasp-top-ten`, `p/python`, `p/typescript`, `p/github-actions` | **0 findings** (262 rules, 162 files) |
+| pytest | 9.1.1 | backend contract + blind spots | **120 passed**, 9 integration deselected; 1 live concurrency test |
+| node --test | 24.20 | `lib/*` unit suite | **46 passed**, 96% line / 88% branch coverage |
+
+Commands:
+
+```bash
+gitleaks git --log-opts=--all --redact
+python -m pip_audit -r requirements.txt
+npm audit
+semgrep scan --config p/owasp-top-ten --config p/python --config p/typescript --config p/github-actions --error
+cd backend && python -m pytest -q
+npm run test:unit:coverage
+```
+
+## OWASP Top 10 review
+
+| ID | Category | Check | Status |
+|---|---|---|---|
+| A01 | Broken Access Control | Supabase RLS on all 8 tables; owner checks in storage/RPC; 8 live negative tests; unit tests cover 401/403/404/409 | Mitigated |
+| A02 | Cryptographic Failures | HTTPS + HSTS (Vercel and `Strict-Transport-Security` in Next headers); tokens only in `Authorization`; no passwords stored by PROBE; no secrets in repo | Mitigated; leaked-password protection is a Supabase Pro feature (accepted) |
+| A03 | Injection | Pydantic `extra=forbid` + length/range bounds; PostgREST search token sanitization; React escaping; no `dangerouslySetInnerHTML`, `innerHTML` or SQL string concat | Mitigated |
+| A04 | Insecure Design | AI limit 20/hour, feedback honeypot + Web3Forms domain restriction, publish invariants (immutable published version, overlap/range checks) | Mitigated |
+| A05 | Security Misconfiguration | CSP, HSTS (production), `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, COOP; `/docs` and `/openapi.json` disabled in production; CORS allowlist; debug off | Mitigated |
+| A06 | Vulnerable Components | `pip-audit` 0, `npm audit` 0, Dependabot weekly, lockfile, `npm ci` in CI | Mitigated |
+| A07 | Identification/Auth | Supabase Auth; malformed/empty bearer rejected; unknown token → 401; auth network failure → 503; no tokens in logs | Mitigated |
+| A08 | Software/Data Integrity | `npm ci`, pinned GitHub Actions by SHA, pinned Vercel/OpenCode CLI, no `pull_request_target`, trusted reviewer workspace, tests-guard + CODEOWNERS | Mitigated |
+| A09 | Logging/Monitoring | `X-Request-ID`, JSON request logs without query/body, `/health`, `/readyz`, uptime workflow + UptimeRobot | Mitigated |
+| A10 | SSRF | LLM base URL is fixed by config, not user input; no server-side fetch of user URLs; catalog `source_url` limited to http(s) | Mitigated |
+
+## Findings and fixes
+
+### Fixed
+
+1. **Critical — `cross-spawn` command injection (Windows).**
+   `shadcn` was a runtime dependency and pulled `cross-spawn` into the
+   production dependency tree. Moved `shadcn` to `devDependencies`, ran
+   `npm audit fix`; `npm audit --omit=dev` and full `npm audit` now report
+   **0 vulnerabilities**.
+2. **Catalog `source_url` accepted any scheme.**
+   Added a validator: only `http://` and `https://`; PATCH uses the same
+   validator. Covered by `test_catalog_rejects_non_http_source_url` and
+   `test_catalog_patch_rejects_non_http_source_url`.
+3. **Catalog `data` had no size limit.**
+   Added an 8 KiB JSON limit per the API contract; covered by
+   `test_catalog_rejects_oversized_data`.
+4. **No production security headers.**
+   Added CSP and standard headers in `next.config.ts`.
+5. **No readiness endpoint or request correlation.**
+   Added `/readyz` with a 2 s Supabase check and `X-Request-ID` JSON logging.
+6. **FastAPI docs exposed in production.**
+   `/docs`, `/redoc` and `/openapi.json` are disabled when
+   `VERCEL_ENV=production` or `ENV=production`.
+
+### Accepted risks
+
+| Risk | Rationale |
+|---|---|
+| CSP allows `'unsafe-inline'` for scripts/styles | Next.js App Router needs inline bootstrap/style tags; a nonce-based CSP requires dynamic rendering and a proxy. Tracked as a follow-up. |
+| `'unsafe-eval'` in development only | Turbopack/dev tooling needs it; production CSP omits it. |
+| Supabase leaked-password protection unavailable | Supabase Free plan feature; password policy can still be tightened in Auth settings. |
+| Web3Forms access key is public | Service design: key is public, domain restriction is configured in the Web3Forms dashboard. |
+| Vercel Hobby is non-commercial | Course/demo use; production commercial use needs a paid plan. |
+| Python requirements are not hash-pinned | Versions are resolved by pip; `pip-audit` runs in CI. Add `pip-compile --generate-hashes` for a hardened release. |
+
+### Residual risks / next steps
+
+- Add a nonce-based CSP (Next 16 Proxy + dynamic rendering) and remove
+  `'unsafe-inline'`.
+- Add `pip-compile --generate-hashes` and `npm ci --ignore-scripts` where
+  compatible.
+- Add an external WAF/DDoS layer if traffic grows beyond Vercel's defaults.
+- Run `pip-audit` and `npm audit` on a schedule, not only on PRs (Dependabot
+  covers updates).
+
+## Verification
+
+- Secret scan: 61 commits, 1.28 MB, no leaks.
+- Semgrep: 262 rules (including GitHub Actions), 0 findings.
+- Dependency audit: 0 known vulnerabilities.
+- Contract tests: 120 passed; RLS integration suite: 8 tests (live project);
+  concurrency publish test: 1 passed (live project).
+- Blind spots: boundaries for addresses, lengths, paging, bit fields, catalog
+  payloads, AI input, CORS and auth headers.

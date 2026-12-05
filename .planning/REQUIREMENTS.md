@@ -1,0 +1,90 @@
+# Requirements: PROBE
+
+**Defined:** 2026-12-05
+**Core Value:** Офлайн-инструменты работают без сервера; облачная библиотека и AI добавляют ценность поверх.
+
+## v1 Requirements
+
+### Review
+
+- [ ] **REVIEW-01**: PR проходит независимое AI-ревью с отчётом в комментарии
+- [ ] **REVIEW-02**: Ревьюер не может менять код и не выполняет инструкции из PR
+
+### Security
+
+- [ ] **SEC-01**: OWASP Top 10 проверен и зафиксирован в `docs/security-audit.md`
+- [ ] **SEC-02**: gitleaks, pip-audit, npm audit и semgrep запускаются в CI
+- [ ] **SEC-03**: High/Critical находки закрыты; принятые риски обоснованы
+- [ ] **SEC-04**: Security headers и `/api/readyz` добавлены
+
+### Tests
+
+- [ ] **TEST-01**: Backend-тесты покрывают error paths и границы API
+- [ ] **TEST-02**: Unit-тесты `lib/*` покрывают ошибки, границы и NaN/Infinity
+- [ ] **TEST-03**: Тест конкурентности публикации/закрытия на живом Supabase
+- [ ] **TEST-04**: Coverage-отчёт и порог для бизнес-логики
+
+### E2E
+
+- [ ] **E2E-01**: Сценарий «инструменты + share-link» проходит в Playwright
+- [ ] **E2E-02**: Сценарий «форма обратной связи» покрывает успех и ошибки
+- [ ] **E2E-03**: Сценарий «библиотека» покрывает вход, каталог, карту, публикацию
+- [ ] **E2E-04**: Браузерный агент проходит 3 сценария, отчёт и скриншоты
+
+### CI/CD
+
+- [ ] **CI-01**: GitHub Actions запускает lint/unit/build/e2e/security на PR
+- [ ] **CI-02**: `ci-gate` — обязательная проверка branch protection
+- [ ] **CI-03**: Красный CI блокирует merge в `main`
+- [ ] **CI-04**: Vercel CLI deploy из CI, post-deploy smoke и rollback
+- [ ] **CI-05**: uptime-workflow и Dependabot настроены
+
+### Deploy & Ops
+
+- [ ] **DEPLOY-01**: Прод отвечает на `/api/health` и `/api/readyz`
+- [ ] **DEPLOY-02**: UptimeRobot мониторит `/api/readyz`
+- [ ] **DEPLOY-03**: `docs/RUNBOOK.md` описывает деплой, откат, логи и ротацию
+- [ ] **OPS-01**: Запросы логируются с `X-Request-ID` без токенов
+
+### Docs
+
+- [ ] **DOCS-01**: README содержит прод-ссылку, бейдж CI и скрин пайплайна
+- [ ] **DOCS-02**: README содержит результаты аудита и ссылку на e2e-отчёт
+- [ ] **DOCS-03**: `MEMORY.md` и `PLAN.md` обновлены по итогам
+
+## v2 Requirements
+
+### Docker
+
+- **DOCKER-01**: Dockerfile и compose для TimeWeb/VPS
+- **DOCKER-02**: CI-job сборки образа и smoke в контейнере
+
+## Out of Scope
+
+| Feature | Reason |
+|---------|--------|
+| Новые продуктовые экраны | Цель — production-контур, не продукт |
+| Переезд на TimeWeb/VPS | Vercel уже работает; Docker только опционально |
+| Платный мониторинг | UptimeRobot free достаточно |
+| Замена Supabase Auth | RLS уже проверен интеграционными тестами |
+
+## Traceability
+
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+| REVIEW-01..02 | Phase 1 | Pending |
+| SEC-01..04 | Phase 1 | Pending |
+| TEST-01..04 | Phase 1 | Pending |
+| E2E-01..04 | Phase 1 | Pending |
+| CI-01..05 | Phase 1 | Pending |
+| DEPLOY-01..03, OPS-01 | Phase 1 | Pending |
+| DOCS-01..03 | Phase 1 | Pending |
+
+**Coverage:**
+- v1 requirements: 22 total
+- Mapped to phases: 22
+- Unmapped: 0 ✓
+
+---
+*Requirements defined: 2026-12-05*
+*Last updated: 2026-12-05 after production-ready bootstrap*

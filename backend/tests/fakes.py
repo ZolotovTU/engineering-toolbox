@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import copy
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from deps import (
@@ -26,7 +26,7 @@ BORIS = CurrentUser(id=BORIS_ID, email="boris@example.test")
 
 
 def now() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 class FakeAuthClient:
@@ -165,9 +165,7 @@ class FakeRegisterStore:
                 continue
             if item["status"] != "draft":
                 raise ConflictError("version_immutable")
-            item["registers"] = [
-                {**register, "id": str(uuid.uuid4())} for register in registers
-            ]
+            item["registers"] = [{**register, "id": str(uuid.uuid4())} for register in registers]
             return {
                 "version": version,
                 "status": item["status"],
@@ -257,9 +255,7 @@ class FakeCatalogStore:
 
     def list_items(self, filters: dict[str, Any], limit: int, offset: int) -> Page:
         # RLS: regular users see only published rows, editors also see drafts.
-        rows = [
-            item for item in self.items.values() if item["published"] or self.editor
-        ]
+        rows = [item for item in self.items.values() if item["published"] or self.editor]
         kind = filters.get("kind")
         if kind:
             rows = [item for item in rows if item["kind"] == kind]

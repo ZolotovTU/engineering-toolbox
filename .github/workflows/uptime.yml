@@ -1,0 +1,19 @@
+name: Uptime
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  check:
+    if: vars.PROD_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Readiness
+        run: curl -fsS --max-time 10 --retry 2 "${{ vars.PROD_URL }}/api/readyz"
+      - name: Landing page
+        run: curl -fsS --max-time 10 "${{ vars.PROD_URL }}/" > /dev/null

@@ -301,6 +301,24 @@
   preview и production); локально — `http://127.0.0.1:8000`. Осталось:
   env-переменные в Vercel и merge/push `beckend` в `main`.
 
+- 2026-12-05: **Production Ready: QA/CI/CD/security contour.** Ветка
+  `feature/production-ready` от `origin/main`. Собраны: 120 backend-тестов
+  (error paths, границы, CORS, request id, readyz), 46 unit-тестов
+  (`node:test`, coverage 96% lines), 3 e2e-сценария (tools/share-link,
+  feedback, live library), `docs/security-audit.md` (gitleaks/pip-audit/
+  npm audit/semgrep — 0), `docs/e2e-report.md`, `docs/RUNBOOK.md`,
+  `.github/workflows/{ci,review,deploy,uptime}.yml`. Security: CSP и заголовки
+  в `next.config.ts`, `/readyz`, `X-Request-ID`-логи, отключение `/docs` в
+  production, валидация `source_url`/`data`, `shadcn` перенесён в
+  devDependencies (устранён critical cross-spawn). GSD: `.planning/` с
+  PROJECT/REQUIREMENTS/ROADMAP/STATE и 4 планами фазы `PROBE-01`.
+  Локально: `npm run check` зелёный, backend pytest 120, e2e 2+1, smoke 19/19.
+- 2026-12-05: **GitHub — витрина CI/PR, GitLab — зеркало.** Репозиторий
+  `ZolotovTU/engineering-toolbox` (public). `origin` → GitHub, `gitlab` →
+  GitLab. Branch protection: required `ci-gate`. Vercel deploy — CLI из
+  GitHub Actions после зелёного CI. Секреты: `POLZA_API_KEY`, `VERCEL_*`,
+  `E2E_USER_*`; `PROD_URL` — переменная.
+
 ## Решения и причины
 
 - **Смена стека** (решение пользователя): со ванильного HTML по `file://` на
@@ -495,8 +513,19 @@ DC 88 53` OK; `01 03 00 00 00 02 C4 0C` — намеренно BAD.
 
 ## Известные ограничения
 
-- Git-remote настроен (`origin` → GitLab); push из агента заблокирован правами —
-  отправка коммитов выполняется вручную.
+- GitHub-репозиторий и `gh auth login` требуют действий владельца; push из
+  агента может быть заблокирован правами.
+- Vercel CLI deploy требует `VERCEL_TOKEN`, `VERCEL_ORG_ID`,
+  `VERCEL_PROJECT_ID` в GitHub Secrets; GitLab-автодеплой в Vercel нужно
+  отключить.
+- Live e2e библиотеки (`E2E_USER_EMAIL`/`E2E_USER_PASSWORD`) не входит в
+  PR-CI: нужен живой Supabase и API. Он запускается вручную или post-deploy.
+- `pip-audit` локально может падать по таймауту PyPI из РФ; в GitHub Actions
+  сеть доступна. В CI стоит `--timeout 60`.
+- CSP использует `'unsafe-inline'` для Next bootstrap; nonce-based CSP — backlog.
+- Git-remote настроен (`origin` → GitLab до переезда); после переезда
+  `origin` → GitHub, `gitlab` → GitLab. Push из агента может быть заблокирован
+  правами — отправка коммитов выполняется вручную.
 - Форма `/feedback` зависит от Web3Forms: при недоступности сервиса показывается
   ошибка, текст сохраняется. Ключ публичный, домен ограничивается в панели.
 - Пустой файл `{` в корне `engineering-toolbox/` — артефакт сессии;

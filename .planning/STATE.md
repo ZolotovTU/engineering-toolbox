@@ -1,0 +1,78 @@
+---
+gsd_state_version: '1.0'
+status: verifying
+progress:
+  total_phases: 1
+  completed_phases: 0
+  total_plans: 4
+  completed_plans: 4
+  percent: 100
+---
+
+# Project State
+
+## Project Reference
+
+See: .planning/PROJECT.md (updated 2026-12-05)
+
+**Core value:** Офлайн-инструменты работают без сервера; облачная библиотека и AI добавляют ценность поверх.
+**Current focus:** Phase 1 — Production Ready
+
+## Current Position
+
+Phase: 1 of 1 (Production Ready)
+Plan: 4 of 4 in current phase
+Status: Verification — human_needed
+Last activity: 2026-12-05 — all four plans executed; local checks green
+
+Progress: [██████████] 100%
+
+## Performance Metrics
+
+**Velocity:**
+- Total plans completed: 4
+- Average duration: —
+- Total execution time: 0 hours
+
+**By Phase:**
+
+| Phase | Plans | Total | Avg/Plan |
+|-------|-------|-------|----------|
+| 1. Production Ready | 4 | 0 | — |
+
+**Recent Trend:**
+- Last 5 plans: —
+- Trend: Stable
+
+## Accumulated Context
+
+### Decisions
+
+- Phase 1: GitHub public — CI/PR-витрина, GitLab — зеркало.
+- Phase 1: Vercel CLI deploy из GitHub Actions.
+- Phase 1: OpenCode + polza для AI-ревью.
+- Phase 1: Playwright Python + pytest для e2e.
+- Phase 1: UptimeRobot free + `/api/readyz`.
+
+### Pending Todos
+
+None yet.
+
+### Blockers/Concerns
+
+- Нужны GitHub Secrets: `POLZA_API_KEY`, `VERCEL_TOKEN`, `VERCEL_ORG_ID`,
+  `VERCEL_PROJECT_ID`, `E2E_USER_EMAIL`, `E2E_USER_PASSWORD`.
+- Нужен UptimeRobot-монитор на `/api/readyz`.
+
+## Deferred Items
+
+| Category | Item | Status | Deferred At | Milestone |
+|----------|------|--------|-------------|-----------|
+| Docker | Dockerfile/compose для TimeWeb/VPS | Deferred | 2026-12-05 | v2 |
+| Monitoring | Платный APM/Sentry | Deferred | 2026-12-05 | v2 |
+
+## Session Continuity
+
+Last session: 2026-12-05
+Stopped at: bootstrap planning artifacts
+Resume file: None

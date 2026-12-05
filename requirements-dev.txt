@@ -1,0 +1,6 @@
+# Development and CI-only tools (not deployed to Vercel).
+pytest-cov==7.1.0
+ruff==0.17.0
+pip-audit==2.10.1
+playwright==1.63.0
+pyyaml==6.0.2

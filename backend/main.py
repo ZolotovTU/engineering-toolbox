@@ -4,17 +4,15 @@ from __future__ import annotations
 
 import json
 import logging
+import math
+import os
 import re
 import time
 import uuid
 from typing import Annotated, Any, Literal, NoReturn
 from uuid import UUID
 
-from fastapi import Depends, FastAPI, Header, HTTPException, Query, Response, status
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import PlainTextResponse
-from pydantic import BaseModel, ConfigDict, Field, model_validator
-
+import httpx
 from deps import (
     AuthClient,
     AuthError,
@@ -31,9 +29,22 @@ from deps import (
     ProfileStore,
     RagStore,
     RegisterStore,
-    StoreError,
 )
+from fastapi import (
+    Depends,
+    FastAPI,
+    Header,
+    HTTPException,
+    Query,
+    Request,
+    Response,
+    status,
+)
+from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse, PlainTextResponse
 from llm import LlmClient, PolzaLlmClient
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 from settings import Settings
 from supabase_clients import (
     SupabaseAuthClient,
@@ -44,8 +55,87 @@ from supabase_clients import (
     SupabaseRegisterStore,
 )
 
-app = FastAPI(title="PROBE API", version="0.1.0")
+
+def _is_production() -> bool:
+    return os.environ.get("VERCEL_ENV", "").strip().lower() == "production" or (
+        os.environ.get("ENV", "").strip().lower() == "production"
+    )
+
+
+PRODUCTION = _is_production()
+
+app = FastAPI(
+    title="PROBE API",
+    version="0.1.0",
+    docs_url=None if PRODUCTION else "/docs",
+    redoc_url=None if PRODUCTION else "/redoc",
+    openapi_url=None if PRODUCTION else "/openapi.json",
+)
 logger = logging.getLogger("probe.api")
+
+_REQUEST_ID_RE = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
+_READYZ_CACHE: dict[str, Any] = {"at": 0.0, "status": 503, "payload": {}}
+_READYZ_TTL_SECONDS = 10
+
+
+@app.middleware("http")
+async def request_context(request: Request, call_next):
+    incoming = request.headers.get("x-request-id", "")
+    request_id = incoming if _REQUEST_ID_RE.fullmatch(incoming) else uuid.uuid4().hex
+    request.state.request_id = request_id
+    started = time.perf_counter()
+    response = await call_next(request)
+    duration_ms = round((time.perf_counter() - started) * 1000, 2)
+    response.headers["X-Request-ID"] = request_id
+    logger.info(
+        json.dumps(
+            {
+                "request_id": request_id,
+                "method": request.method,
+                "path": request.url.path,
+                "status": response.status_code,
+                "duration_ms": duration_ms,
+            },
+            ensure_ascii=False,
+        )
+    )
+    return response
+
+
+def _json_safe(value: Any) -> Any:
+    """Make validation errors JSON-serializable (NaN, ValueError, etc.)."""
+    if isinstance(value, float) and not math.isfinite(value):
+        return str(value)
+    if isinstance(value, dict):
+        return {key: _json_safe(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_json_safe(item) for item in value]
+    if not isinstance(value, (str, int, float, bool, type(None))):
+        return str(value)
+    return value
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_exception_handler(
+    request: Request, exc: RequestValidationError
+) -> JSONResponse:
+    request_id = getattr(request.state, "request_id", None) or uuid.uuid4().hex
+    return JSONResponse(
+        {"detail": _json_safe(exc.errors())},
+        status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+        headers={"X-Request-ID": request_id},
+    )
+
+
+@app.exception_handler(Exception)
+async def unhandled_exception(request: Request, exc: Exception) -> JSONResponse:
+    request_id = getattr(request.state, "request_id", None) or uuid.uuid4().hex
+    logger.exception("unhandled request error (request_id=%s)", request_id)
+    return JSONResponse(
+        {"detail": {"code": "internal_error"}},
+        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        headers={"X-Request-ID": request_id},
+    )
 
 
 def get_settings() -> Settings:
@@ -218,7 +308,7 @@ class RegisterIn(BaseModel):
     bit_length: int | None = Field(default=None, ge=1, le=16)
 
     @model_validator(mode="after")
-    def check_shape(self) -> "RegisterIn":
+    def check_shape(self) -> RegisterIn:
         if self.scale == 0:
             raise ValueError("scale must not be zero")
         is_bit = self.data_type == "bit"
@@ -239,6 +329,29 @@ class RegistersIn(BaseModel):
     registers: list[RegisterIn] = Field(max_length=2000)
 
 
+def _has_non_finite(value: Any) -> bool:
+    if isinstance(value, float):
+        return not math.isfinite(value)
+    if isinstance(value, dict):
+        return any(_has_non_finite(item) for item in value.values())
+    if isinstance(value, list):
+        return any(_has_non_finite(item) for item in value)
+    return False
+
+
+def validate_catalog_payload(values: dict[str, Any]) -> dict[str, Any]:
+    """Enforce the catalog contract: http(s) source and bounded JSON data."""
+    source_url = values.get("source_url")
+    if source_url is not None and not source_url.startswith(("http://", "https://")):
+        raise ValueError("source_url must use http or https")
+    data = values.get("data")
+    if data is not None and _has_non_finite(data):
+        raise ValueError("data must not contain NaN or Infinity")
+    if data is not None and len(json.dumps(data, ensure_ascii=False).encode("utf-8")) > 8192:
+        raise ValueError("data must not exceed 8 KiB")
+    return values
+
+
 class CatalogItemIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -247,9 +360,14 @@ class CatalogItemIn(BaseModel):
     title: str = Field(min_length=1, max_length=160)
     summary: str = Field(min_length=1, max_length=2000)
     data: dict[str, Any] = Field(default_factory=dict)
-    tags: list[str] = Field(default_factory=list)
-    source_url: str | None = None
+    tags: list[Annotated[str, Field(max_length=64)]] = Field(default_factory=list, max_length=50)
+    source_url: str | None = Field(default=None, max_length=2048)
     published: bool = False
+
+    @model_validator(mode="after")
+    def check_catalog_payload(self) -> CatalogItemIn:
+        validate_catalog_payload(self.model_dump())
+        return self
 
 
 class CatalogItemPatch(BaseModel):
@@ -258,9 +376,14 @@ class CatalogItemPatch(BaseModel):
     title: str | None = Field(default=None, min_length=1, max_length=160)
     summary: str | None = Field(default=None, min_length=1, max_length=2000)
     data: dict[str, Any] | None = None
-    tags: list[str] | None = None
-    source_url: str | None = None
+    tags: list[Annotated[str, Field(max_length=64)]] | None = Field(default=None, max_length=50)
+    source_url: str | None = Field(default=None, max_length=2048)
     published: bool | None = None
+
+    @model_validator(mode="after")
+    def check_catalog_payload(self) -> CatalogItemPatch:
+        validate_catalog_payload(self.model_dump(exclude_unset=True))
+        return self
 
 
 class AssistFilters(BaseModel):
@@ -286,6 +409,52 @@ class AssistRequest(BaseModel):
 @app.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+@app.get("/readyz")
+def readyz(
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> JSONResponse:
+    """Readiness for the platform/monitor: are the critical dependencies reachable?"""
+    cached_at = float(_READYZ_CACHE.get("at", 0.0))
+    if time.monotonic() - cached_at < _READYZ_TTL_SECONDS:
+        return JSONResponse(_READYZ_CACHE["payload"], status_code=int(_READYZ_CACHE["status"]))
+
+    checks: dict[str, str] = {
+        "supabase": "not_configured",
+        "postgrest": "not_configured",
+    }
+    code = status.HTTP_503_SERVICE_UNAVAILABLE
+    if settings.supabase_url and settings.supabase_publishable_key:
+        base = settings.supabase_url.rstrip("/")
+        headers = {"apikey": settings.supabase_publishable_key}
+        for name, url in (
+            ("supabase", f"{base}/auth/v1/health"),
+            ("postgrest", f"{base}/rest/v1/"),
+        ):
+            try:
+                response = httpx.get(url, headers=headers, timeout=2.0)
+            except (httpx.HTTPError, httpx.InvalidURL):
+                checks[name] = "unreachable"
+                continue
+            if response.status_code == status.HTTP_200_OK:
+                checks[name] = "ok"
+            elif response.status_code in {
+                status.HTTP_401_UNAUTHORIZED,
+                status.HTTP_403_FORBIDDEN,
+            }:
+                checks[name] = "config_error"
+            else:
+                checks[name] = f"http_{response.status_code}"
+        if all(value == "ok" for value in checks.values()):
+            code = status.HTTP_200_OK
+
+    payload = {
+        "status": "ok" if code == status.HTTP_200_OK else "degraded",
+        "checks": checks,
+    }
+    _READYZ_CACHE.update(at=time.monotonic(), status=code, payload=payload)
+    return JSONResponse(payload, status_code=code)
 
 
 @app.get("/me")
@@ -515,7 +684,9 @@ def publish_version(
     if outcome.status == "overlap":
         error(status.HTTP_409_CONFLICT, "overlap", conflicts=outcome.conflicts or [])
     if outcome.status == "out_of_range":
-        error(status.HTTP_422_UNPROCESSABLE_CONTENT, "address_out_of_range", address=outcome.address)
+        error(
+            status.HTTP_422_UNPROCESSABLE_CONTENT, "address_out_of_range", address=outcome.address
+        )
     unauthorized()
 
 
@@ -779,10 +950,7 @@ def _catalog_fragment(item: dict[str, Any]) -> dict[str, Any]:
         raw_values = [float(value) for value in data["values"]]
         scale = 100 if max(raw_values) >= 100 else 10
         normalized = [value / scale for value in raw_values]
-        parts.append(
-            "Номиналы (×10^n): "
-            + ", ".join(f"{value:g}" for value in normalized)
-        )
+        parts.append("Номиналы (×10^n): " + ", ".join(f"{value:g}" for value in normalized))
     if item.get("kind") == "wire":
         parts.append(
             "Допустимый ток в справочнике не хранится: он зависит от изоляции, "
@@ -813,7 +981,7 @@ def _log_qa(rag: RagStore, payload: dict[str, Any]) -> None:
     try:
         rag.log_run(payload)
     except Exception:  # noqa: BLE001 - logging must not break the answer
-        pass
+        logger.debug("qa run log failed", exc_info=True)
 
 
 @app.post("/assist")
@@ -945,12 +1113,9 @@ def assist(
     )
     if not invalid:
         cited_text = " ".join(
-            str(by_id[chunk_id].get("content") or "").lower()
-            for chunk_id in citation_ids
+            str(by_id[chunk_id].get("content") or "").lower() for chunk_id in citation_ids
         )
-        invalid = any(
-            not _number_matches(fact, cited_text) for fact in _facts(answer_text)
-        )
+        invalid = any(not _number_matches(fact, cited_text) for fact in _facts(answer_text))
 
     if invalid:
         log("invalid_output", None)

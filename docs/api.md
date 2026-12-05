@@ -4,7 +4,7 @@
 `architecture.md`, бизнес-сценарий — раздел 5 там же.
 
 - Базовый URL локально: `http://127.0.0.1:8000`
-- Все маршруты, кроме `GET /health`, требуют сессию Supabase Auth:
+- Все маршруты, кроме `GET /health` и `GET /readyz`, требуют сессию Supabase Auth:
 
 | Заголовок | Значение |
 | --- | --- |
@@ -27,6 +27,7 @@
 | 409 | `already_published`, `empty_map`, `overlap`, `version_conflict`, `catalog_item_exists`, `map_has_published_version` | конфликт состояния |
 | 422 | `address_out_of_range`, `embedding_model_mismatch`, `invalid_map`, `validation_error`, `live_mode_unavailable` | невалидные данные |
 | 429 | `rate_limited` | превышен лимит AI-запросов |
+| 500 | `internal_error` | необработанная ошибка; тело без деталей, `X-Request-ID` в заголовке |
 | 503 | `ai_unavailable`, `ai_invalid_output`, `auth_unavailable` | внешний сервис недоступен или ответ не подтверждён |
 
 Чужой объект всегда отдаёт `404`, а не `403`: существование чужих данных не
@@ -36,7 +37,26 @@
 
 ## `GET /health`
 
-Без авторизации. `200 {"status": "ok"}`.
+Без авторизации. `200 {"status": "ok"}`. Liveness: процесс отвечает.
+
+## `GET /readyz`
+
+Без авторизации. Readiness для платформы и монитора: проверяет Supabase Auth
+и PostgREST (таймаут 2 с). Не раскрывает URL и ключи.
+
+```json
+{ "status": "ok", "checks": { "supabase": "ok", "postgrest": "ok" } }
+```
+
+- `200` — обе зависимости доступны (Auth и PostgREST);
+- `503` — `{"status":"degraded","checks":{"supabase"|"postgrest":
+  "not_configured" | "unreachable" | "config_error" | "http_N"}}`.
+- Результат кэшируется на 10 секунд, чтобы монитор не создавал запрос на
+  каждый вызов.
+
+Middleware добавляет `X-Request-ID` к обычным ответам и к обработанным 500;
+значение из запроса принимается только если совпадает с
+`[A-Za-z0-9._-]{1,64}`. CORS-preflight может не содержать заголовок.
 
 ## `GET /me`
 
@@ -90,8 +110,9 @@
 
 `201` — созданная запись. Тело: `kind`, `code`, `title`, `summary`, `data`,
 `tags`, `source_url`, `published`. Проверки: `code` уникален в пределах
-`kind` (409 `catalog_item_exists`), `source_url`
-только `http(s)`, `data` — объект ≤8 КБ.
+`kind` (409 `catalog_item_exists`), `source_url` только `http(s)` и ≤2048
+символов, `data` — объект ≤8 КБ UTF-8, `tags` — ≤50 строк по ≤64 символа.
+Неверные значения → `422` (стандартный Pydantic-конверт).
 
 ### `PATCH /catalog/{id}` — `editor`, `admin`
 

@@ -13,9 +13,7 @@ MAP_BODY = {
 
 
 def create_map(api, headers, **overrides):
-    response = api.client.post(
-        "/register-maps", json={**MAP_BODY, **overrides}, headers=headers
-    )
+    response = api.client.post("/register-maps", json={**MAP_BODY, **overrides}, headers=headers)
     assert response.status_code == 201, response.text
     return response.json()
 
