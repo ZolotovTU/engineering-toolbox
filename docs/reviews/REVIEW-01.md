@@ -1,0 +1,79 @@
+# Independent AI review — production-ready branch
+
+**Models:** QA — Claude Haiku 5.5 (`anthropic/claude-haiku-5.5`); code review —
+GLM-5.4 (`z-ai/glm-5.4`) via polza.ai.
+**Agents:** `.opencode/agents/reviewer-haiku.md` and
+`.opencode/agents/reviewer-glm.md` (read-only: only `pr.diff` and `stat.txt`;
+shell, edit, webfetch, subagent and all other reads denied).
+**Date:** 2026-12-05
+**Scope:** full branch diff against `origin/main` (86 files).
+
+Two independent reviewers run in parallel. The review was repeated while the
+branch was being fixed; findings were either fixed or explicitly accepted by
+the owner. A DeepSeek V4.1 Flash pass was also used during development.
+
+## Findings caught and fixed
+
+| Severity | Finding | Fix |
+|---|---|---|
+| blocker | Review workflow executed PR-controlled `opencode.json`/agent with `POLZA_API_KEY` | Reviewer now runs in `/tmp/review` with a trusted config from the workflow; PR config is never loaded; only `pr.diff`/`stat.txt` are readable |
+| blocker | `npm install -g @opencode/cli` ran in the untrusted checkout (`.npmrc` attack) | Install from `/tmp` with `npm_config_userconfig=/dev/null`, pinned `@opencode/cli@2.4.5`; the package postinstall runs only in the trusted directory |
+| blocker | `pytest --tracing` without `pytest-playwright` | Removed `--tracing`; e2e uses the existing sync fixtures |
+| blocker | `pip-audit --no-deps --disable-pip` fails on unpinned requirements | Audit resolves both root and backend requirements against OSV |
+| major | `npm run test:unit:coverage | tee` hid unit failures | `set -o pipefail` added |
+| major | Coverage had no threshold | `--test-coverage-lines=90 --test-coverage-branches=80` |
+| major | `vercel@latest` installed with production secrets in job env | Pinned `vercel@68.6.0`; secrets moved to step env; `--ignore-scripts` |
+| major | Rollback ran even when deploy never started | `if: failure() && steps.deploy.outcome == 'success'` |
+| major | e2e could be green with zero tests | `E2E_REQUIRED=1` fails instead of skipping; CI greps `N passed` |
+| major | tests-guard missed `pytest.skip`, config thresholds, pyproject | Regex and config checks expanded; `pyproject.toml` added to CODEOWNERS |
+| major | `git fetch --depth=1` after a full checkout breaks merge-base | Depth removed |
+| major | `data` accepted NaN/Infinity and broke 422 serialization | Recursive non-finite validation + JSON-safe validation handler |
+| major | Raw LLM output could be a prompt-injection vector | Reviewer prompt treats PR text as data; permissions deny tools; output is advisory |
+| minor | `/readyz` 500 on invalid URL, no cache, Auth only | Catches `InvalidURL`, caches 10 s, checks Auth + PostgREST |
+| minor | e2e cleanup KeyError without `E2E_SUPABASE_URL` | Guard requires both values |
+| minor | CSP allowed unused `polza.ai` and Vercel analytics origins | Removed; only used origins remain |
+| minor | `source_url`/`tags` unbounded | 2048 chars / 50 tags × 64 chars |
+| minor | `PyYAML` undeclared | Added to `requirements-dev.txt` |
+| minor | `opencode.json` lost Supabase MCP servers | MCP block restored |
+| nit | `integration` marker unregistered | Added to pytest markers |
+| nit | stale numbers/claims in docs | Updated to actual test counts and deploy model |
+
+## Second pass (after the first green CI run)
+
+Both reviewers returned `REQUEST_CHANGES` again. Findings that were real
+regressions or tautological tests were fixed; the rest are recorded as accepted
+advisories.
+
+| Severity | Finding | Resolution |
+|---|---|---|
+| high | `_json_safe` stringified pydantic `loc`, breaking the 422 envelope (`loc` must be `["body","title"]`) | `tuple` → list before the catch-all; `input`/`url` stripped only at the top level; contract test added |
+| high | share-link e2e read `page.url`, so it passed even with a broken share button | The test now edits the input, reads `navigator.clipboard`, parses `tab`/`input` with `parse_qs`, and restores the copied link |
+| high | live e2e exited 0 when credentials or API were absent | `run_live_e2e.py` sets `E2E_REQUIRED=1` and exits non-zero with a clear message |
+| high | CI e2e relied on a `passed` grep only | `E2E_REQUIRED=1` in the CI job; the readiness fixture fails instead of skipping |
+| high | feedback e2e covered only HTTP 503 | Added `{"success": false}` with HTTP 200 and `route.abort("timedout")`; the message must survive |
+| medium | `smoke_prod.py` crashed on transport errors and treated 4xx as PASS | Transport errors become `FAIL` checks; expected status per route (200/401/404) |
+| medium | `validateRequest` boundaries only tested from the invalid side | Added inclusive-boundary accepts (247, 65535, 125) |
+| medium | `/readyz` held a global lock during blocking HTTP calls | Single-flight lock with cache; documented as accepted for the single-instance deployment |
+| medium | CSP keeps `'unsafe-inline'` for scripts | Accepted: Next.js needs it for the inline bootstrap; documented in `docs/security-audit.md` |
+| medium | AI review output is posted verbatim (prompt-injection surface) | Accepted: output is advisory, workflow has no merge rights; review ran on the diff only |
+| low | `tests-guard` `.github/` changes only warn | CODEOWNERS covers `.github/`; a required approval is unavailable for a solo account |
+| low | `npm audit --omit=dev` skips dev dependencies; `pip-audit` skips dev requirements | Accepted and stated in `docs/security-audit.md` |
+| low | CODEOWNERS misses `supabase/`, `app/`, `lib/`, `docs/` | Added |
+| low | `integration`/RLS tests are not in the default CI selection | Documented in `docs/RUNBOOK.md` as a manual job |
+
+## Remaining items (owner-only)
+
+- **Branch protection with required approvals/Code Owners**: a solo GitHub
+  account cannot approve its own PR. The hard gate is `ci-gate`; CODEOWNERS
+  documents sensitive paths. Add approvals if a second maintainer joins.
+- **UptimeRobot**: create the external monitor in the dashboard.
+- **Vercel git integration**: disable the GitLab auto-deploy so only the
+  GitHub Actions `deploy` job controls production.
+
+## Verdict
+
+The first pass returned `REQUEST_CHANGES` on the untrusted review-workflow
+issues; the second pass returned `REQUEST_CHANGES` on the 422 contract and the
+weak e2e assertions. All code-level blockers from both passes are closed or
+explicitly accepted above; the reviewer is advisory and the owner decides.
+

@@ -61,7 +61,9 @@ def sign_in(url: str, key: str, email: str, password: str) -> str:
         json={"email": email, "password": password},
         timeout=20.0,
     )
-    assert response.status_code == 200, f"sign-in failed: {response.status_code} {response.text[:200]}"
+    assert response.status_code == 200, (
+        f"sign-in failed: {response.status_code} {response.text[:200]}"
+    )
     return response.json()["access_token"]
 
 
@@ -84,7 +86,11 @@ def main() -> int:
             print(response.text[:400])
             raise SystemExit(1)
         steps.append(f"ok   {label}: {response.status_code}")
-        return response.json() if response.content and "json" in response.headers.get("content-type", "") else None
+        return (
+            response.json()
+            if response.content and "json" in response.headers.get("content-type", "")
+            else None
+        )
 
     check("GET /health", client.get("/health"), 200)
     me = check("GET /me", client.get("/me", headers=auth), 200)
@@ -121,9 +127,7 @@ def main() -> int:
         detail = check("GET map", client.get(f"/register-maps/{map_id}", headers=auth), 200)
         steps.append(f"     register_count: {detail['versions'][0]['register_count']}")
 
-        header = client.get(
-            f"/register-maps/{map_id}/versions/1/export/c-header", headers=auth
-        )
+        header = client.get(f"/register-maps/{map_id}/versions/1/export/c-header", headers=auth)
         if header.status_code != 200 or "REG_TEMPERATURE_ADDR" not in header.text:
             print(f"FAIL export: {header.status_code}")
             print(header.text[:400])
@@ -144,17 +148,27 @@ def main() -> int:
         )
         steps.append(f"     version 2 based on {version2.get('based_on')}")
 
-        detail = check("GET map after publish", client.get(f"/register-maps/{map_id}", headers=auth), 200)
+        detail = check(
+            "GET map after publish", client.get(f"/register-maps/{map_id}", headers=auth), 200
+        )
         statuses = {item["version"]: item["status"] for item in detail["versions"]}
         if statuses != {1: "published", 2: "draft"}:
             print(f"FAIL statuses: {statuses}")
             return 1
         steps.append(f"     statuses: {statuses}, published_version={detail['published_version']}")
 
-        check("DELETE published map is blocked", client.delete(f"/register-maps/{map_id}", headers=auth), 409)
+        check(
+            "DELETE published map is blocked",
+            client.delete(f"/register-maps/{map_id}", headers=auth),
+            409,
+        )
         check("GET catalog", client.get("/catalog", headers=auth), 200)
         check("GET doc-sources", client.get("/doc-sources", headers=auth), 200)
-        check("Boris cannot read private map", client.get(f"/register-maps/{map_id}", headers=other), 404)
+        check(
+            "Boris cannot read private map",
+            client.get(f"/register-maps/{map_id}", headers=other),
+            404,
+        )
 
         # Catalog: draft visibility, role checks and DELETE semantics.
         probe_code = f"smoke-{uuid.uuid4().hex[:8]}"
@@ -261,7 +275,9 @@ def _creds(prefix: str) -> tuple[str, str]:
 
 
 def _env(name: str) -> str:
-    for line in (Path(__file__).resolve().parents[1] / ".env").read_text(encoding="utf-8-sig").splitlines():
+    for line in (
+        (Path(__file__).resolve().parents[1] / ".env").read_text(encoding="utf-8-sig").splitlines()
+    ):
         if line.startswith(f"{name}="):
             return line.partition("=")[2].strip()
     return ""

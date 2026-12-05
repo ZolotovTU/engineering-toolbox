@@ -212,6 +212,27 @@
 - Сверка с `Описание ДЗ.txt`: схема, БД + MCP, auth/RLS, API по спеке через
   TDD, фронт на живых данных, AI-фича.
 
+## Этап 17 — Production Ready: QA, security, CI/CD, deploy ✅ (2026-12-05)
+
+- ✅ Backend: 120 тестов — error paths, границы, CORS, `X-Request-ID`,
+  `/readyz`, LLM-адаптер, live concurrency.
+- ✅ Frontend: 46 unit-тестов на `node:test` + coverage (96% lines),
+  CRC/Modbus/calc-error/hex/SI/protobuf-boundaries.
+- ✅ E2E: G1 tools/share-link, G2 feedback success/error, G3 live library
+  (login → catalog → map → publish v1/v2 → export). Отчёт
+  `docs/e2e-report.md`, скриншоты `docs/screenshots/e2e-*.png`.
+- ✅ Security: `docs/security-audit.md`, gitleaks/pip-audit/npm audit/semgrep
+  (0), CSP и security headers, `/readyz`, `/docs` off в production,
+  валидация `source_url`/`data`, `shadcn` → devDependencies.
+- ✅ CI/CD: `.github/workflows/{ci,review,deploy,uptime}.yml`, `ci-gate`,
+  branch protection, Vercel CLI + post-deploy smoke + rollback, Dependabot.
+- ✅ Docs: `docs/RUNBOOK.md`, README с прод-ссылкой и доказательствами,
+  `SECURITY.md`.
+- ✅ GSD: `.planning/` (PROJECT/REQUIREMENTS/ROADMAP/STATE, 4 плана фазы
+  `PROBE-01-production-ready`), verify → ship.
+- **Чекпоинт:** зелёный CI на PR, merge заблокирован до `ci-gate`, прод
+  отвечает на `/api/health` и `/api/readyz`, UptimeRobot настроен.
+
 ## Внеплановое — лендинг ✅ завершён (2026-11-05)
 
 - ✅ `/` — лендинг (Veil-композиция, адаптированный текст, мокап окна),

@@ -17,12 +17,11 @@ import json
 import re
 import sys
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 import httpx
-
 from llm import PolzaLlmClient
 from settings import BASE_DIR, Settings
 from supabase_clients import SupabaseRagStore
@@ -121,7 +120,7 @@ def upsert_source(
                 "reputation": meta.get("reputation"),
                 "topics": meta.get("topics", []),
                 "published": bool(meta.get("published", True)),
-                "snapshot_at": datetime.now(timezone.utc).isoformat(),
+                "snapshot_at": datetime.now(UTC).isoformat(),
             },
         )
         response.raise_for_status()
@@ -217,18 +216,13 @@ def embed_one(settings: Settings, text: str) -> int:
 def search_docs(settings: Settings, query: str, top: int) -> int:
     llm = PolzaLlmClient(settings)
     vector = llm.embed([query])[0]
-    store = SupabaseRagStore(
-        settings, access_token=settings.supabase_service_key.strip()
-    )
+    store = SupabaseRagStore(settings, access_token=settings.supabase_service_key.strip())
     fragments = store.search(vector, settings.embedding_model, None, top)
     if not fragments:
         print("no fragments")
         return 0
     for fragment in fragments:
-        print(
-            f"{fragment['similarity']:.3f} | {fragment['library_id']} | "
-            f"{fragment['topic']}"
-        )
+        print(f"{fragment['similarity']:.3f} | {fragment['library_id']} | {fragment['topic']}")
         print(f"  {(fragment['content'] or '')[:200]}")
     return 0
 
@@ -250,9 +244,7 @@ def evals(settings: Settings, base_url: str) -> int:
     with httpx.Client(base_url=base_url, timeout=120.0) as api:
         for case in cases:
             vector = llm.embed([case["question"]])[0]
-            fragments = rag.search(
-                vector, settings.embedding_model, None, settings.rag_top_k
-            )
+            fragments = rag.search(vector, settings.embedding_model, None, settings.rag_top_k)
             hit = any(
                 case["expected_topic"].lower() in (fragment.get("topic") or "").lower()
                 for fragment in fragments
@@ -265,7 +257,11 @@ def evals(settings: Settings, base_url: str) -> int:
             data = (response.json().get("data") or {}) if response.status_code == 200 else {}
             answer = (data.get("answer") or "").lower()
             facts_ok = all(fact.lower() in answer for fact in case.get("expected_facts", []))
-            citations_ok = bool(data.get("citations")) if not case.get("must_refuse") else not data.get("citations")
+            citations_ok = (
+                bool(data.get("citations"))
+                if not case.get("must_refuse")
+                else not data.get("citations")
+            )
             rows.append(
                 {
                     "case_id": case["id"],

@@ -69,9 +69,7 @@ def test_publish_flow_and_supersede(api, user_headers):
     assert again.status_code == 409
     assert again.json()["detail"]["code"] == "already_published"
 
-    second = api.client.post(
-        f"/register-maps/{created['id']}/versions", headers=user_headers
-    )
+    second = api.client.post(f"/register-maps/{created['id']}/versions", headers=user_headers)
     assert second.status_code == 201
     assert second.json()["version"] == 2
 
@@ -91,9 +89,7 @@ def test_publish_flow_and_supersede(api, user_headers):
 def test_published_version_is_immutable(api, user_headers):
     created = create_map(api, user_headers)
     put_registers(api, user_headers, created["id"], 1, [TEMPERATURE])
-    api.client.post(
-        f"/register-maps/{created['id']}/versions/1/publish", headers=user_headers
-    )
+    api.client.post(f"/register-maps/{created['id']}/versions/1/publish", headers=user_headers)
     response = put_registers(api, user_headers, created["id"], 1, [TEMPERATURE])
     assert response.status_code == 409
     assert response.json()["detail"]["code"] == "version_immutable"

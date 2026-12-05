@@ -313,17 +313,17 @@ export function decodeResistorBands(bands: BandColor[]): Result<ResistorCode> {
   let digits = ""
   for (let i = 0; i < digitCount; i++) {
     const spec = BAND_COLORS[bands[i]]
-    if (spec.digit === undefined) {
+    if (!spec || spec.digit === undefined) {
       return { ok: false, error: `Полоса ${i + 1} должна быть цифровой` }
     }
     digits += String(spec.digit)
   }
   const multSpec = BAND_COLORS[bands[digitCount]]
-  if (multSpec.multiplier === undefined) {
+  if (!multSpec || multSpec.multiplier === undefined) {
     return { ok: false, error: "Недопустимая полоса множителя" }
   }
   const tolSpec = BAND_COLORS[bands[bands.length - 1]]
-  if (tolSpec.tolerance === undefined) {
+  if (!tolSpec || tolSpec.tolerance === undefined) {
     return { ok: false, error: "Недопустимая полоса допуска" }
   }
   const ohms = Number(digits) * multSpec.multiplier

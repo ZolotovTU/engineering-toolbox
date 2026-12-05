@@ -1,0 +1,8 @@
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Public-by-design Web3Forms access key"
+regexes = [
+  '''66f10bef-fa12-4cc3-b43b-00e10b043b34''',
+]

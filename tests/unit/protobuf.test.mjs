@@ -69,4 +69,4 @@ check("empty input error", Boolean(empty.error), empty.error)
 const flat = flattenFields(V3.fields)
 check("flatten keeps top-level count", flat.length >= V3.fields.length, flat.length)
 
-process.exit(failed ? 1 : 0)
+if (failed) throw new Error(`${failed} protobuf checks failed`)

@@ -12,7 +12,6 @@ import time
 from typing import Any, Protocol
 
 import httpx
-
 from deps import LlmInvalidOutput, LlmUnavailable
 from settings import Settings
 
@@ -84,9 +83,7 @@ class PolzaLlmClient:
                 response = self._http.post(
                     "/chat/completions",
                     json=body,
-                    timeout=httpx.Timeout(
-                        min(remaining, 8.0), connect=min(5.0, remaining)
-                    ),
+                    timeout=httpx.Timeout(min(remaining, 8.0), connect=min(5.0, remaining)),
                 )
             except httpx.HTTPError as exc:
                 last_error = exc
@@ -152,9 +149,7 @@ class PolzaLlmClient:
                 response = self._http.post(
                     "/embeddings",
                     json={"model": model, "input": texts},
-                    timeout=httpx.Timeout(
-                        min(remaining, 8.0), connect=min(5.0, remaining)
-                    ),
+                    timeout=httpx.Timeout(min(remaining, 8.0), connect=min(5.0, remaining)),
                 )
             except httpx.HTTPError as exc:
                 last_error = exc
@@ -175,12 +170,9 @@ class PolzaLlmClient:
             vectors = [item.get("embedding") for item in items]
             expected = self._settings.embedding_dimensions
             if len(vectors) != len(texts) or any(
-                not isinstance(vector, list) or len(vector) != expected
-                for vector in vectors
+                not isinstance(vector, list) or len(vector) != expected for vector in vectors
             ):
-                raise LlmInvalidOutput(
-                    f"embedding dimension mismatch (expected {expected})"
-                )
+                raise LlmInvalidOutput(f"embedding dimension mismatch (expected {expected})")
             return vectors  # type: ignore[return-value]
 
         raise LlmUnavailable(str(last_error) if last_error else "embeddings failed")

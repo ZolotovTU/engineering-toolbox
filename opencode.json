@@ -1,0 +1,36 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "polza/deepseek-v4.1-flash-1017",
+  "mcp": {
+    "servers": {
+      "supabase": {
+        "type": "remote",
+        "url": "https://mcp.supabase.com/mcp?project_ref=pxdxdpxxukygytsjwtqz&read_only=true"
+      }
+    }
+  },
+  "providers": {
+    "polza": {
+      "name": "polza.ai",
+      "env": ["POLZA_API_KEY"],
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "https://polza.ai/api/v1"
+      },
+      "models": {
+        "deepseek-v4.1-flash-1017": {
+          "name": "DeepSeek V4.1 Flash",
+          "modelID": "deepseek-v4.1-flash-1017"
+        },
+        "claude-haiku-5.5": {
+          "name": "Claude Haiku 5.5",
+          "modelID": "anthropic/claude-haiku-5.5"
+        },
+        "glm-5.4": {
+          "name": "GLM-5.4",
+          "modelID": "z-ai/glm-5.4"
+        }
+      }
+    }
+  }
+}

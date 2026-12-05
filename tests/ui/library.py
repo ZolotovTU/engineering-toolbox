@@ -95,6 +95,8 @@ def main() -> int:
         page.get_by_label("Поиск по справочнику").fill("E24")
         expect(page.get_by_text("Ряд E24 (IEC 60063)")).to_be_visible(timeout=20000)
         expect(page.get_by_text("найдено: 1")).to_be_visible(timeout=20000)
+        ARTIFACTS.mkdir(parents=True, exist_ok=True)
+        page.screenshot(path=str(ARTIFACTS / "library.png"), full_page=True)
 
         # Editor: create a draft catalog item and verify it is visible.
         probe_code = f"ui-smoke-{uuid.uuid4().hex[:6]}"
@@ -165,6 +167,7 @@ def main() -> int:
             timeout=20000
         )
         expect(page.get_by_text("pub v2")).to_be_visible(timeout=20000)
+        page.screenshot(path=str(ARTIFACTS / "library-map.png"), full_page=True)
 
         # Assistant: answer with a citation from the knowledge snapshot.
         page.goto(f"{WEB}/library/assist", wait_until="domcontentloaded")
@@ -177,12 +180,6 @@ def main() -> int:
         )
         expect(page.get_by_text("источники")).to_be_visible(timeout=20000)
         page.screenshot(path=str(ARTIFACTS / "assist.png"), full_page=True)
-
-        ARTIFACTS.mkdir(parents=True, exist_ok=True)
-        target = ARTIFACTS / "library.png"
-        page.screenshot(path=str(target), full_page=True)
-        detail_target = ARTIFACTS / "library-map.png"
-        page.screenshot(path=str(detail_target), full_page=True)
 
         cleanup = httpx.delete(
             f"{env('SUPABASE_URL').rstrip('/')}/rest/v1/register_maps",
@@ -200,7 +197,7 @@ def main() -> int:
         print("maps: create ok, cleanup", cleanup.status_code)
         print("detail: save, publish, export", download.suggested_filename)
         print("console errors:", relevant_errors or "none")
-        print("screenshot:", target)
+        print("screenshot:", ARTIFACTS / "assist.png")
         browser.close()
         return 0 if not relevant_errors else 1
 

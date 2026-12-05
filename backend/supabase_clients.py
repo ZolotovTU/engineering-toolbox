@@ -3,11 +3,10 @@
 from __future__ import annotations
 
 import re
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import httpx
-
 from deps import (
     AuthError,
     AuthNetworkError,
@@ -29,22 +28,16 @@ MAP_FIELDS = (
 )
 
 MAP_DETAIL_SELECT = (
-    MAP_FIELDS
-    + ",register_map_versions(version,status,created_at,published_at,registers(count))"
+    MAP_FIELDS + ",register_map_versions(version,status,created_at,published_at,registers(count))"
 )
 
 REGISTER_FIELDS = (
-    "id,function,address,data_type,scale,unit,access,name,description,"
-    "bit_offset,bit_length"
+    "id,function,address,data_type,scale,unit,access,name,description,bit_offset,bit_length"
 )
 
-CATALOG_FIELDS = (
-    "id,kind,code,title,summary,data,tags,source_url,version,published,updated_at"
-)
+CATALOG_FIELDS = "id,kind,code,title,summary,data,tags,source_url,version,published,updated_at"
 
-SOURCE_FIELDS = (
-    "id,library_id,title,vendor,kind,source_url,reputation,topics,snapshot_at"
-)
+SOURCE_FIELDS = "id,library_id,title,vendor,kind,source_url,reputation,topics,snapshot_at"
 
 TIMEOUT = 20.0
 
@@ -74,8 +67,6 @@ class _HttpClient:
         json: Any = None,
         headers: dict[str, str] | None = None,
     ) -> httpx.Response:
-        key = self._api_key
-        token = self._access_token
         try:
             return httpx.request(
                 method,
@@ -154,9 +145,7 @@ class SupabaseRegisterStore(_HttpClient):
         query = _safe_query(query)
         if query:
             pattern = f"*{query}*"
-            params["or"] = (
-                f"(device.ilike.{pattern},vendor.ilike.{pattern},model.ilike.{pattern})"
-            )
+            params["or"] = f"(device.ilike.{pattern},vendor.ilike.{pattern},model.ilike.{pattern})"
         response = self.request(
             "GET",
             "/rest/v1/register_maps",
@@ -285,9 +274,7 @@ class SupabaseRegisterStore(_HttpClient):
 
         version_id = current["id"]
         self.check(
-            self.request(
-                "DELETE", "/rest/v1/registers", params={"version_id": f"eq.{version_id}"}
-            ),
+            self.request("DELETE", "/rest/v1/registers", params={"version_id": f"eq.{version_id}"}),
             "registers delete",
         )
         if registers:
@@ -523,9 +510,7 @@ class SupabaseRagStore(_HttpClient):
         if not tokens:
             return []
         conditions = [
-            f"{field}.ilike.*{token}*"
-            for token in tokens
-            for field in ("code", "title", "summary")
+            f"{field}.ilike.*{token}*" for token in tokens for field in ("code", "title", "summary")
         ]
         response = self.request(
             "GET",
@@ -579,7 +564,7 @@ class SupabaseRagStore(_HttpClient):
         )
 
     def count_recent(self, minutes: int) -> int:
-        since = (datetime.now(timezone.utc) - timedelta(minutes=minutes)).isoformat()
+        since = (datetime.now(UTC) - timedelta(minutes=minutes)).isoformat()
         response = self.request(
             "GET",
             "/rest/v1/qa_runs",
