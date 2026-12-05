@@ -50,8 +50,8 @@ shadcn/ui (Base UI, `base-mira`), Motion, GSAP, three + `@react-three/fiber`,
 - **Гейт merge:** после первого push в GitHub включается branch protection с
   обязательным `ci-gate`; красный CI блокирует merge, деплой запускается только
   после зелёного CI на `main`.
-- **AI-ревью:** `.github/workflows/review.yml` + `.opencode/agents/reviewer.md`;
-  комментарий агента остаётся в PR.
+- **AI-ревью:** `.github/workflows/review.yml` + два read-only ревьюера
+  (Claude Haiku 5.5 и GLM-5.4); оба комментария остаются в PR.
 
 <!-- После первого зелёного прогона: ![Зелёный CI](docs/screenshots/ci-green.png) -->
 

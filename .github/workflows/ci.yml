@@ -70,6 +70,9 @@ jobs:
     timeout-minutes: 20
     env:
       E2E_REQUIRED: "1"
+      NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: test-anon-key
+      NEXT_PUBLIC_API_URL: /api
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
@@ -83,9 +86,10 @@ jobs:
       - run: npm ci
       - run: pip install -r requirements-dev.txt
       - run: python -m playwright install --with-deps chromium
-      - name: Start Next.js
+      - run: npm run build
+      - name: Start Next.js (production build)
         run: |
-          nohup npm run dev > /tmp/next.log 2>&1 &
+          nohup npm start > /tmp/next.log 2>&1 &
           python scripts/wait_http.py http://localhost:3000 90
       - name: Golden scenarios (offline)
         run: |
@@ -144,8 +148,14 @@ jobs:
               exit 1
             fi
 
+            REMOVED_LINES=$(git diff --unified=0 "$BASE"...HEAD -- backend/tests tests | grep -E '^-' | grep -vE '^---' || true)
+            if echo "$REMOVED_LINES" | grep -qE '^-.*(assert |def test_)'; then
+              echo "::error::The PR removes assertions or test functions; a human must review this change."
+              exit 1
+            fi
+
             ADDED=$(git diff --unified=0 "$BASE"...HEAD -- backend/tests tests | grep -E '^\+' || true)
-            if echo "$ADDED" | grep -qE '\+.*(mark\.skip|mark\.xfail|pytest\.skip|test\.skip|test\.only|skipif|importorskip|assert True|--ignore|--deselect)'; then
+            if echo "$ADDED" | grep -qE '\+.*(mark\.skip|mark\.xfail|test\.skip|test\.only|skipif|importorskip|assert True|--ignore|--deselect)'; then
               echo "::error::The PR weakens tests; a human must review this change."
               exit 1
             fi

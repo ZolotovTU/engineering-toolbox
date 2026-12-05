@@ -18,7 +18,7 @@ jobs:
       github.event.pull_request.draft == false &&
       github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -42,7 +42,7 @@ jobs:
       - name: Install OpenCode
         run: |
           cd /tmp
-          npm_config_userconfig=/dev/null npm install --global @opencode/cli@2.4.5 --ignore-scripts
+          npm_config_userconfig=/dev/null npm install --global @opencode/cli@2.4.5
 
       - name: Trusted reviewer workspace
         run: |
@@ -55,7 +55,7 @@ jobs:
           cat > /tmp/review/opencode.json <<'JSON'
           {
             "$schema": "https://opencode.ai/config.json",
-            "model": "polza/deepseek-v4.1-flash-1017",
+            "model": "polza/claude-haiku-5.5",
             "providers": {
               "polza": {
                 "name": "polza.ai",
@@ -63,9 +63,13 @@ jobs:
                 "package": "@opencode/ai/providers/openai-compatible",
                 "settings": { "baseURL": "https://polza.ai/api/v1" },
                 "models": {
-                  "deepseek-v4.1-flash-1017": {
-                    "name": "DeepSeek V4.1 Flash",
-                    "modelID": "deepseek-v4.1-flash-1017"
+                  "claude-haiku-5.5": {
+                    "name": "Claude Haiku 5.5",
+                    "modelID": "anthropic/claude-haiku-5.5"
+                  },
+                  "glm-5.4": {
+                    "name": "GLM-5.4",
+                    "modelID": "z-ai/glm-5.4"
                   }
                 }
               }
@@ -73,11 +77,11 @@ jobs:
           }
           JSON
 
-          cat > /tmp/review/.opencode/agents/reviewer.md <<'MD'
+          cat > /tmp/review/.opencode/agents/reviewer-base.md <<'MD'
           ---
           description: Independent PR reviewer. Finds reasons not to merge; never edits code.
           mode: primary
-          model: polza/deepseek-v4.1-flash-1017
+          model: __MODEL__
           permissions:
             - action: "*"
               resource: "*"
@@ -113,27 +117,51 @@ jobs:
           End with exactly one line: VERDICT: APPROVE or VERDICT: REQUEST_CHANGES.
           MD
 
-      - name: Independent review
+          sed 's|model: __MODEL__|model: polza/claude-haiku-5.5|' \
+            /tmp/review/.opencode/agents/reviewer-base.md \
+            > /tmp/review/.opencode/agents/reviewer-haiku.md
+          sed 's|model: __MODEL__|model: polza/glm-5.4|' \
+            /tmp/review/.opencode/agents/reviewer-base.md \
+            > /tmp/review/.opencode/agents/reviewer-glm.md
+          rm /tmp/review/.opencode/agents/reviewer-base.md
+
+      - name: Independent reviews (Haiku + GLM)
         env:
           POLZA_API_KEY: ${{ secrets.POLZA_API_KEY }}
         run: |
           set +e
           cd /tmp/review
-          opencode run --standalone \
-            --agent reviewer \
-            --model polza/deepseek-v4.1-flash-1017 \
+          opencode run --standalone --agent reviewer-haiku \
             "Review pr.diff and stat.txt. Do not read or execute the PR checkout. Output concise markdown and a final VERDICT." \
-            > out.md 2> err.log
-          status=$?
+            > out-haiku.md 2> err-haiku.log
+          haiku_status=$?
+          opencode run --standalone --agent reviewer-glm \
+            "Review pr.diff and stat.txt. Do not read or execute the PR checkout. Output concise markdown and a final VERDICT." \
+            > out-glm.md 2> err-glm.log
+          glm_status=$?
           set -e
-          if [ ! -s out.md ]; then
-            echo "::error::The reviewer produced no output. See err.log"
-            tail -n 100 err.log
+
+          if [ ! -s out-haiku.md ] && [ ! -s out-glm.md ]; then
+            echo "::error::Both reviewers produced no output."
+            tail -n 100 err-haiku.log err-glm.log
             exit 1
           fi
-          sed -r 's/\x1B\[[0-9;]*[mK]//g' -i out.md
-          cp out.md "$GITHUB_WORKSPACE/.review/review.md"
-          exit "$status"
+
+          {
+            echo "## Independent AI review — Claude Haiku 5.5"
+            if [ -s out-haiku.md ]; then
+              sed -r 's/\x1B\[[0-9;]*[mK]//g' out-haiku.md
+            else
+              echo "_no output (status $haiku_status); see err-haiku.log_"
+            fi
+            echo
+            echo "## Independent AI review — GLM-5.4"
+            if [ -s out-glm.md ]; then
+              sed -r 's/\x1B\[[0-9;]*[mK]//g' out-glm.md
+            else
+              echo "_no output (status $glm_status); see err-glm.log_"
+            fi
+          } > "$GITHUB_WORKSPACE/.review/review.md"
 
       - name: Post PR comment
         env:
@@ -142,7 +170,7 @@ jobs:
           {
             echo "## Independent AI review"
             echo
-            echo "_Model: polza/deepseek-v4.1-flash-1017. Advisory: the human decides._"
+            echo "_Models: Claude Haiku 5.5 + GLM-5.4 via polza.ai. Advisory: the human decides._"
             echo
             cat .review/review.md
           } > .review/comment.md

@@ -96,8 +96,8 @@ status: complete
 - CI: node (lint/typecheck/unit+coverage/build), python (ruff/pytest+coverage),
   e2e (offline), security (gitleaks/pip-audit/npm audit/semgrep),
   tests-guard and the single required `ci-gate`.
-- Review: read-only OpenCode agent (`polza/deepseek-v4.1-flash-1017`) posts a
-  PR comment; the independent review found real CI issues before merge.
+- Review: two read-only OpenCode reviewers (Claude Haiku 5.5 + GLM-5.4) post
+  independent PR comments; the reviews found real CI issues before merge.
 - Deploy: Vercel CLI from GitHub Actions after a green CI on `main`, with
   readiness wait, production smoke and automatic rollback on failure.
 - Uptime: cron readiness/landing checks; UptimeRobot is the external monitor.

@@ -1,14 +1,16 @@
 # Independent AI review — production-ready branch
 
-**Model:** `polza/deepseek-v4.1-flash-1017`
-**Agent:** `.opencode/agents/reviewer.md` (read-only: only `pr.diff` and
-`stat.txt`; shell, edit, webfetch, subagent and all other reads denied)
+**Models:** Claude Haiku 5.5 (`anthropic/claude-haiku-5.5`) + GLM-5.4
+(`z-ai/glm-5.4`) via polza.ai.
+**Agents:** `.opencode/agents/reviewer-haiku.md` and
+`.opencode/agents/reviewer-glm.md` (read-only: only `pr.diff` and `stat.txt`;
+shell, edit, webfetch, subagent and all other reads denied).
 **Date:** 2026-12-05
 **Scope:** full branch diff against `origin/main` (86 files).
 
-The review was run repeatedly while the branch was being fixed. Each round
-produced `REQUEST_CHANGES`; the findings below were either fixed or explicitly
-accepted by the owner.
+Two independent reviewers run in parallel. The review was repeated while the
+branch was being fixed; findings were either fixed or explicitly accepted by
+the owner. A DeepSeek V4.1 Flash pass was also used during development.
 
 ## Findings caught and fixed
 
