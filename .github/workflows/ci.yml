@@ -150,7 +150,7 @@ jobs:
               exit 1
             fi
 
-            if git diff "$BASE"...HEAD -- backend/pytest.ini pyproject.toml | grep -qE '^\+.*(addopts|ignore|deselect)'; then
+            if git diff "$BASE"...HEAD -- backend/pytest.ini pyproject.toml | grep -qE '^\+.*(addopts|--ignore|--deselect|-k )'; then
               echo "::error::pytest config weakens tests; a human must review this change."
               exit 1
             fi
