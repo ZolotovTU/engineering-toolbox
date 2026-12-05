@@ -14,8 +14,8 @@ SAST and targeted contract tests.
 | pip-audit | 2.10.1 | `requirements.txt` + `backend/requirements.txt` (OSV) | **no known vulnerabilities** |
 | npm audit | npm 11 | all packages, including dev | **0 vulnerabilities** after fixes |
 | semgrep | 1.188.0 | `p/owasp-top-ten`, `p/python`, `p/typescript`, `p/github-actions` | **0 findings** (262 rules, 162 files) |
-| pytest | 9.1.1 | backend contract + blind spots | **120 passed**, 9 integration deselected; 1 live concurrency test |
-| node --test | 24.20 | `lib/*` unit suite | **46 passed**, 96% line / 88% branch coverage |
+| pytest | 9.1.1 | backend contract + blind spots | **122 passed**, 9 integration deselected; 1 live concurrency test |
+| node --test | 24.20 | `lib/*` unit suite | **47 passed**, 96% line / 88% branch coverage |
 
 Commands:
 
@@ -93,7 +93,16 @@ npm run test:unit:coverage
 - Secret scan: 61 commits, 1.28 MB, no leaks.
 - Semgrep: 262 rules (including GitHub Actions), 0 findings.
 - Dependency audit: 0 known vulnerabilities.
-- Contract tests: 120 passed; RLS integration suite: 8 tests (live project);
+- Contract tests: 122 passed; RLS integration suite: 8 tests (live project);
   concurrency publish test: 1 passed (live project).
 - Blind spots: boundaries for addresses, lengths, paging, bit fields, catalog
   payloads, AI input, CORS and auth headers.
+
+### CI scope vs local scope
+
+CI runs `npm audit --omit=dev` and `pip-audit` on the root and backend
+requirements (OSV). The full-tree `npm audit` and the dev requirements were
+audited locally (see the table above); CI keeps the production tree because
+dev-dependency advisories change weekly and would make the gate noisy. RLS and
+concurrency (`-m integration`) need the live Supabase project, so they are run
+manually or from a scheduled job, not on every pull request.

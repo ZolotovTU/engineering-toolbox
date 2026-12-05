@@ -103,6 +103,21 @@ test("parses write echoes for functions 5 and 6", () => {
   assert.match(register.summary, /запись регистра/)
 })
 
+test("validateRequest accepts the inclusive boundaries", () => {
+  assert.equal(
+    validateRequest({ slave: 1, fn: 3, addr: 0, value: 1 }),
+    null
+  )
+  assert.equal(
+    validateRequest({ slave: 247, fn: 3, addr: 65535, value: 125 }),
+    null
+  )
+  assert.equal(
+    validateRequest({ slave: 1, fn: 1, addr: 65535, value: 2000 }),
+    null
+  )
+})
+
 test("validateRequest rejects out-of-range values", () => {
   assert.match(
     validateRequest({ slave: 0, fn: 1, addr: 0, value: 1 }) ?? "",

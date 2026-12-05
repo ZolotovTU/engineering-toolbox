@@ -24,7 +24,14 @@ os.environ["E2E_USER_EMAIL"] = values.get("SUPABASE_TEST_ANNA_EMAIL", "")
 os.environ["E2E_USER_PASSWORD"] = values.get("SUPABASE_TEST_ANNA_PASSWORD", "")
 os.environ["E2E_SERVICE_KEY"] = values.get("SUPABASE_SERVICE_KEY", "")
 os.environ["E2E_SUPABASE_URL"] = values.get("SUPABASE_URL", "")
+# A skipped live run must not look green: require the services and credentials.
+os.environ["E2E_REQUIRED"] = "1"
 
-raise SystemExit(
-    subprocess.call([sys.executable, "-m", "pytest", "tests/e2e", "-q", "-m", "live"])
-)
+missing = [name for name in ("E2E_USER_EMAIL", "E2E_USER_PASSWORD") if not os.environ.get(name)]
+if missing:
+    raise SystemExit(
+        "live e2e needs SUPABASE_TEST_ANNA_EMAIL/PASSWORD in backend/.env; "
+        f"missing: {', '.join(missing)}"
+    )
+
+raise SystemExit(subprocess.call([sys.executable, "-m", "pytest", "tests/e2e", "-q", "-m", "live"]))

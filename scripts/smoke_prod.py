@@ -39,14 +39,17 @@ def main() -> int:
     api = (args.api or args.base).rstrip("/")
     checks: list[Check] = []
 
-    def get(url: str, **kwargs) -> httpx.Response:
+    def get(url: str, expect: int = 200, **kwargs) -> httpx.Response:
         started = time.perf_counter()
-        response = httpx.get(url, timeout=15.0, follow_redirects=True, **kwargs)
+        try:
+            response = httpx.get(url, timeout=15.0, follow_redirects=True, **kwargs)
+        except httpx.HTTPError as exc:
+            response = httpx.Response(0, text=f"transport error: {exc}")
         elapsed = time.perf_counter() - started
         checks.append(
             Check(
                 f"GET {url} -> {response.status_code} ({elapsed:.2f}s)",
-                response.status_code < 500,
+                response.status_code == expect,
                 response.text[:120],
             )
         )
@@ -62,7 +65,9 @@ def main() -> int:
     checks.append(Check("PWA manifest", manifest.status_code == 200))
 
     headers = {key.lower(): value for key, value in home.headers.items()}
-    checks.append(Check("X-Content-Type-Options", headers.get("x-content-type-options") == "nosniff"))
+    checks.append(
+        Check("X-Content-Type-Options", headers.get("x-content-type-options") == "nosniff")
+    )
     checks.append(Check("X-Frame-Options", headers.get("x-frame-options") == "DENY"))
     checks.append(Check("Referrer-Policy", bool(headers.get("referrer-policy"))))
     checks.append(Check("Content-Security-Policy", bool(headers.get("content-security-policy"))))
@@ -88,11 +93,14 @@ def main() -> int:
         )
     )
 
-    me = get(f"{api}/api/me" if api == web else f"{api}/me")
+    me = get(f"{api}/api/me" if api == web else f"{api}/me", expect=401)
     checks.append(Check("protected route returns 401", me.status_code == 401))
 
     if args.production:
-        docs = get(f"{api}/api/openapi.json" if api == web else f"{api}/openapi.json")
+        docs = get(
+            f"{api}/api/openapi.json" if api == web else f"{api}/openapi.json",
+            expect=404,
+        )
         checks.append(Check("openapi disabled in production", docs.status_code == 404))
 
     failed = [check for check in checks if not check.ok]

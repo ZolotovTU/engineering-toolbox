@@ -12,3 +12,8 @@
 /requirements*.txt @ZolotovTU
 /next.config.ts @ZolotovTU
 /SECURITY.md @ZolotovTU
+/supabase/ @ZolotovTU
+/app/ @ZolotovTU
+/lib/ @ZolotovTU
+/components/ @ZolotovTU
+/docs/ @ZolotovTU

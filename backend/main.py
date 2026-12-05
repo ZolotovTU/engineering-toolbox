@@ -112,8 +112,9 @@ def _json_safe(value: Any) -> Any:
     if isinstance(value, float) and not math.isfinite(value):
         return str(value)
     if isinstance(value, dict):
-        return {key: _json_safe(item) for key, item in value.items() if key not in {"input", "url"}}
-    if isinstance(value, list):
+        return {key: _json_safe(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        # pydantic emits `loc` as a tuple; keep the JSON array contract.
         return [_json_safe(item) for item in value]
     if not isinstance(value, (str, int, float, bool, type(None))):
         return str(value)
@@ -125,8 +126,13 @@ async def validation_exception_handler(
     request: Request, exc: RequestValidationError
 ) -> JSONResponse:
     request_id = getattr(request.state, "request_id", None) or uuid.uuid4().hex
+    # Drop echoed user input only at the top level; nested data must stay intact.
+    detail = [
+        {key: _json_safe(item) for key, item in error.items() if key not in {"input", "url"}}
+        for error in exc.errors()
+    ]
     return JSONResponse(
-        {"detail": _json_safe(exc.errors())},
+        {"detail": detail},
         status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
         headers={"X-Request-ID": request_id},
     )

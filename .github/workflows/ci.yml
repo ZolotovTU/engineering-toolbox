@@ -93,6 +93,8 @@ jobs:
           nohup npm start > /tmp/next.log 2>&1 &
           python scripts/wait_http.py http://localhost:3000 90
       - name: Golden scenarios (offline)
+        env:
+          E2E_REQUIRED: "1"
         run: |
           set -o pipefail
           python -m pytest tests/e2e -q -m "not live" | tee e2e.log

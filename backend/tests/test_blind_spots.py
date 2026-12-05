@@ -465,6 +465,26 @@ def test_catalog_rejects_long_source_url_and_tags(api, user_headers):
     assert long_tag.status_code == 422
 
 
+def test_catalog_validation_keeps_pydantic_envelope(api, user_headers):
+    api.catalog.editor = True
+    response = api.client.post(
+        "/catalog",
+        json={
+            "kind": "not-a-kind",
+            "code": "SHORT-1",
+            "title": "Short",
+            "summary": "short title",
+            "published": True,
+        },
+        headers=user_headers,
+    )
+    assert response.status_code == 422, response.text
+    detail = response.json()["detail"]
+    assert isinstance(detail, list) and detail
+    assert detail[0]["loc"] == ["body", "kind"]
+    assert "input" not in detail[0]
+
+
 def test_catalog_accepts_uppercase_http_scheme(api, user_headers):
     api.catalog.editor = True
     response = api.client.post(

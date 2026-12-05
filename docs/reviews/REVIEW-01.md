@@ -38,19 +38,42 @@ the owner. A DeepSeek V4.1 Flash pass was also used during development.
 | nit | `integration` marker unregistered | Added to pytest markers |
 | nit | stale numbers/claims in docs | Updated to actual test counts and deploy model |
 
+## Second pass (after the first green CI run)
+
+Both reviewers returned `REQUEST_CHANGES` again. Findings that were real
+regressions or tautological tests were fixed; the rest are recorded as accepted
+advisories.
+
+| Severity | Finding | Resolution |
+|---|---|---|
+| high | `_json_safe` stringified pydantic `loc`, breaking the 422 envelope (`loc` must be `["body","title"]`) | `tuple` → list before the catch-all; `input`/`url` stripped only at the top level; contract test added |
+| high | share-link e2e read `page.url`, so it passed even with a broken share button | The test now edits the input, reads `navigator.clipboard`, parses `tab`/`input` with `parse_qs`, and restores the copied link |
+| high | live e2e exited 0 when credentials or API were absent | `run_live_e2e.py` sets `E2E_REQUIRED=1` and exits non-zero with a clear message |
+| high | CI e2e relied on a `passed` grep only | `E2E_REQUIRED=1` in the CI job; the readiness fixture fails instead of skipping |
+| high | feedback e2e covered only HTTP 503 | Added `{"success": false}` with HTTP 200 and `route.abort("timedout")`; the message must survive |
+| medium | `smoke_prod.py` crashed on transport errors and treated 4xx as PASS | Transport errors become `FAIL` checks; expected status per route (200/401/404) |
+| medium | `validateRequest` boundaries only tested from the invalid side | Added inclusive-boundary accepts (247, 65535, 125) |
+| medium | `/readyz` held a global lock during blocking HTTP calls | Single-flight lock with cache; documented as accepted for the single-instance deployment |
+| medium | CSP keeps `'unsafe-inline'` for scripts | Accepted: Next.js needs it for the inline bootstrap; documented in `docs/security-audit.md` |
+| medium | AI review output is posted verbatim (prompt-injection surface) | Accepted: output is advisory, workflow has no merge rights; review ran on the diff only |
+| low | `tests-guard` `.github/` changes only warn | CODEOWNERS covers `.github/`; a required approval is unavailable for a solo account |
+| low | `npm audit --omit=dev` skips dev dependencies; `pip-audit` skips dev requirements | Accepted and stated in `docs/security-audit.md` |
+| low | CODEOWNERS misses `supabase/`, `app/`, `lib/`, `docs/` | Added |
+| low | `integration`/RLS tests are not in the default CI selection | Documented in `docs/RUNBOOK.md` as a manual job |
+
 ## Remaining items (owner-only)
 
 - **Branch protection with required approvals/Code Owners**: a solo GitHub
   account cannot approve its own PR. The hard gate is `ci-gate`; CODEOWNERS
   documents sensitive paths. Add approvals if a second maintainer joins.
-- **`ci-green.png`**: must be captured after the first green GitHub Actions run
-  and uncommented in `README.md`.
 - **UptimeRobot**: create the external monitor in the dashboard.
 - **Vercel git integration**: disable the GitLab auto-deploy so only the
   GitHub Actions `deploy` job controls production.
 
 ## Verdict
 
-`REQUEST_CHANGES` at the time of the last automated pass; all code-level
-findings are closed. The remaining items are external setup and require the
-repository owner. The reviewer is advisory; the owner decides.
+The first pass returned `REQUEST_CHANGES` on the untrusted review-workflow
+issues; the second pass returned `REQUEST_CHANGES` on the 422 contract and the
+weak e2e assertions. All code-level blockers from both passes are closed or
+explicitly accepted above; the reviewer is advisory and the owner decides.
+

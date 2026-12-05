@@ -13,8 +13,12 @@
 | G2 | Feedback validation / success / error | ✅ PASS | `docs/screenshots/e2e-feedback.png` |
 | G3 | Library login → catalog → map → publish v1/v2 → export | ✅ PASS | `docs/screenshots/e2e-library.png`, `e2e-library-map.png`, `e2e-assist.png` |
 
-Offline suite: **2 passed** (G3 skipped without credentials).
-Live suite: **1 passed** (G1/G2 are not marked `live`, so `-m live` selects only G3).
+Offline suite: **2 passed** (G3 deselected with `-m "not live"`).
+Live suite: **1 passed** (`run_live_e2e.py` sets `E2E_REQUIRED=1`, so a missing
+credential or API fails the run instead of skipping).
+
+Both offline tests fail instead of skipping when the Next.js server is missing:
+CI sets `E2E_REQUIRED=1` and requires `N passed` in the log.
 
 CI runs G1/G2 on every PR with Next.js only. G3 is not part of PR CI because it
 needs a live Supabase user and the API; it runs manually or post-deploy with
@@ -24,8 +28,10 @@ needs a live Supabase user and the API; it runs manually or post-deploy with
 
 - Opened `/tools?tab=crc&input=01 03 00 00 00 02`.
 - CRC tab selected (`aria-selected=true`); `C4 0B` rendered.
-- «поделиться» produced a URL with `tab=crc` and `input=…`.
-- The URL opened in a new page restored the same tab and result.
+- Changed the input to `AA BB CC`, clicked «поделиться», and read the URL from
+  `navigator.clipboard`; it carries `tab=crc` and the new `input`.
+- The copied URL opened in a new page restored the same tab, input and byte
+  count.
 - Console: no application errors.
 
 ## G2 — Feedback
@@ -36,6 +42,10 @@ needs a live Supabase user and the API; it runs manually or post-deploy with
   heading and focused confirmation.
 - Web3Forms mocked as `503` → explicit error, message preserved, `mailto:`
   fallback available.
+- Web3Forms returns `200 {"success": false}` → the same «Сервис не принял»
+  error; message preserved.
+- Network abort (`route.abort("timedout")`) → «Нет связи с сервисом…»;
+  message preserved.
 - No real email was sent; the route is intercepted in the test.
 
 ## G3 — Library

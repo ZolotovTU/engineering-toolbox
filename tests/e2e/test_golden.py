@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 import re
 import uuid
-from urllib.parse import quote
+from urllib.parse import parse_qs, quote, urlparse
 
 import pytest
 from playwright.sync_api import expect
@@ -14,24 +14,27 @@ from .conftest import BASE_URL, LIVE_EMAIL, LIVE_PASSWORD
 
 
 def test_tools_crc_and_share_link(page, context):
-    page.goto(f"{BASE_URL}/tools?tab=crc&input={quote('01 03 00 00 00 02')}")
+    initial = "01 03 00 00 00 02"
+    changed = "AA BB CC"
+    page.goto(f"{BASE_URL}/tools?tab=crc&input={quote(initial)}")
 
-    expect(page.get_by_role("tab", name="CRC")).to_have_attribute(
-        "aria-selected", "true"
-    )
+    expect(page.get_by_role("tab", name="CRC")).to_have_attribute("aria-selected", "true")
     expect(page.get_by_text("C4 0B").first).to_be_visible()
 
+    page.locator("textarea:visible").first.fill(changed)
     page.get_by_role("button", name="поделиться").click()
-    shared_url = page.url
-    assert "tab=crc" in shared_url
-    assert "input=" in shared_url
+    expect(page.get_by_text("✓ ссылка скопирована")).to_be_visible()
+
+    clipboard = page.evaluate("navigator.clipboard.readText()")
+    shared = parse_qs(urlparse(clipboard).query)
+    assert shared.get("tab") == ["crc"]
+    assert shared.get("input") == [changed]
 
     restored = context.new_page()
-    restored.goto(shared_url)
-    expect(restored.get_by_role("tab", name="CRC")).to_have_attribute(
-        "aria-selected", "true"
-    )
-    expect(restored.get_by_text("C4 0B").first).to_be_visible()
+    restored.goto(clipboard)
+    expect(restored.get_by_role("tab", name="CRC")).to_have_attribute("aria-selected", "true")
+    assert restored.locator("textarea:visible").first.input_value() == changed
+    expect(restored.get_by_text("3 байт")).to_be_visible()
     restored.close()
 
 
@@ -76,6 +79,33 @@ def test_feedback_validation_success_and_error(page, context):
     assert "текст должен сохраниться" in failing.locator("textarea").first.input_value()
     failing.close()
 
+    soft_fail = context.new_page()
+    soft_fail.route(
+        "https://api.web3forms.com/submit",
+        lambda route: route.fulfill(
+            status=200,
+            content_type="application/json",
+            body='{"success": false}',
+        ),
+    )
+    soft_fail.goto(f"{BASE_URL}/feedback")
+    soft_fail.locator("textarea").first.fill(
+        "Проверка ответа success=false, текст должен сохраниться"
+    )
+    soft_fail.get_by_role("button", name="Отправить").click()
+    expect(soft_fail.get_by_text("Сервис не принял")).to_be_visible()
+    assert "success=false" in soft_fail.locator("textarea").first.input_value()
+    soft_fail.close()
+
+    offline = context.new_page()
+    offline.route("https://api.web3forms.com/submit", lambda route: route.abort("timedout"))
+    offline.goto(f"{BASE_URL}/feedback")
+    offline.locator("textarea").first.fill("Проверка обрыва связи, текст должен сохраниться")
+    offline.get_by_role("button", name="Отправить").click()
+    expect(offline.get_by_text("Нет связи с сервисом")).to_be_visible()
+    assert "обрыва связи" in offline.locator("textarea").first.input_value()
+    offline.close()
+
 
 @pytest.mark.live
 def test_library_login_catalog_map_publish_export(page, live_ready):
@@ -88,9 +118,7 @@ def test_library_login_catalog_map_publish_export(page, live_ready):
     page.wait_for_url("**/library", timeout=30_000)
 
     expect(page.get_by_role("heading", name="PROBE · Библиотека")).to_be_visible()
-    expect(page.get_by_text(re.compile(r"найдено: \d+"))).to_be_visible(
-        timeout=30_000
-    )
+    expect(page.get_by_text(re.compile(r"найдено: \d+"))).to_be_visible(timeout=30_000)
 
     page.get_by_label("Поиск по справочнику").fill("E24")
     expect(page.get_by_text("Ряд E24 (IEC 60063)")).to_be_visible(timeout=30_000)
@@ -126,9 +154,7 @@ def test_library_login_catalog_map_publish_export(page, live_ready):
     page.get_by_role("button", name="Сохранить").click()
     expect(page.get_by_text("Сохранено: 1 регистр.")).to_be_visible(timeout=30_000)
     page.get_by_role("button", name="Опубликовать").click()
-    expect(page.get_by_text(re.compile("Опубликована версия 2"))).to_be_visible(
-        timeout=30_000
-    )
+    expect(page.get_by_text(re.compile("Опубликована версия 2"))).to_be_visible(timeout=30_000)
     expect(page.get_by_text("pub v2")).to_be_visible(timeout=30_000)
 
     # Optional cleanup: the live test account is dedicated, published maps are
