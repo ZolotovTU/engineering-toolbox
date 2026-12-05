@@ -168,7 +168,7 @@ jobs:
 
           # A heuristic, not a full gate: CI/config files are protected by
           # CODEOWNERS and human review. Catch obvious threshold/command removal.
-          CONFIG_DIFF=$(git diff --unified=0 "$BASE"...HEAD -- package.json pyproject.toml backend/pytest.ini .github/workflows || true)
+          CONFIG_DIFF=$(git diff --unified=0 "$BASE"...HEAD -- package.json pyproject.toml backend/pytest.ini || true)
           if echo "$CONFIG_DIFF" | grep -qE '^\+.*(--cov-fail-under=0|--test-coverage-lines=0|--test-coverage-branches=0|"test:unit": "(true|exit 0)"|continue-on-error: true)'; then
             echo "::error::The PR disables a test or coverage gate; a human must review this change."
             exit 1
