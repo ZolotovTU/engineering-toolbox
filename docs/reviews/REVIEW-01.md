@@ -1,7 +1,7 @@
 # Independent AI review — production-ready branch
 
-**Models:** Claude Haiku 5.5 (`anthropic/claude-haiku-5.5`) + GLM-5.4
-(`z-ai/glm-5.4`) via polza.ai.
+**Models:** QA — Claude Haiku 5.5 (`anthropic/claude-haiku-5.5`); code review —
+GLM-5.4 (`z-ai/glm-5.4`) via polza.ai.
 **Agents:** `.opencode/agents/reviewer-haiku.md` and
 `.opencode/agents/reviewer-glm.md` (read-only: only `pr.diff` and `stat.txt`;
 shell, edit, webfetch, subagent and all other reads denied).
