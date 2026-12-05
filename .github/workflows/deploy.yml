@@ -1,8 +1,12 @@
-name: Deploy (manual)
+name: Deploy
 
-# Automatic production deploy lives in ci.yml after ci-gate on main.
-# This workflow is a manual escape hatch: re-deploy the current main SHA.
+# Production deploy runs after a successful CI run on main.
+# workflow_dispatch is the manual escape hatch: re-deploy the current main SHA.
 on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -14,7 +18,10 @@ concurrency:
 
 jobs:
   deploy:
-    if: github.ref == 'refs/heads/main'
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_branch == 'main')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: production
@@ -22,6 +29,9 @@ jobs:
       PROD_URL: ${{ vars.PROD_URL }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # workflow_run must deploy the commit CI validated, not the branch tip.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 24
@@ -29,6 +39,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
+      # Vercel builds the api/ Python function with uv.
+      - run: pip install uv
       - run: npm install --global vercel@68.6.0 --ignore-scripts
       - name: Pull Vercel environment
         env:
@@ -52,15 +64,20 @@ jobs:
           set -o pipefail
           DEPLOY_URL=$(vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN" | tail -n 1)
           test -n "$DEPLOY_URL"
+          echo "DEPLOY_URL=$DEPLOY_URL" >> "$GITHUB_ENV"
           echo "Deployed: $DEPLOY_URL"
-      - run: |
+      - name: Wait for liveness
+        run: |
           test -n "$PROD_URL"
           python scripts/wait_http.py "$PROD_URL/api/health" 90
-      - run: python scripts/smoke_prod.py --base "$PROD_URL" --production
+      - name: Production smoke
+        run: python scripts/smoke_prod.py --base "$PROD_URL" --production
       - name: Roll back on failure
         if: failure() && steps.deploy.outcome == 'success'
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-        run: vercel rollback --token="$VERCEL_TOKEN" --non-interactive --timeout=3m
+        run: |
+          echo "::warning::Deployment smoke failed; rolling back to the previous production deployment."
+          vercel rollback --token="$VERCEL_TOKEN" --non-interactive --timeout=3m

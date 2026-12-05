@@ -27,11 +27,13 @@ curl -fsS https://engineering-toolbox-livid.vercel.app/api/readyz
 
 ## Deploy
 
-Production deploy is automatic on merge to `main`: the `deploy` job in
-`.github/workflows/ci.yml` waits for `ci-gate`, then runs `vercel pull`,
+Production deploy is automatic after a successful CI run on `main`
+(`workflow_run` in `.github/workflows/deploy.yml`). It runs `vercel pull`,
 `vercel build --prod`, `vercel deploy --prebuilt --prod`, readiness wait and
 `scripts/smoke_prod.py --production`. A failed smoke triggers `vercel rollback`.
-`.github/workflows/deploy.yml` is the manual escape hatch (`workflow_dispatch`).
+The same workflow is the manual escape hatch (`workflow_dispatch`).
+The Vercel build compiles the `api/index.py` Python function, so the runner
+installs `uv` before `vercel build`.
 
 Required GitHub Secrets:
 

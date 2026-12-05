@@ -168,12 +168,13 @@ Production: <https://engineering-toolbox-livid.vercel.app>. Vercel: проект
 `engineering-toolbox` (team ZTU_team), root directory `./` — в этом репозитории
 корень и есть приложение.
 
-Деплой — job `deploy` в `ci.yml`: после зелёного `ci-gate` на `main` GitHub
-Actions выполняет `vercel pull → vercel build --prod → vercel deploy --prebuilt
---prod`, затем `scripts/smoke_prod.py --production`; при падении smoke —
-`vercel rollback`. `deploy.yml` — ручной повторный деплой
-(`workflow_dispatch`). Секреты: `VERCEL_TOKEN`, `VERCEL_ORG_ID`,
-`VERCEL_PROJECT_ID`; переменная `PROD_URL`.
+Деплой — `.github/workflows/deploy.yml`: после успешного CI на `main`
+(`workflow_run`) GitHub Actions выполняет `vercel pull → vercel build --prod →
+vercel deploy --prebuilt --prod`, затем `scripts/smoke_prod.py --production`;
+при падении smoke — `vercel rollback`. Тот же workflow можно запустить вручную
+(`workflow_dispatch`) для повторного деплоя `main`. Vercel собирает
+Python-функцию `api/index.py`, поэтому в runner ставится `uv`. Секреты:
+`VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`; переменная `PROD_URL`.
 
 **Важно:** адреса вида `engineering-toolbox-<hash>-ztu-team.vercel.app` —
 immutable deployment URL; после передеплоя они отдают `DEPLOYMENT_NOT_FOUND`.

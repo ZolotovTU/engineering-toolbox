@@ -40,7 +40,7 @@ coincidental_reliance_items: []
 | `tests/e2e/test_golden.py` | 3 golden scenarios | ✓ EXISTS + SUBSTANTIVE | G1/G2 offline, G3 live |
 | `docs/security-audit.md` | OWASP + tools | ✓ EXISTS + SUBSTANTIVE | 10 categories, findings, accepted risks |
 | `.github/workflows/ci.yml` | CI with `ci-gate` | ✓ EXISTS + SUBSTANTIVE | node/python/e2e/security/tests-guard |
-| `.github/workflows/deploy.yml` | Manual Vercel deploy + smoke + rollback | ✓ EXISTS + SUBSTANTIVE | `workflow_dispatch`, main only |
+| `.github/workflows/deploy.yml` | Auto + manual Vercel deploy + smoke + rollback | ✓ EXISTS + SUBSTANTIVE | `workflow_run` after CI on main, `workflow_dispatch` |
 | `.github/workflows/uptime.yml` | Readiness cron | ✓ EXISTS + SUBSTANTIVE | every 15 min |
 | `scripts/smoke_prod.py` | Production smoke | ✓ EXISTS + SUBSTANTIVE | 19/19 local checks |
 | `docs/RUNBOOK.md` | Deploy/rollback/logs | ✓ EXISTS + SUBSTANTIVE | incident checklist |
@@ -51,7 +51,7 @@ coincidental_reliance_items: []
 | From | To | Via | Status | Details |
 |------|----|----|--------|---------|
 | CI `ci-gate` | branch protection | required check | ? NEEDS HUMAN | Set in GitHub repo settings |
-| CI success on main | deploy job | `needs: [ci-gate]` in `ci.yml` | ✓ WIRED | deploy job |
+| CI success on main | deploy workflow | `workflow_run` in `deploy.yml` | ✓ WIRED | result checked, main only |
 | deploy | production smoke | `scripts/smoke_prod.py` | ✓ WIRED | job step |
 | smoke failure | rollback | `vercel rollback` | ✓ WIRED | `if: failure()` |
 | UptimeRobot | `/api/readyz` | external monitor | ? NEEDS HUMAN | Create monitor in dashboard |
