@@ -17,7 +17,7 @@ the owner. A DeepSeek V4.1 Flash pass was also used during development.
 | Severity | Finding | Fix |
 |---|---|---|
 | blocker | Review workflow executed PR-controlled `opencode.json`/agent with `POLZA_API_KEY` | Reviewer now runs in `/tmp/review` with a trusted config from the workflow; PR config is never loaded; only `pr.diff`/`stat.txt` are readable |
-| blocker | `npm install -g @opencode/cli` ran in the untrusted checkout (`.npmrc` attack) | Install from `/tmp` with `npm_config_userconfig=/dev/null`, pinned `@opencode/cli@2.4.5`, `--ignore-scripts` |
+| blocker | `npm install -g @opencode/cli` ran in the untrusted checkout (`.npmrc` attack) | Install from `/tmp` with `npm_config_userconfig=/dev/null`, pinned `@opencode/cli@2.4.5`; the package postinstall runs only in the trusted directory |
 | blocker | `pytest --tracing` without `pytest-playwright` | Removed `--tracing`; e2e uses the existing sync fixtures |
 | blocker | `pip-audit --no-deps --disable-pip` fails on unpinned requirements | Audit resolves both root and backend requirements against OSV |
 | major | `npm run test:unit:coverage | tee` hid unit failures | `set -o pipefail` added |

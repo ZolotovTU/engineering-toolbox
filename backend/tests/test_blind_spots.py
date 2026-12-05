@@ -55,6 +55,8 @@ def test_request_id_is_generated_and_sanitized(api):
 
 
 def test_readyz_reports_missing_config(api):
+    api.client_app._READYZ_CACHE["at"] = 0.0
+
     def missing() -> Settings:
         return Settings(
             _env_file=None,
@@ -463,6 +465,23 @@ def test_catalog_rejects_long_source_url_and_tags(api, user_headers):
     assert long_tag.status_code == 422
 
 
+def test_catalog_accepts_uppercase_http_scheme(api, user_headers):
+    api.catalog.editor = True
+    response = api.client.post(
+        "/catalog",
+        json={
+            "kind": "package",
+            "code": "UPPER-1",
+            "title": "Upper",
+            "summary": "upper",
+            "source_url": "HTTPS://example.test/doc",
+            "published": True,
+        },
+        headers=user_headers,
+    )
+    assert response.status_code == 201, response.text
+
+
 def test_catalog_rejects_non_finite_data(api, user_headers):
     api.catalog.editor = True
     for index, raw in enumerate(("NaN", "Infinity"), start=1):
@@ -552,4 +571,4 @@ def test_cors_does_not_allow_foreign_origin(api):
             "Access-Control-Request-Method": "GET",
         },
     )
-    assert response.headers.get("access-control-allow-origin") != "https://evil.test"
+    assert response.headers.get("access-control-allow-origin") is None

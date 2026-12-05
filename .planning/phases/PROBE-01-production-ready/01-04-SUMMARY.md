@@ -13,7 +13,7 @@ provides:
 affects: [docs]
 tech-stack:
   added: [GitHub Actions, Vercel CLI, OpenCode]
-  patterns: [ci-gate, workflow_run deploy, advisory AI review]
+  patterns: [ci-gate, deploy job after ci-gate, advisory AI review]
 key-files:
   created:
     - .github/workflows/ci.yml

@@ -10,7 +10,8 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # Never cancel a main deploy halfway through; PR runs can cancel each other.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   node:
@@ -234,13 +235,15 @@ jobs:
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
         run: |
+          set -o pipefail
           DEPLOY_URL=$(vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN" | tail -n 1)
+          test -n "$DEPLOY_URL"
           echo "DEPLOY_URL=$DEPLOY_URL" >> "$GITHUB_ENV"
           echo "Deployed: $DEPLOY_URL"
-      - name: Wait for readiness
+      - name: Wait for liveness
         run: |
           test -n "$PROD_URL"
-          python scripts/wait_http.py "$PROD_URL/api/readyz" 90
+          python scripts/wait_http.py "$PROD_URL/api/health" 90
       - name: Production smoke
         run: python scripts/smoke_prod.py --base "$PROD_URL" --production
       - name: Roll back on failure

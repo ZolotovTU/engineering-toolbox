@@ -7,6 +7,7 @@ import logging
 import math
 import os
 import re
+import threading
 import time
 import uuid
 from typing import Annotated, Any, Literal, NoReturn
@@ -76,6 +77,7 @@ logger = logging.getLogger("probe.api")
 _REQUEST_ID_RE = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
 _READYZ_CACHE: dict[str, Any] = {"at": 0.0, "status": 503, "payload": {}}
 _READYZ_TTL_SECONDS = 10
+_READYZ_LOCK = threading.Lock()
 
 
 @app.middleware("http")
@@ -87,6 +89,9 @@ async def request_context(request: Request, call_next):
     response = await call_next(request)
     duration_ms = round((time.perf_counter() - started) * 1000, 2)
     response.headers["X-Request-ID"] = request_id
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    response.headers.setdefault("X-Frame-Options", "DENY")
     logger.info(
         json.dumps(
             {
@@ -107,7 +112,7 @@ def _json_safe(value: Any) -> Any:
     if isinstance(value, float) and not math.isfinite(value):
         return str(value)
     if isinstance(value, dict):
-        return {key: _json_safe(item) for key, item in value.items()}
+        return {key: _json_safe(item) for key, item in value.items() if key not in {"input", "url"}}
     if isinstance(value, list):
         return [_json_safe(item) for item in value]
     if not isinstance(value, (str, int, float, bool, type(None))):
@@ -342,7 +347,7 @@ def _has_non_finite(value: Any) -> bool:
 def validate_catalog_payload(values: dict[str, Any]) -> dict[str, Any]:
     """Enforce the catalog contract: http(s) source and bounded JSON data."""
     source_url = values.get("source_url")
-    if source_url is not None and not source_url.startswith(("http://", "https://")):
+    if source_url is not None and not source_url.lower().startswith(("http://", "https://")):
         raise ValueError("source_url must use http or https")
     data = values.get("data")
     if data is not None and _has_non_finite(data):
@@ -416,45 +421,46 @@ def readyz(
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> JSONResponse:
     """Readiness for the platform/monitor: are the critical dependencies reachable?"""
-    cached_at = float(_READYZ_CACHE.get("at", 0.0))
-    if time.monotonic() - cached_at < _READYZ_TTL_SECONDS:
-        return JSONResponse(_READYZ_CACHE["payload"], status_code=int(_READYZ_CACHE["status"]))
+    with _READYZ_LOCK:
+        cached_at = float(_READYZ_CACHE.get("at", 0.0))
+        if time.monotonic() - cached_at < _READYZ_TTL_SECONDS:
+            return JSONResponse(_READYZ_CACHE["payload"], status_code=int(_READYZ_CACHE["status"]))
 
-    checks: dict[str, str] = {
-        "supabase": "not_configured",
-        "postgrest": "not_configured",
-    }
-    code = status.HTTP_503_SERVICE_UNAVAILABLE
-    if settings.supabase_url and settings.supabase_publishable_key:
-        base = settings.supabase_url.rstrip("/")
-        headers = {"apikey": settings.supabase_publishable_key}
-        for name, url in (
-            ("supabase", f"{base}/auth/v1/health"),
-            ("postgrest", f"{base}/rest/v1/"),
-        ):
-            try:
-                response = httpx.get(url, headers=headers, timeout=2.0)
-            except (httpx.HTTPError, httpx.InvalidURL):
-                checks[name] = "unreachable"
-                continue
-            if response.status_code == status.HTTP_200_OK:
-                checks[name] = "ok"
-            elif response.status_code in {
-                status.HTTP_401_UNAUTHORIZED,
-                status.HTTP_403_FORBIDDEN,
-            }:
-                checks[name] = "config_error"
-            else:
-                checks[name] = f"http_{response.status_code}"
-        if all(value == "ok" for value in checks.values()):
-            code = status.HTTP_200_OK
+        checks: dict[str, str] = {
+            "supabase": "not_configured",
+            "postgrest": "not_configured",
+        }
+        code = status.HTTP_503_SERVICE_UNAVAILABLE
+        if settings.supabase_url and settings.supabase_publishable_key:
+            base = settings.supabase_url.rstrip("/")
+            headers = {"apikey": settings.supabase_publishable_key}
+            for name, url in (
+                ("supabase", f"{base}/auth/v1/health"),
+                ("postgrest", f"{base}/rest/v1/"),
+            ):
+                try:
+                    response = httpx.get(url, headers=headers, timeout=2.0)
+                except (httpx.HTTPError, httpx.InvalidURL):
+                    checks[name] = "unreachable"
+                    continue
+                if response.status_code == status.HTTP_200_OK:
+                    checks[name] = "ok"
+                elif response.status_code in {
+                    status.HTTP_401_UNAUTHORIZED,
+                    status.HTTP_403_FORBIDDEN,
+                }:
+                    checks[name] = "config_error"
+                else:
+                    checks[name] = f"http_{response.status_code}"
+            if all(value == "ok" for value in checks.values()):
+                code = status.HTTP_200_OK
 
-    payload = {
-        "status": "ok" if code == status.HTTP_200_OK else "degraded",
-        "checks": checks,
-    }
-    _READYZ_CACHE.update(at=time.monotonic(), status=code, payload=payload)
-    return JSONResponse(payload, status_code=code)
+        payload = {
+            "status": "ok" if code == status.HTTP_200_OK else "degraded",
+            "checks": checks,
+        }
+        _READYZ_CACHE.update(at=time.monotonic(), status=code, payload=payload)
+        return JSONResponse(payload, status_code=code)
 
 
 @app.get("/me")

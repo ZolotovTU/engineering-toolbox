@@ -53,7 +53,7 @@ shadcn/ui (Base UI, `base-mira`), Motion, GSAP, three + `@react-three/fiber`,
 - **AI-ревью:** `.github/workflows/review.yml`; QA-ревью — Claude Haiku 5.5,
   code review — GLM-5.4, оба read-only и оба комментария остаются в PR.
 
-<!-- После первого зелёного прогона: ![Зелёный CI](docs/screenshots/ci-green.png) -->
+![Зелёный CI](docs/screenshots/ci-green.png)
 
 Внешние шаги, которые выполняет владелец после push: branch protection,
 UptimeRobot, секреты Vercel и первый production smoke.
