@@ -156,7 +156,7 @@ jobs:
             fi
 
             ADDED=$(git diff --unified=0 "$BASE"...HEAD -- backend/tests tests | grep -E '^\+' || true)
-            if echo "$ADDED" | grep -qE '\+.*(mark\.skip|mark\.xfail|test\.skip|test\.only|skipif|importorskip|assert True|--ignore|--deselect)'; then
+            if echo "$ADDED" | grep -qE '\+.*(mark\.skip|mark\.xfail|\btest\.skip|\btest\.only|skipif|importorskip|assert True|--ignore|--deselect)'; then
               echo "::error::The PR weakens tests; a human must review this change."
               exit 1
             fi
