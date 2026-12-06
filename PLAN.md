@@ -214,7 +214,7 @@
 
 ## Этап 17 — Production Ready: QA, security, CI/CD, deploy ✅ (2026-12-06)
 
-- ✅ Backend: 130 тестов — error paths, границы, CORS, `X-Request-ID`,
+- ✅ Backend: 157 тестов — error paths, границы, CORS, `X-Request-ID`,
   `/readyz`, LLM-адаптер, live concurrency.
 - ✅ Frontend: 47 unit-тестов на `node:test` + coverage (96% lines),
   CRC/Modbus/calc-error/hex/SI/protobuf-boundaries.

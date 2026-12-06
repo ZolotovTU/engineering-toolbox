@@ -188,8 +188,11 @@ jobs:
             if [ ! -s "$out" ]; then
               echo "::error::$out is empty; the reviewer failed."
               verdict_failed=1
-            elif ! grep -qE '^VERDICT:' "$out"; then
-              echo "::error::$out has no final VERDICT line."
+              continue
+            fi
+            last_line=$(awk 'NF { line=$0 } END { print line }' "$out" | tr -d '\r')
+            if ! printf '%s\n' "$last_line" | grep -qE '^VERDICT: (APPROVE|REQUEST_CHANGES)$'; then
+              echo "::error::$out does not end with 'VERDICT: APPROVE|REQUEST_CHANGES'."
               verdict_failed=1
             fi
           done

@@ -15,7 +15,7 @@ GitLab: <https://gitlab.com/ztu-group924042/engineering-toolbox>.
 
 Текущая база качества:
 
-- backend: 130 контрактных тестов, 8 интеграционных RLS-тестов;
+- backend: 157 контрактных тестов, 8 интеграционных RLS-тестов;
 - frontend: unit-проверки (`node:test`), Playwright-скрипты для UI и production-smoke;
 - `npm run lint`, `npm run typecheck`, `npm run build` — зелёные;
 - RLS и security hardening Supabase (миграции 0001–0004) уже сделаны;

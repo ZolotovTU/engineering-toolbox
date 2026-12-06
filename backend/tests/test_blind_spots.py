@@ -133,17 +133,18 @@ def test_readyz_postgrest_root_401_is_reachable(api, monkeypatch):
 
 
 def test_readyz_requests_auth_settings_and_postgrest(api, monkeypatch):
-    urls: list[str] = []
+    calls: list[tuple[str, dict[str, str]]] = []
 
     def fake_get(url, *args, **kwargs):
-        urls.append(url)
+        calls.append((url, kwargs.get("headers") or {}))
         return ReadyResponse(200)
 
     assert _readyz(api, monkeypatch, fake_get).status_code == 200
-    assert urls == [
+    assert [url for url, _ in calls] == [
         "https://example.test/auth/v1/settings",
         "https://example.test/rest/v1/",
     ]
+    assert all(headers.get("apikey") == "test-key" for _, headers in calls)
 
 
 @pytest.mark.parametrize(
@@ -182,6 +183,33 @@ def test_readyz_http_error_is_503(api, monkeypatch):
     assert response.status_code == 503
     assert response.json()["checks"] == {
         "supabase": "http_500",
+        "postgrest": "http_500",
+    }
+
+
+@pytest.mark.parametrize("error", [httpx.ConnectError("boom"), httpx.ReadTimeout("slow")])
+def test_readyz_network_errors_are_503(api, monkeypatch, error):
+    def fake_get(url, *args, **kwargs):
+        if "auth/v1/settings" in url:
+            raise error
+        return ReadyResponse(200)
+
+    response = _readyz(api, monkeypatch, fake_get)
+    assert response.status_code == 503
+    assert response.json()["checks"] == {
+        "supabase": "unreachable",
+        "postgrest": "ok",
+    }
+
+
+def test_readyz_postgrest_500_is_503(api, monkeypatch):
+    def fake_get(url, *args, **kwargs):
+        return ReadyResponse(200 if "auth/v1/settings" in url else 500)
+
+    response = _readyz(api, monkeypatch, fake_get)
+    assert response.status_code == 503
+    assert response.json()["checks"] == {
+        "supabase": "ok",
         "postgrest": "http_500",
     }
 
@@ -234,7 +262,7 @@ def test_readyz_cache_expires_after_ttl(api, monkeypatch):
         calls["count"] += 1
         return ReadyResponse(200)
 
-    monkeypatch.setattr(api.client_app.time, "monotonic", fake_now)
+    monkeypatch.setattr(api.client_app, "_monotonic", fake_now)
     monkeypatch.setattr(api.client_app.httpx, "get", fake_get)
     api.client_app._READYZ_CACHE["at"] = float("-inf")
     overrides = api.client_app.app.dependency_overrides

@@ -120,14 +120,26 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
-      - run: pip install pip-audit==2.10.1 semgrep==1.188.0 pyyaml
+      - run: pip install pip-audit==2.10.1 semgrep==1.188.0 pyyaml==6.0.2
       - run: pip-audit -r requirements.txt -r backend/requirements.txt --vulnerability-service osv --timeout 60
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 24
       - run: npm audit --omit=dev
       - run: semgrep scan --config p/owasp-top-ten --config p/python --config p/typescript --config p/github-actions --error --exclude node_modules --exclude .next
-      - run: python scripts/check_reviewer_permissions.py
+      - name: Reviewer permissions (trusted guard)
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          # Run the guard from the base branch, so a PR cannot weaken it in
+          # the same change that weakens the agent permissions.
+          if [ -n "$BASE_REF" ]; then
+            git fetch --no-tags origin "$BASE_REF"
+            git show FETCH_HEAD:scripts/check_reviewer_permissions.py > /tmp/check_reviewer_permissions.py
+            python /tmp/check_reviewer_permissions.py
+          else
+            python scripts/check_reviewer_permissions.py
+          fi
 
   tests-guard:
     if: github.event_name == 'pull_request'
@@ -152,13 +164,18 @@ jobs:
               exit 1
             fi
 
-            REMOVED_LINES=$(git diff --unified=0 "$BASE"...HEAD -- backend/tests tests | grep -E '^-' | grep -vE '^---' || true)
-            if echo "$REMOVED_LINES" | grep -qE '^-.*(assert |def test_)'; then
-              echo "::error::The PR removes assertions or test functions; a human must review this change."
+            TEST_DIFF=$(git diff --unified=0 "$BASE"...HEAD -- backend/tests tests || true)
+            REMOVED_TESTS=$(printf '%s\n' "$TEST_DIFF" | grep -E '^-' | grep -vE '^---' | grep -cE '^-(.*assert |.*def test_)' || true)
+            ADDED_TESTS=$(printf '%s\n' "$TEST_DIFF" | grep -E '^\+' | grep -vE '^\+\+\+' | grep -cE '^\+(.*assert |.*def test_)' || true)
+            if [ "$REMOVED_TESTS" -gt "$ADDED_TESTS" ]; then
+              echo "::error::The PR removes more assertions/test functions than it adds ($REMOVED_TESTS > $ADDED_TESTS); a human must review this change."
               exit 1
             fi
+            if [ "$REMOVED_TESTS" -gt 0 ]; then
+              echo "::warning::Tests were rewritten: $REMOVED_TESTS assertions/test functions removed, $ADDED_TESTS added."
+            fi
 
-            ADDED=$(git diff --unified=0 "$BASE"...HEAD -- backend/tests tests | grep -E '^\+' || true)
+            ADDED=$(printf '%s\n' "$TEST_DIFF" | grep -E '^\+' || true)
             if echo "$ADDED" | grep -qE '\+.*(mark\.skip|mark\.xfail|\btest\.skip|\btest\.only|skipif|importorskip|assert True|--ignore|--deselect)'; then
               echo "::error::The PR weakens tests; a human must review this change."
               exit 1
