@@ -72,7 +72,7 @@
   Playwright-прогон (Python) — 60+ проверок: share-link, persist, 4 вкладки,
   лендинг, FAQ, форма (валидация, honeypot, 400/503), 375 px, обе темы,
   reduced-motion, no-JS. Коммиты: `0c39036` (MVP-код), `ddc4a45` (документы).
-  Осталось: репозиторий GitHub + Vercel (нужны аккаунт и `gh`/`vercel`).
+  На тот момент оставалось: репозиторий GitHub + Vercel (нужны аккаунт и `gh`/`vercel`).
 - 2026-11-14: **production live** — `https://engineering-toolbox-livid.vercel.app`
   (GitLab → Vercel, root `./`); 23/23 браузерных проверок на проде.
   Форма переведена на **Web3Forms** (ключ `66f10bef-…` в компоненте),
@@ -298,8 +298,8 @@
   `requirements.txt` — только runtime-зависимости. Проверено локально
   `uvicorn api.index:app`: `/health`, `/api/health`, `/api/openapi.json` → 200.
   Для Vercel `NEXT_PUBLIC_API_URL=/api` (относительный путь работает на
-  preview и production); локально — `http://127.0.0.1:8000`. Осталось:
-  env-переменные в Vercel и merge/push `beckend` в `main`.
+  preview и production); локально — `http://127.0.0.1:8000`. На тот момент
+  оставалось: env-переменные в Vercel и merge/push `beckend` в `main`.
 
 - 2026-12-05: **Production Ready: QA/CI/CD/security contour.** Ветка
   `feature/production-ready` от `origin/main`. Собраны: 120 backend-тестов
@@ -327,6 +327,11 @@
   (PostgREST с publishable-ключом отвечает 401 — это reachable, не ошибка).
   Uptime workflow вручную зелёный. Backend 123, unit 47, e2e 2+1.
   Branch protection: required `ci-gate`, strict, enforce_admins.
+  GitLab-автодеплой в Vercel отключён — прод обновляет только GitHub Actions.
+- 2026-12-06: **Code review — GLM-5.3 Flash.** `z-ai/glm-5.4` заменён на
+  `z-ai/glm-5.3-flash` в `.github/workflows/review.yml`, `opencode.json` и
+  `.opencode/agents/reviewer-glm.md`. Flash — reasoning-first; opencode CLI
+  показывает reasoning отдельно от ответа, поэтому итоговый markdown не пустой.
 
 ## Решения и причины
 
@@ -526,9 +531,9 @@ DC 88 53` OK; `01 03 00 00 00 02 C4 0C` — намеренно BAD.
   агента может быть заблокирован правами.
 - Vercel CLI deploy требует `VERCEL_TOKEN`, `VERCEL_ORG_ID`,
   `VERCEL_PROJECT_ID` в GitHub Secrets. Автодеплой настроен и проверен
-  (`workflow_run`); за владельцем — отключить GitLab-автодеплой в Vercel и,
-  опционально, создать монитор UptimeRobot (GitHub `Uptime` уже проверяет
-  `/api/readyz` каждые 15 минут).
+  (`workflow_run`); GitLab-автодеплой в Vercel отключён (2026-12-06), так что
+  единственный путь в прод — GitHub Actions. Опционально — монитор UptimeRobot
+  (GitHub `Uptime` уже проверяет `/api/readyz` каждые 15 минут).
 - Live e2e библиотеки (`E2E_USER_EMAIL`/`E2E_USER_PASSWORD`) не входит в
   PR-CI: нужен живой Supabase и API. Он запускается вручную или post-deploy.
 - `pip-audit` локально может падать по таймауту PyPI из РФ; в GitHub Actions
@@ -556,8 +561,8 @@ DC 88 53` OK; `01 03 00 00 00 02 C4 0C` — намеренно BAD.
   странице (Auth → Providers → Email) можно ужесточать и на Free.
 - **Деплой API — Vercel Python Function**: холодный старт функции и лимит
   `maxDuration` 60 с; AI-запрос ограничен 25 с, поэтому укладывается.
-  `NEXT_PUBLIC_API_URL` на Vercel должен быть `/api` (относительный), иначе
-  preview-билды будут ходить в прод-API.
+  `NEXT_PUBLIC_API_URL` на Vercel должен быть `/api` (относительный); Git-based
+  preview-деплои отключены, прод обновляет только CI.
 
 ## Открытые вопросы
 

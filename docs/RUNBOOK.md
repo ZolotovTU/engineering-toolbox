@@ -7,7 +7,7 @@
 - API: FastAPI as a Vercel Python function, `/api/*` → `api/index.py`.
 - Data: Supabase Cloud (Auth, Postgres/RLS, pgvector).
 - AI: polza.ai (OpenAI-compatible), fallback model.
-- Monitoring: UptimeRobot on `/api/readyz` + GitHub Actions `uptime.yml`.
+- Monitoring: GitHub Actions `uptime.yml` every 15 min (UptimeRobot optional).
 
 ## Health checks
 
@@ -29,8 +29,9 @@ curl -fsS https://engineering-toolbox-livid.vercel.app/api/readyz
 
 Production deploy is automatic after a successful CI run on `main`
 (`workflow_run` in `.github/workflows/deploy.yml`). It runs `vercel pull`,
-`vercel build --prod`, `vercel deploy --prebuilt --prod`, readiness wait and
-`scripts/smoke_prod.py --production`. A failed smoke triggers `vercel rollback`.
+`vercel build --prod`, `vercel deploy --prebuilt --prod`, liveness wait on
+`/api/health` and `scripts/smoke_prod.py --production`. A failed smoke triggers
+`vercel rollback`.
 The same workflow is the manual escape hatch (`workflow_dispatch`).
 The Vercel build compiles the `api/index.py` Python function, so the runner
 installs `uv` before `vercel build`.

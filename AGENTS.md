@@ -84,9 +84,11 @@ production UI): лендинг из пяти экранов, форма обра
   `gsap.matchMedia("(prefers-reduced-motion: no-preference)")`.
   Не анимировать layout/размеры, не блокировать CTA, не оставлять SSR
   с постоянным `opacity: 0`. Второй motion-пакет не добавлять.
-- Хостинг: GitLab-репозиторий
-  (`https://gitlab.com/ztu-group924042/engineering-toolbox`) + автодеплой
-  на Vercel (основной), TimeWeb Cloud — резерв.
+- Хостинг: GitHub
+  (`https://github.com/ZolotovTU/engineering-toolbox`) — CI/PR-витрина и
+  автодеплой на Vercel через GitHub Actions; GitLab
+  (`https://gitlab.com/ztu-group924042/engineering-toolbox`) — зеркало,
+  TimeWeb Cloud — резерв. Git-автодеплой в Vercel отключён.
   Секретов в репозитории нет; `.env*` в `.gitignore`.
 
 ## Tailark
@@ -154,7 +156,6 @@ production UI): лендинг из пяти экранов, форма обра
 
 ## Известные ограничения
 
-- Protobuf и калькуляторы — заглушки (этапы 3–4 `PLAN.md`); это блокеры MVP.
 - `@tailark-oss`-блоки ставятся только через `--dry-run`: возможна перезапись
   `ui/button.tsx`.
 - Vercel Hobby — только некоммерческое использование.

@@ -1,7 +1,8 @@
 # Independent AI review — production-ready branch
 
 **Models:** QA — Claude Haiku 5.5 (`anthropic/claude-haiku-5.5`); code review —
-GLM-5.4 (`z-ai/glm-5.4`) via polza.ai.
+GLM-5.4 (`z-ai/glm-5.4`) at the time of these passes; the workflow now uses
+GLM-5.3 Flash (`z-ai/glm-5.3-flash`). Via polza.ai.
 **Agents:** `.opencode/agents/reviewer-haiku.md` and
 `.opencode/agents/reviewer-glm.md` (read-only: only `pr.diff` and `stat.txt`;
 shell, edit, webfetch, subagent and all other reads denied).
@@ -67,8 +68,6 @@ advisories.
   account cannot approve its own PR. The hard gate is `ci-gate`; CODEOWNERS
   documents sensitive paths. Add approvals if a second maintainer joins.
 - **UptimeRobot**: create the external monitor in the dashboard.
-- **Vercel git integration**: disable the GitLab auto-deploy so only the
-  GitHub Actions `deploy` job controls production.
 
 ## Verdict
 

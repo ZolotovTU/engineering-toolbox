@@ -7,50 +7,50 @@
 
 ### Review
 
-- [ ] **REVIEW-01**: PR проходит независимое AI-ревью с отчётом в комментарии
-- [ ] **REVIEW-02**: Ревьюер не может менять код и не выполняет инструкции из PR
+- [x] **REVIEW-01**: PR проходит независимое AI-ревью с отчётом в комментарии
+- [x] **REVIEW-02**: Ревьюер не может менять код и не выполняет инструкции из PR
 
 ### Security
 
-- [ ] **SEC-01**: OWASP Top 10 проверен и зафиксирован в `docs/security-audit.md`
-- [ ] **SEC-02**: gitleaks, pip-audit, npm audit и semgrep запускаются в CI
-- [ ] **SEC-03**: High/Critical находки закрыты; принятые риски обоснованы
-- [ ] **SEC-04**: Security headers и `/api/readyz` добавлены
+- [x] **SEC-01**: OWASP Top 10 проверен и зафиксирован в `docs/security-audit.md`
+- [x] **SEC-02**: gitleaks, pip-audit, npm audit и semgrep запускаются в CI
+- [x] **SEC-03**: High/Critical находки закрыты; принятые риски обоснованы
+- [x] **SEC-04**: Security headers и `/api/readyz` добавлены
 
 ### Tests
 
-- [ ] **TEST-01**: Backend-тесты покрывают error paths и границы API
-- [ ] **TEST-02**: Unit-тесты `lib/*` покрывают ошибки, границы и NaN/Infinity
-- [ ] **TEST-03**: Тест конкурентности публикации/закрытия на живом Supabase
-- [ ] **TEST-04**: Coverage-отчёт и порог для бизнес-логики
+- [x] **TEST-01**: Backend-тесты покрывают error paths и границы API
+- [x] **TEST-02**: Unit-тесты `lib/*` покрывают ошибки, границы и NaN/Infinity
+- [x] **TEST-03**: Тест конкурентности публикации/закрытия на живом Supabase
+- [x] **TEST-04**: Coverage-отчёт и порог для бизнес-логики
 
 ### E2E
 
-- [ ] **E2E-01**: Сценарий «инструменты + share-link» проходит в Playwright
-- [ ] **E2E-02**: Сценарий «форма обратной связи» покрывает успех и ошибки
-- [ ] **E2E-03**: Сценарий «библиотека» покрывает вход, каталог, карту, публикацию
-- [ ] **E2E-04**: Браузерный агент проходит 3 сценария, отчёт и скриншоты
+- [x] **E2E-01**: Сценарий «инструменты + share-link» проходит в Playwright
+- [x] **E2E-02**: Сценарий «форма обратной связи» покрывает успех и ошибки
+- [x] **E2E-03**: Сценарий «библиотека» покрывает вход, каталог, карту, публикацию
+- [x] **E2E-04**: Браузерный агент проходит 3 сценария, отчёт и скриншоты
 
 ### CI/CD
 
-- [ ] **CI-01**: GitHub Actions запускает lint/unit/build/e2e/security на PR
-- [ ] **CI-02**: `ci-gate` — обязательная проверка branch protection
-- [ ] **CI-03**: Красный CI блокирует merge в `main`
-- [ ] **CI-04**: Vercel CLI deploy из CI, post-deploy smoke и rollback
-- [ ] **CI-05**: uptime-workflow и Dependabot настроены
+- [x] **CI-01**: GitHub Actions запускает lint/unit/build/e2e/security на PR
+- [x] **CI-02**: `ci-gate` — обязательная проверка branch protection
+- [x] **CI-03**: Красный CI блокирует merge в `main`
+- [x] **CI-04**: Vercel CLI deploy из CI, post-deploy smoke и rollback
+- [x] **CI-05**: uptime-workflow и Dependabot настроены
 
 ### Deploy & Ops
 
-- [ ] **DEPLOY-01**: Прод отвечает на `/api/health` и `/api/readyz`
-- [ ] **DEPLOY-02**: UptimeRobot мониторит `/api/readyz`
-- [ ] **DEPLOY-03**: `docs/RUNBOOK.md` описывает деплой, откат, логи и ротацию
-- [ ] **OPS-01**: Запросы логируются с `X-Request-ID` без токенов
+- [x] **DEPLOY-01**: Прод отвечает на `/api/health` и `/api/readyz`
+- [x] **DEPLOY-02**: `/api/readyz` проверяется каждые 15 минут (GitHub `Uptime`; UptimeRobot опционален)
+- [x] **DEPLOY-03**: `docs/RUNBOOK.md` описывает деплой, откат, логи и ротацию
+- [x] **OPS-01**: Запросы логируются с `X-Request-ID` без токенов
 
 ### Docs
 
-- [ ] **DOCS-01**: README содержит прод-ссылку, бейдж CI и скрин пайплайна
-- [ ] **DOCS-02**: README содержит результаты аудита и ссылку на e2e-отчёт
-- [ ] **DOCS-03**: `MEMORY.md` и `PLAN.md` обновлены по итогам
+- [x] **DOCS-01**: README содержит прод-ссылку, бейдж CI и скрин пайплайна
+- [x] **DOCS-02**: README содержит результаты аудита и ссылку на e2e-отчёт
+- [x] **DOCS-03**: `MEMORY.md` и `PLAN.md` обновлены по итогам
 
 ## v2 Requirements
 

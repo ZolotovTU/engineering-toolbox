@@ -95,14 +95,14 @@
 - **Чекпоинт:** обычный и reduced-motion режимы, повторный скролл, отсутствие
   layout shift; Lighthouse mobile без красного.
 
-## Этап 9 — деплой и сдача (код готов; публикация — за владельцем аккаунта)
+## Этап 9 — деплой и сдача ✅ (2026-12-06)
 
-- GitLab: <https://gitlab.com/ztu-group924042/engineering-toolbox> — удалённый
-  `origin` настроен, история слита со стартовым коммитом GitLab. Рабочая ветка
-  `feature/rewrite` (8 коммитов PROBE), `main` — задеплоенный код до ребрендинга.
-- Vercel: <https://engineering-toolbox-livid.vercel.app> — root `./`, Next.js,
-  Production Branch `main`. Деплой проверен: 23/23 браузерных проверок.
-  Форма работает через Web3Forms, переменные окружения не требуются.
+- GitHub: <https://github.com/ZolotovTU/engineering-toolbox> — основная
+  CI/PR-витрина; GitLab — зеркало
+  (<https://gitlab.com/ztu-group924042/engineering-toolbox>).
+- Vercel: <https://engineering-toolbox-livid.vercel.app> — root `./`, Next.js.
+  Прод обновляется workflow `Deploy` после зелёного CI на `main`; GitLab/Git
+  автодеплой отключён, smoke и rollback в пайплайне.
 - Приёмка: чек-лист `TZ.md` (включая раздел «MVP и публикация»), инкогнито,
   375 px, обе темы, клавиатура, Lighthouse; ссылка в чат курса.
 
@@ -212,11 +212,11 @@
 - Сверка с `Описание ДЗ.txt`: схема, БД + MCP, auth/RLS, API по спеке через
   TDD, фронт на живых данных, AI-фича.
 
-## Этап 17 — Production Ready: QA, security, CI/CD, deploy ✅ (2026-12-05)
+## Этап 17 — Production Ready: QA, security, CI/CD, deploy ✅ (2026-12-06)
 
-- ✅ Backend: 120 тестов — error paths, границы, CORS, `X-Request-ID`,
+- ✅ Backend: 123 теста — error paths, границы, CORS, `X-Request-ID`,
   `/readyz`, LLM-адаптер, live concurrency.
-- ✅ Frontend: 46 unit-тестов на `node:test` + coverage (96% lines),
+- ✅ Frontend: 47 unit-тестов на `node:test` + coverage (96% lines),
   CRC/Modbus/calc-error/hex/SI/protobuf-boundaries.
 - ✅ E2E: G1 tools/share-link, G2 feedback success/error, G3 live library
   (login → catalog → map → publish v1/v2 → export). Отчёт
@@ -225,13 +225,15 @@
   (0), CSP и security headers, `/readyz`, `/docs` off в production,
   валидация `source_url`/`data`, `shadcn` → devDependencies.
 - ✅ CI/CD: `.github/workflows/{ci,review,deploy,uptime}.yml`, `ci-gate`,
-  branch protection, Vercel CLI + post-deploy smoke + rollback, Dependabot.
+  branch protection, Vercel CLI + post-deploy smoke + rollback, Dependabot;
+  автодеплой по `workflow_run`, GitLab-автодеплой в Vercel отключён.
 - ✅ Docs: `docs/RUNBOOK.md`, README с прод-ссылкой и доказательствами,
   `SECURITY.md`.
 - ✅ GSD: `.planning/` (PROJECT/REQUIREMENTS/ROADMAP/STATE, 4 плана фазы
   `PROBE-01-production-ready`), verify → ship.
 - **Чекпоинт:** зелёный CI на PR, merge заблокирован до `ci-gate`, прод
-  отвечает на `/api/health` и `/api/readyz`, UptimeRobot настроен.
+  отвечает на `/api/health` и `/api/readyz` (smoke 21/21), GitHub `Uptime`
+  зелёный; UptimeRobot опционален.
 
 ## Внеплановое — лендинг ✅ завершён (2026-11-05)
 

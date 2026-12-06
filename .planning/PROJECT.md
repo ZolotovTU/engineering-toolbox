@@ -23,17 +23,17 @@ protobuf wire decoder, CRC/контрольные суммы, разбор и с
 - ✓ AI-ответы по документации и справочнику с цитатами и лимитом 20/час
 - ✓ Vercel production + `/api/health`
 
-### Active
+### Fulfilled
 
-- [ ] **REVIEW-01**: Независимый AI-ревьюер проверяет PR и оставляет отчёт
-- [ ] **SEC-01**: OWASP-аудит, секреты и зависимости проверены, High/Critical закрыты
-- [ ] **TEST-01**: Тесты покрывают error paths, границы и конкурентность
-- [ ] **E2E-01**: 2–3 ключевых сценария проходят в Playwright и браузерном агенте
-- [ ] **CI-01**: GitHub Actions гоняет тесты на каждый PR
-- [ ] **CI-02**: Merge в `main` заблокирован до зелёного `ci-gate`
-- [ ] **DEPLOY-01**: Vercel CLI deploy из CI, smoke и rollback
-- [ ] **OPS-01**: `/api/readyz`, health check, uptime-мониторинг, runbook
-- [ ] **DOCS-01**: README с прод-ссылкой, скрином CI и результатами аудита
+- [x] **REVIEW-01**: Независимый AI-ревьюер проверяет PR и оставляет отчёт
+- [x] **SEC-01**: OWASP-аудит, секреты и зависимости проверены, High/Critical закрыты
+- [x] **TEST-01**: Тесты покрывают error paths, границы и конкурентность
+- [x] **E2E-01**: 2–3 ключевых сценария проходят в Playwright и браузерном агенте
+- [x] **CI-01**: GitHub Actions гоняет тесты на каждый PR
+- [x] **CI-02**: Merge в `main` заблокирован до зелёного `ci-gate`
+- [x] **DEPLOY-01**: Vercel CLI deploy из CI, smoke и rollback
+- [x] **OPS-01**: `/api/readyz`, health check, uptime-мониторинг, runbook
+- [x] **DOCS-01**: README с прод-ссылкой, скрином CI и результатами аудита
 
 ### Out of Scope
 
@@ -47,7 +47,7 @@ protobuf wire decoder, CRC/контрольные суммы, разбор и с
 - Production: <https://engineering-toolbox-livid.vercel.app>
 - GitLab: <https://gitlab.com/ztu-group924042/engineering-toolbox>
 - GitHub: <https://github.com/ZolotovTU/engineering-toolbox> (public)
-- Backend: FastAPI + Supabase (Auth, RLS, PostgREST, pgvector), 120 контрактных
+- Backend: FastAPI + Supabase (Auth, RLS, PostgREST, pgvector), 123 контрактных
   тестов и 8 интеграционных RLS-тестов.
 - Frontend: Next.js 16, React 19, TypeScript, Tailwind v4, shadcn/ui.
 - Playwright установлен в Python-версии; глобальный путь OpenCode —
@@ -67,11 +67,11 @@ protobuf wire decoder, CRC/контрольные суммы, разбор и с
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| GitHub public как CI/PR-витрина, GitLab как зеркало | ДЗ требует GitHub Actions; GitLab CI не запускается на аккаунте | — Pending |
-| Vercel CLI deploy из GitHub Actions | Явный CD, smoke и rollback в одном пайплайне | — Pending |
-| OpenCode + polza для AI-ревью | Уже есть ключ и провайдер, не нужен Anthropic | — Pending |
-| Playwright Python + pytest для e2e | Playwright уже установлен, тесты ближе к существующим UI-скриптам | — Pending |
-| UptimeRobot free + `/api/readyz` | Внешний мониторинг без затрат, GitHub cron как fallback | — Pending |
+| GitHub public как CI/PR-витрина, GitLab как зеркало | ДЗ требует GitHub Actions; GitLab CI не запускается на аккаунте | ✓ Done (GitLab — только зеркало) |
+| Vercel CLI deploy из GitHub Actions | Явный CD, smoke и rollback в одном пайплайне | ✓ Done (`workflow_run`, GitLab-автодеплой отключён) |
+| OpenCode + polza для AI-ревью | Уже есть ключ и провайдер, не нужен Anthropic | ✓ Done (advisory) |
+| Playwright Python + pytest для e2e | Playwright уже установлен, тесты ближе к существующим UI-скриптам | ✓ Done |
+| UptimeRobot free + `/api/readyz` | Внешний мониторинг без затрат, GitHub cron как fallback | ✓ Done (GitHub `Uptime`; UptimeRobot опционален) |
 
 ---
 *Last updated: 2026-12-05 after production-ready bootstrap*

@@ -11,7 +11,7 @@
 | `main.py` | `/health`, `/me`, карты регистров, каталог, `doc-sources`, экспорт C-заголовка |
 | `deps.py` | протоколы `AuthClient` / `RegisterStore` / `CatalogStore` / `DocStore` и доменные ошибки |
 | `supabase_clients.py` | httpx-клиенты Auth и PostgREST (токен на запрос, без глобальной сессии) |
-| `tests/` | 45 контрактных тестов на фейках + 8 интеграционных RLS-тестов |
+| `tests/` | 123 контрактных теста на фейках + 8 интеграционных RLS-тестов |
 | `llm.py` | клиент polza.ai: strict JSON schema, retry, fallback, эмбеддинги |
 | `cli.py` | `ingest-docs`, `embed-one`, `search-docs`, `evals` |
 | `scripts/check_supabase.py` | проверка схемы и прав `anon` без вывода секретов |
@@ -19,7 +19,8 @@
 | `scripts/smoke_api.py` | сквозной сценарий на живом PostgREST (create → publish → export → cleanup) |
 | `settings.py` | pydantic-settings, секреты только на сервере |
 
-Ещё не реализовано (этап 15): `POST /assist`, ingestion корпуса, evals.
+`POST /assist`, ingestion корпуса и evals реализованы; live-сценарий —
+`scripts/smoke_api.py`, проверка доступа — `scripts/check_supabase.py`.
 
 ## Запуск
 

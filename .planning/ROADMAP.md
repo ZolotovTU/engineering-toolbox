@@ -22,7 +22,8 @@ CI-01..05, DEPLOY-01..03, OPS-01, DOCS-01..03
   1. PR прошёл независимое AI-ревью, CI зелёный, merge заблокирован при падении.
   2. `npm run check`, backend pytest и e2e зелёные; coverage-отчёт приложен.
   3. Security-аудит завершён, High/Critical закрыты, отчёт в репозитории.
-  4. Прод отвечает на `/api/health` и `/api/readyz`, UptimeRobot настроен.
+  4. Прод отвечает на `/api/health` и `/api/readyz`; мониторинг `/api/readyz`
+     зелёный (GitHub `Uptime`; UptimeRobot опционален).
   5. README содержит прод, скрин CI, аудит, e2e и runbook.
 **Plans**: 4 plans
 

@@ -13,10 +13,10 @@ progress:
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-12-05)
+See: .planning/PROJECT.md (updated 2026-12-06)
 
 **Core value:** Офлайн-инструменты работают без сервера; облачная библиотека и AI добавляют ценность поверх.
-**Current focus:** Phase 1 — Production Ready
+**Current focus:** Milestone complete — production and monitoring verified
 
 ## Current Position
 
@@ -54,16 +54,18 @@ Progress: [██████████] 100%
 - Phase 1: Playwright Python + pytest для e2e.
 - Phase 1: UptimeRobot free + `/api/readyz`.
 
-### Pending Todos
+### Open items
 
-None yet.
+None.
 
 ### Blockers/Concerns
 
 - Resolved: GitHub Secrets настроены; branch protection требует `ci-gate`.
 - Resolved: auto-deploy через `workflow_run` и production smoke.
-- Owner-only, non-blocking: отключить GitLab-автодеплой в Vercel; опционально
-  создать UptimeRobot-монитор (GitHub `Uptime` уже проверяет `/api/readyz`).
+- Resolved: GitLab-автодеплой в Vercel отключён — единственный путь в прод
+  идёт через GitHub Actions.
+- Owner-only, non-blocking: опционально создать UptimeRobot-монитор
+  (GitHub `Uptime` уже проверяет `/api/readyz`).
 
 ## Deferred Items
 

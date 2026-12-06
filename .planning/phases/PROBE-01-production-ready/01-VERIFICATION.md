@@ -94,9 +94,6 @@ coincidental_reliance_items: []
 
 - **UptimeRobot**: optional external monitor for `/api/readyz`; the GitHub
   `Uptime` workflow already checks it every 15 minutes.
-- **Vercel GitLab integration**: disable the GitLab auto-deploy so the GitHub
-  Actions `deploy` workflow is the only path to production (the CLI deploy
-  already works).
 
 ## Gaps Summary
 

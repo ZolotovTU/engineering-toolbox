@@ -96,7 +96,7 @@ status: complete
 - CI: node (lint/typecheck/unit+coverage/build), python (ruff/pytest+coverage),
   e2e (offline), security (gitleaks/pip-audit/npm audit/semgrep),
   tests-guard and the single required `ci-gate`.
-- Review: QA review by Claude Haiku 5.5 and code review by GLM-5.4 (both
+- Review: QA review by Claude Haiku 5.5 and code review by GLM (now GLM-5.3 Flash) (both
   read-only) post independent PR comments; the reviews found real CI issues.
 - Deploy: Vercel CLI from GitHub Actions after a green CI on `main`, with
   readiness wait, production smoke and automatic rollback on failure.

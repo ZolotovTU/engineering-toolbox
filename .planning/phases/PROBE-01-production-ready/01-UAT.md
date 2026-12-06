@@ -43,5 +43,5 @@ blocked: 0
 
 ## Gaps
 
-No gaps found in local verification. External GitHub/Vercel/UptimeRobot setup is
-tracked in `01-VERIFICATION.md` as human verification.
+No gaps found. Production deploy, auto-deploy and monitoring are verified in
+`01-VERIFICATION.md` (status: passed).
