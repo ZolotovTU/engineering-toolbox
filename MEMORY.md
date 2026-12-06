@@ -329,7 +329,7 @@
   поэтому `ok`; неверный ключ всё равно ловится проверкой Auth.
   Живьём: bogus-ключ → Auth 401, `/readyz` → 503 (`test_readyz_live.py`,
   2 passed; `-m integration`, только локально/вручную — в PR CI не входит).
-  Uptime workflow вручную зелёный. Backend 145, unit 47, e2e 2+1.
+  Uptime workflow вручную зелёный. Backend 157, unit 47, e2e 2+1.
   Branch protection: required `ci-gate`, strict, enforce_admins.
   GitLab-автодеплой в Vercel отключён (attestation владельца) — прод обновляет
   только GitHub Actions.
@@ -341,11 +341,14 @@
   `VERDICT: APPROVE|REQUEST_CHANGES`, иначе review-job падает.
 - 2026-12-06: **Пятый проход — усилен CI-контроль ревьюеров.** Скрипт
   `scripts/check_reviewer_permissions.py` проверяет все агенты, root
-  `permissions`/`permission`, write-tools, любые MCP-серверы с `admin` и
-  read-only Supabase; 12 тестов в `backend/tests/test_reviewer_permissions.py`.
-  Время вынесено в `main._monotonic()` (без глобального monkeypatch),
-  `apikey`-заголовок и сетевые ошибки покрыты. `VERDICT:` проверяется по
-  последней непустой строке (`APPROVE|REQUEST_CHANGES`). Backend 145.
+  `permissions`/`permission`, write-tools (truthy строки/словари), inline
+  `agents` и MCP allow-list (только read-only `supabase` remote); 24 теста в
+  `backend/tests/test_reviewer_permissions.py`, включая `main()`.
+  Для PR guard запускается из базовой ветки (`FETCH_HEAD`), поэтому PR не
+  может ослабить его тем же изменением. Время вынесено в `main._monotonic()`
+  (без глобального monkeypatch), `apikey`-заголовок и сетевые ошибки покрыты.
+  `VERDICT:` проверяется по последней непустой строке (`APPROVE|REQUEST_CHANGES`,
+  CRLF снимается). Backend 157.
 
 ## Решения и причины
 

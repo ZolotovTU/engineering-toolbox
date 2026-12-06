@@ -11,7 +11,7 @@
 | `main.py` | `/health`, `/me`, карты регистров, каталог, `doc-sources`, экспорт C-заголовка |
 | `deps.py` | протоколы `AuthClient` / `RegisterStore` / `CatalogStore` / `DocStore` и доменные ошибки |
 | `supabase_clients.py` | httpx-клиенты Auth и PostgREST (токен на запрос, без глобальной сессии) |
-| `tests/` | 145 контрактных тестов на фейках + 8 интеграционных RLS-тестов |
+| `tests/` | 157 контрактных тестов на фейках + 8 интеграционных RLS-тестов |
 | `llm.py` | клиент polza.ai: strict JSON schema, retry, fallback, эмбеддинги |
 | `cli.py` | `ingest-docs`, `embed-one`, `search-docs`, `evals` |
 | `scripts/check_supabase.py` | проверка схемы и прав `anon` без вывода секретов |

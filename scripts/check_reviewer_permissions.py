@@ -1,8 +1,8 @@
 """Fail CI if a reviewer agent gets anything beyond read-only diff access.
 
 The reviewer frontmatter is deny-first: the first rule denies every action,
-then explicit `read` rules allow only pr.diff/stat.txt. The root config must
-not re-enable write tools or expose a privileged MCP server.
+then explicit `read` rules allow only pr.diff/stat.txt. The public config may
+expose exactly one MCP server: read-only Supabase. Anything else is rejected.
 """
 
 from __future__ import annotations
@@ -11,6 +11,7 @@ import json
 import sys
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
 import yaml
 
@@ -18,7 +19,23 @@ ALLOWED_READS = {"pr.diff", "**/pr.diff", "stat.txt", "**/stat.txt"}
 AGENT_DIR = Path(".opencode/agents")
 CONFIG = Path("opencode.json")
 REQUIRED_AGENTS = {"reviewer-haiku.md", "reviewer-glm.md"}
-WRITE_TOOLS = {"bash", "shell", "edit", "write", "patch"}
+RISKY_TOOLS = {"bash", "shell", "edit", "write", "patch", "multiedit", "webfetch"}
+ALLOWED_MCP = {"supabase": "mcp.supabase.com"}
+TRUTHY = {"1", "true", "yes", "on", "allow", "enabled"}
+
+
+def _truthy(value: Any) -> bool:
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, str):
+        return value.strip().lower() in TRUTHY
+    if isinstance(value, dict):
+        return any(
+            _truthy(item)
+            for key, item in value.items()
+            if key in {"enabled", "allow", "default", "value"}
+        )
+    return bool(value)
 
 
 def _frontmatter(text: str) -> dict[str, Any] | None:
@@ -71,6 +88,28 @@ def check_agent(path: Path) -> list[str]:
     return _check_rules(data.get("permissions"), str(path))
 
 
+def _check_mcp(servers: Any) -> list[str]:
+    if not isinstance(servers, dict):
+        return ["opencode.json: mcp.servers must be an object"]
+
+    problems: list[str] = []
+    for name, server in servers.items():
+        if name not in ALLOWED_MCP:
+            problems.append(f"opencode.json: MCP server {name!r} is not allowed")
+            continue
+        if not isinstance(server, dict):
+            problems.append(f"opencode.json: MCP server {name!r} must be an object")
+            continue
+        if server.get("type") != "remote":
+            problems.append(f"opencode.json: MCP server {name!r} must be remote")
+        url = str(server.get("url", ""))
+        if urlparse(url).hostname != ALLOWED_MCP[name]:
+            problems.append(f"opencode.json: MCP server {name!r} must point to {ALLOWED_MCP[name]}")
+        if "read_only=true" not in url:
+            problems.append(f"opencode.json: MCP server {name!r} must be read-only")
+    return problems
+
+
 def check_config(path: Path = CONFIG) -> list[str]:
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
@@ -80,37 +119,31 @@ def check_config(path: Path = CONFIG) -> list[str]:
         return [f"{path}: top level must be an object"]
 
     problems: list[str] = []
-
-    servers = (data.get("mcp") or {}).get("servers") or {}
-    if not isinstance(servers, dict):
-        problems.append(f"{path}: mcp.servers must be an object")
-        servers = {}
-    for name, server in servers.items():
-        if "admin" in str(name).lower():
-            problems.append(f"{path}: privileged MCP server {name!r} is not allowed")
-        url = (server or {}).get("url", "") if isinstance(server, dict) else ""
-        if name == "supabase" and "read_only=true" not in str(url):
-            problems.append(f"{path}: supabase MCP server must be read-only")
+    problems.extend(_check_mcp((data.get("mcp") or {}).get("servers") or {}))
 
     for key in ("permissions", "permission"):
         if key in data:
             problems.extend(_check_rules(data[key], f"{path}:{key}"))
 
+    for key in ("agents", "agent", "mode"):
+        if key in data:
+            problems.append(f"{path}: inline agent definitions ({key}) are not allowed")
+
     tools = data.get("tools")
     if isinstance(tools, dict):
-        for name in WRITE_TOOLS:
-            if tools.get(name) is True:
+        for name, value in tools.items():
+            if name in RISKY_TOOLS and _truthy(value):
                 problems.append(f"{path}: tool {name!r} must not be enabled")
 
     return problems
 
 
 def main() -> int:
-    agents = sorted(AGENT_DIR.glob("*.md"))
+    agents = sorted(AGENT_DIR.glob("reviewer-*.md"))
     names = {path.name for path in agents}
     problems: list[str] = []
     if not agents:
-        problems.append(f"{AGENT_DIR}: no agents found")
+        problems.append(f"{AGENT_DIR}: no reviewer agents found")
     missing = REQUIRED_AGENTS - names
     if missing:
         problems.append(f"{AGENT_DIR}: missing reviewer agents {sorted(missing)}")

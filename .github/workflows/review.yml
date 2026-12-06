@@ -190,7 +190,7 @@ jobs:
               verdict_failed=1
               continue
             fi
-            last_line=$(awk 'NF { line=$0 } END { print line }' "$out")
+            last_line=$(awk 'NF { line=$0 } END { print line }' "$out" | tr -d '\r')
             if ! printf '%s\n' "$last_line" | grep -qE '^VERDICT: (APPROVE|REQUEST_CHANGES)$'; then
               echo "::error::$out does not end with 'VERDICT: APPROVE|REQUEST_CHANGES'."
               verdict_failed=1

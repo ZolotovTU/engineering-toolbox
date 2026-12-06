@@ -140,7 +140,7 @@ npm run check             # lint + typecheck + unit + build — локальны
 npm run test:unit         # node:test: расчёты, CRC, Modbus, protobuf, hex, SI
 npm run test:unit:coverage
 npm run test:ui           # Playwright: вкладки, форма, a11y (нужен dev-сервер)
-cd backend && python -m pytest -q          # 145 тестов
+cd backend && python -m pytest -q          # 157 тестов
 python -m pytest tests/e2e -q              # G1/G2 (dev-сервер)
 python scripts/run_live_e2e.py             # G3 (backend + Supabase)
 ```
@@ -248,7 +248,7 @@ App Platform → приложение из GitLab → Framework `Next.js`, **в�
 | Схема данных из PRD | `architecture.md`: 8 таблиц, связи, RLS, бизнес-сценарий публикации |
 | БД и доступ агента | Supabase Cloud, миграции `0001–0004`; read-only MCP-сервер `supabase` в `opencode.json` |
 | Auth, RLS, негативные тесты | Supabase Auth; `backend/tests/test_access_rls.py` — 8/8 на живом проекте; `scripts/check_supabase.py` — у `anon` нет доступа |
-| API по спеке через TDD | `docs/api.md` → FastAPI; 145 контрактных тестов, Swagger `/docs` |
+| API по спеке через TDD | `docs/api.md` → FastAPI; 157 контрактных тестов, Swagger `/docs` |
 | Фронт на живых данных | `/login`, `/library`, `/library/[mapId]`, `/library/assist` |
 | AI-фича | ответы по документации и справочнику с цитатами, лимит 20/час, evals 10/10 |
 
@@ -267,7 +267,7 @@ App Platform → приложение из GitLab → Framework `Next.js`, **в�
 ```bash
 # backend
 cd backend
-python -m pytest -q                                  # 145 контрактных
+python -m pytest -q                                  # 157 контрактных
 python -m pytest -m integration tests/test_access_rls.py -q   # 8 RLS
 python scripts/check_supabase.py                     # схема и права anon
 python scripts/smoke_api.py                          # сквозной сценарий

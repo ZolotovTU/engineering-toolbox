@@ -71,7 +71,7 @@ Both reviewers returned `REQUEST_CHANGES` on the docs-only PR. Resolution:
 | `/readyz` treats PostgREST 401/403 as `ok`, so a revoked key stays invisible | Auth `/auth/v1/settings` now validates the key (invalid → `401` → `config_error` → 503); PostgREST 401 only means "service reachable". Tests: `test_readyz_invalid_api_key_is_503`, `test_readyz_postgrest_root_401_is_reachable`, `test_readyz_cache_expires_after_ttl` |
 | Deploy waits on liveness, rollback may not fire on a Supabase outage | `smoke_prod.py` still requires `/api/readyz` 200, so a dependency outage fails the deploy and triggers `vercel rollback`; stated in `docs/RUNBOOK.md` |
 | `[x]` marks without evidence | Evidence block added to `.planning/REQUIREMENTS.md` (CI 47643431060, deploy 47643548562, Uptime 47640950098) and `TZ.md`; live e2e marked as a manual run |
-| Test counts not provable by the diff | Counts now 145/47 (including the CI-guard tests); the backend job prints `145 passed` |
+| Test counts not provable by the diff | Counts now 157/47 (including the CI-guard tests); the backend job prints `157 passed` |
 | Wildcard permissions look like allow-all | They are deny-first; a comment in both reviewer agents and the workflow heredocs makes the order explicit |
 | GLM Flash switch unverified | Review job run 47643252702 passed with GLM-5.3 Flash in 1m38s and produced a non-empty verdict; the workflow fails if the final verdict line is missing |
 | `DEPLOY-02` wording rewritten | Original requirement restored and marked **waived** (GitHub `Uptime` replaces UptimeRobot by owner decision) |
@@ -97,19 +97,34 @@ Both reviewers returned `REQUEST_CHANGES` on the docs-only PR. Resolution:
 | Finding | Resolution |
 |---|---|
 | Permission guard skipped misspelled/missing `effect` values | Only an exact `effect: allow` is accepted in the tail; anything else is an error. Frontmatter parsing is fail-closed (no traceback) |
-| The guard could be bypassed through root config | It now scans every agent, root `permissions`/`permission`, write tools (`bash`, `edit`, …), any MCP server with `admin` in the name, and the read-only Supabase URL |
-| No tests for the guard | `backend/tests/test_reviewer_permissions.py`: 12 positive/negative cases run in CI |
+| The guard could be bypassed through root config | It scans reviewer frontmatter, root `permissions`/`permission`, write tools (`bash`, `edit`, …) and the public MCP config |
+| No tests for the guard | `backend/tests/test_reviewer_permissions.py`: positive/negative cases run in CI |
 | Global `time.monotonic` monkeypatch | `main._monotonic()` is the clock seam; tests patch only that symbol |
 | `apikey` header and network errors untested | URL test asserts the header; `ConnectError`, `ReadTimeout`, PostgREST 500 covered |
-| Live readiness test could skip silently | Documented as a local `-m integration` run; accepts 400/401 and fails clearly on network errors |
+| Live readiness test could skip silently | Documented as a local `-m integration` run; a missing URL skips, a broken config fails |
 | `VERDICT:` check was presence-only | Last non-empty line must be exactly `VERDICT: APPROVE` or `VERDICT: REQUEST_CHANGES` |
-| `pyyaml` unpinned in the security job | Pinned to `6.0.3` |
+| `pyyaml` unpinned in the security job | Pinned to `6.0.2`, matching `requirements-dev.txt` |
+
+## Sixth pass (PR #18 follow-up)
+
+| Finding | Resolution |
+|---|---|
+| MCP guard was fail-open for servers without `url` | Allow-list: exactly one MCP server `supabase`, `type: remote`, host `mcp.supabase.com`, `read_only=true`; any other or command-based server is rejected |
+| Root tools accepted only literal `true`; missing `permissions` silently allowed | Truthy strings/dicts (`"allow"`, `{"enabled": true}`) are rejected for `bash`/`edit`/`webfetch`/…; inline `agents`/`agent`/`mode` sections are rejected |
+| Guard was self-referential: a PR could weaken it | The security job runs the guard from `github.base_ref` (`git show FETCH_HEAD:...`) for pull requests; only `main` uses the repo version |
+| `main()`, YAML/JSON edge cases untested | 12 new tests: missing reviewer, unclosed/invalid YAML, empty/non-list permissions, broken JSON, non-object config; 157 backend tests total |
+| `VERDICT:` check missed CRLF | `tr -d '\r'` before matching the last non-empty line |
+| Live test accepted 400 as "invalid key" | Restored exact `401`; `Settings()` errors fail instead of being skipped |
+| `pyyaml` appeared unpinned | It was already in `requirements-dev.txt` (6.0.2); the security job now pins the same version |
+| 429/5xx behaviour untested | Auth 429/503 and PostgREST 500 are covered; docs state the deploy tradeoff |
 
 ## Remaining items (owner-only)
 
 - **Branch protection with required approvals/Code Owners**: a solo GitHub
   account cannot approve its own PR. The hard gate is `ci-gate`; CODEOWNERS
-  documents sensitive paths. Add approvals if a second maintainer joins.
+  covers `.github/`, `.opencode/`, `opencode.json`, `scripts/` and the app
+  paths. Add approvals if a second maintainer joins. The AI review job and the
+  permission guard are advisory hardening, not the merge gate.
 - **UptimeRobot**: create the external monitor in the dashboard.
 
 ## Verdict
