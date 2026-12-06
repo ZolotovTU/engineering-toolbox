@@ -65,9 +65,9 @@ coincidental_reliance_items: []
   `cd49483`.
 - **PR #15** (docs cleanup + GLM-5.3 Flash) — merged as `ffbbb57`.
 - **Main CI** — run
-  [47643431060](https://github.com/ZolotovTU/engineering-toolbox/actions/runs/47643431060):
-  node, python, e2e, security green; `ci-gate` green; screenshot
-  `docs/screenshots/ci-green.png`.
+  [47651237869](https://github.com/ZolotovTU/engineering-toolbox/actions/runs/47651237869):
+  node, python, e2e, security green; `ci-gate` green; screenshots
+  `docs/screenshots/ci-green.png` and `docs/screenshots/checks.png`.
 - **Auto deploy** — run
   [47643548562](https://github.com/ZolotovTU/engineering-toolbox/actions/runs/47643548562):
   triggered by `workflow_run`, build → `vercel deploy --prebuilt --prod` →

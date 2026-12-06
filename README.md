@@ -58,6 +58,11 @@ shadcn/ui (Base UI, `base-mira`), Motion, GSAP, three + `@react-three/fiber`,
 
 ![Зелёный CI](docs/screenshots/ci-green.png)
 
+![Зелёные проверки PR](docs/screenshots/checks.png)
+
+Зелёные проверки PR: `ci-gate`, `e2e`, `node`, `python`, `security`,
+`tests-guard` и `AI Review` — merge разрешён только после них.
+
 Внешний шаг, который остаётся за владельцем: опциональный монитор UptimeRobot
 на `/api/readyz` (GitHub-воркфлоу `Uptime` уже проверяет его каждые 15 минут).
 
