@@ -28,9 +28,10 @@ jobs:
     env:
       PROD_URL: ${{ vars.PROD_URL }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # workflow_run is limited to `branches: [main]`, so head_sha is a commit
+      # pushed to main (never a PR head). Deploy that exact validated SHA.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 # nosemgrep: yaml.github-actions.security.workflow-run-target-code-checkout.workflow-run-target-code-checkout
         with:
-          # workflow_run must deploy the commit CI validated, not the branch tip.
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:

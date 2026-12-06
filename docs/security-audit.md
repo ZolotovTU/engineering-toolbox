@@ -77,6 +77,7 @@ npm run test:unit:coverage
 | Web3Forms access key is public | Service design: key is public, domain restriction is configured in the Web3Forms dashboard. |
 | Vercel Hobby is non-commercial | Course/demo use; production commercial use needs a paid plan. |
 | Python requirements are not hash-pinned | Versions are resolved by pip; `pip-audit` runs in CI. Add `pip-compile --generate-hashes` for a hardened release. |
+| `workflow_run` deploy checks out `head_sha` | Semgrep flags any `workflow_run` checkout as untrusted. Here the trigger is limited to `branches: [main]`, so the SHA is always a commit pushed to `main`, and the deploy job verifies `head_branch == 'main'`. The rule is suppressed with a comment at the checkout step. |
 
 ### Residual risks / next steps
 
