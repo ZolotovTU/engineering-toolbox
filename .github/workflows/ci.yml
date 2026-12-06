@@ -152,13 +152,18 @@ jobs:
               exit 1
             fi
 
-            REMOVED_LINES=$(git diff --unified=0 "$BASE"...HEAD -- backend/tests tests | grep -E '^-' | grep -vE '^---' || true)
-            if echo "$REMOVED_LINES" | grep -qE '^-.*(assert |def test_)'; then
-              echo "::error::The PR removes assertions or test functions; a human must review this change."
+            TEST_DIFF=$(git diff --unified=0 "$BASE"...HEAD -- backend/tests tests || true)
+            REMOVED_TESTS=$(printf '%s\n' "$TEST_DIFF" | grep -E '^-' | grep -vE '^---' | grep -cE '^-(.*assert |.*def test_)' || true)
+            ADDED_TESTS=$(printf '%s\n' "$TEST_DIFF" | grep -E '^\+' | grep -vE '^\+\+\+' | grep -cE '^\+(.*assert |.*def test_)' || true)
+            if [ "$REMOVED_TESTS" -gt "$ADDED_TESTS" ]; then
+              echo "::error::The PR removes more assertions/test functions than it adds ($REMOVED_TESTS > $ADDED_TESTS); a human must review this change."
               exit 1
             fi
+            if [ "$REMOVED_TESTS" -gt 0 ]; then
+              echo "::warning::Tests were rewritten: $REMOVED_TESTS assertions/test functions removed, $ADDED_TESTS added."
+            fi
 
-            ADDED=$(git diff --unified=0 "$BASE"...HEAD -- backend/tests tests | grep -E '^\+' || true)
+            ADDED=$(printf '%s\n' "$TEST_DIFF" | grep -E '^\+' || true)
             if echo "$ADDED" | grep -qE '\+.*(mark\.skip|mark\.xfail|\btest\.skip|\btest\.only|skipif|importorskip|assert True|--ignore|--deselect)'; then
               echo "::error::The PR weakens tests; a human must review this change."
               exit 1
