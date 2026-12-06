@@ -14,10 +14,18 @@ sys.path.insert(0, str(ROOT))
 from scripts import check_reviewer_permissions as guard  # noqa: E402
 
 
-def _write_agent(tmp_path: Path, rules: object, name: str = "reviewer-glm.md") -> Path:
+def _write_agent(
+    tmp_path: Path,
+    rules: object,
+    name: str = "reviewer-glm.md",
+    extra: dict | None = None,
+) -> Path:
     path = tmp_path / name
+    data = {"mode": "primary", "permissions": rules}
+    if extra:
+        data.update(extra)
     path.write_text(
-        "---\n" + yaml.safe_dump({"permissions": rules}) + "---\nbody\n",
+        "---\n" + yaml.safe_dump(data) + "---\nbody\n",
         encoding="utf-8",
     )
     return path
@@ -113,6 +121,36 @@ def test_invalid_yaml_fails(tmp_path):
     assert guard.check_agent(path)
 
 
+def test_agent_tools_key_is_rejected(tmp_path):
+    agent = _write_agent(tmp_path, [_deny(), _read("pr.diff")], extra={"tools": {"bash": True}})
+    assert guard.check_agent(agent)
+
+
+def test_agent_permission_key_is_rejected(tmp_path):
+    agent = _write_agent(
+        tmp_path, [_deny(), _read("pr.diff")], extra={"permission": {"bash": "allow"}}
+    )
+    assert guard.check_agent(agent)
+
+
+def test_agent_mode_is_required(tmp_path):
+    path = tmp_path / "reviewer-glm.md"
+    path.write_text(
+        "---\n" + yaml.safe_dump({"permissions": [_deny(), _read("pr.diff")]}) + "---\n",
+        encoding="utf-8",
+    )
+    assert guard.check_agent(path)
+
+
+def test_duplicate_frontmatter_key_fails(tmp_path):
+    path = tmp_path / "reviewer-glm.md"
+    path.write_text(
+        "---\nmode: primary\npermissions: []\npermissions: []\n---\n",
+        encoding="utf-8",
+    )
+    assert guard.check_agent(path)
+
+
 def test_config_read_only_passes(tmp_path):
     assert guard.check_config(_write_config(tmp_path, _valid_config())) == []
 
@@ -139,8 +177,20 @@ def test_config_requires_remote_supabase(tmp_path):
 
 
 def test_config_requires_read_only_supabase(tmp_path):
+    for url in (
+        "https://mcp.supabase.com/mcp",
+        "https://mcp.supabase.com/mcp?read_only=false",
+        "https://mcp.supabase.com/mcp?read_only=false&note=read_only=true",
+        "https://mcp.supabase.com/mcp?xread_only=true",
+    ):
+        config = _valid_config()
+        config["mcp"]["servers"]["supabase"]["url"] = url
+        assert guard.check_config(_write_config(tmp_path, config)), url
+
+
+def test_config_read_only_false_string_is_rejected(tmp_path):
     config = _valid_config()
-    config["mcp"]["servers"]["supabase"]["url"] = "https://mcp.supabase.com/mcp"
+    config["mcp"]["servers"]["supabase"]["url"] = "https://mcp.supabase.com/mcp?read_only=false"
     assert guard.check_config(_write_config(tmp_path, config))
 
 
@@ -151,8 +201,15 @@ def test_config_rejects_foreign_host(tmp_path):
 
 
 def test_config_rejects_enabled_write_tools(tmp_path):
-    for value in (True, "allow", "true", {"enabled": True}):
+    for value in (True, "allow", "true", {"enabled": True}, {"allowed": True}):
         assert guard.check_config(_write_config(tmp_path, {"tools": {"bash": value}}))
+    for value in (False, "false", "0", "off", {"enabled": False}):
+        assert guard.check_config(_write_config(tmp_path, {"tools": {"bash": value}})) == []
+
+
+def test_config_rejects_non_object_tools(tmp_path):
+    for tools in (["bash"], "bash", 1):
+        assert guard.check_config(_write_config(tmp_path, {"tools": tools}))
 
 
 def test_config_rejects_root_write_permission(tmp_path):
@@ -185,6 +242,37 @@ def test_main_requires_both_reviewers(tmp_path, monkeypatch):
     agent_dir = tmp_path / "agents"
     agent_dir.mkdir()
     _write_agent(agent_dir, [_deny(), _read("pr.diff")], name="reviewer-haiku.md")
+    config = _write_config(tmp_path, _valid_config())
+    monkeypatch.setattr(guard, "AGENT_DIR", agent_dir)
+    monkeypatch.setattr(guard, "CONFIG", config)
+    assert guard.main() == 1
+
+
+def test_main_fails_when_agent_dir_is_missing(tmp_path, monkeypatch):
+    monkeypatch.setattr(guard, "AGENT_DIR", tmp_path / "missing")
+    monkeypatch.setattr(guard, "CONFIG", _write_config(tmp_path, _valid_config()))
+    assert guard.main() == 1
+
+
+def test_main_fails_when_config_is_missing(tmp_path, monkeypatch):
+    agent_dir = tmp_path / "agents"
+    agent_dir.mkdir()
+    for name in ("reviewer-haiku.md", "reviewer-glm.md"):
+        _write_agent(agent_dir, [_deny(), _read("pr.diff")], name=name)
+    monkeypatch.setattr(guard, "AGENT_DIR", agent_dir)
+    monkeypatch.setattr(guard, "CONFIG", tmp_path / "missing.json")
+    assert guard.main() == 1
+
+
+def test_main_fails_on_invalid_agent(tmp_path, monkeypatch):
+    agent_dir = tmp_path / "agents"
+    agent_dir.mkdir()
+    for name in ("reviewer-haiku.md", "reviewer-glm.md"):
+        _write_agent(
+            agent_dir,
+            [_deny(), {"action": "write", "resource": "*", "effect": "allow"}],
+            name=name,
+        )
     config = _write_config(tmp_path, _valid_config())
     monkeypatch.setattr(guard, "AGENT_DIR", agent_dir)
     monkeypatch.setattr(guard, "CONFIG", config)
