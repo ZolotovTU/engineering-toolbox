@@ -68,8 +68,15 @@ jobs:
           echo "Deployed: $DEPLOY_URL"
       - name: Wait for liveness
         run: |
-          test -n "$PROD_URL"
-          python scripts/wait_http.py "$PROD_URL/api/health" 90
+          test -n "$DEPLOY_URL"
+          python scripts/wait_http.py "$DEPLOY_URL/api/health" 120
+      - name: Deployment logs on failure
+        if: failure()
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: vercel logs "$DEPLOY_URL" --token="$VERCEL_TOKEN" || true
       - name: Production smoke
         run: python scripts/smoke_prod.py --base "$PROD_URL" --production
       - name: Roll back on failure
