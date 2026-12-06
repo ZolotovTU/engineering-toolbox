@@ -328,8 +328,8 @@
   `config_error` → 503), PostgREST `401` на publishable-ключ — «сервис жив»,
   поэтому `ok`; неверный ключ всё равно ловится проверкой Auth.
   Живьём: bogus-ключ → Auth 401, `/readyz` → 503 (`test_readyz_live.py`,
-  2 passed; `-m integration`).
-  Uptime workflow вручную зелёный. Backend 130, unit 47, e2e 2+1.
+  2 passed; `-m integration`, только локально/вручную — в PR CI не входит).
+  Uptime workflow вручную зелёный. Backend 145, unit 47, e2e 2+1.
   Branch protection: required `ci-gate`, strict, enforce_admins.
   GitLab-автодеплой в Vercel отключён (attestation владельца) — прод обновляет
   только GitHub Actions.
@@ -337,7 +337,15 @@
   `z-ai/glm-5.3-flash` в `.github/workflows/review.yml`, `opencode.json` и
   `.opencode/agents/reviewer-glm.md`. Проверено на PR #15: review-job
   (run 47643252702) прошёл за 1м38с, `out-glm.md` не пустой и содержит
-  `VERDICT:`. В workflow добавлен warning, если `VERDICT:` отсутствует.
+  `VERDICT:`. В workflow последняя непустая строка должна быть
+  `VERDICT: APPROVE|REQUEST_CHANGES`, иначе review-job падает.
+- 2026-12-06: **Пятый проход — усилен CI-контроль ревьюеров.** Скрипт
+  `scripts/check_reviewer_permissions.py` проверяет все агенты, root
+  `permissions`/`permission`, write-tools, любые MCP-серверы с `admin` и
+  read-only Supabase; 12 тестов в `backend/tests/test_reviewer_permissions.py`.
+  Время вынесено в `main._monotonic()` (без глобального monkeypatch),
+  `apikey`-заголовок и сетевые ошибки покрыты. `VERDICT:` проверяется по
+  последней непустой строке (`APPROVE|REQUEST_CHANGES`). Backend 145.
 
 ## Решения и причины
 

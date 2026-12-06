@@ -80,6 +80,11 @@ _READYZ_TTL_SECONDS = 10
 _READYZ_LOCK = threading.Lock()
 
 
+def _monotonic() -> float:
+    """Clock seam: tests replace this instead of patching the global time module."""
+    return time.monotonic()
+
+
 @app.middleware("http")
 async def request_context(request: Request, call_next):
     incoming = request.headers.get("x-request-id", "")
@@ -429,7 +434,7 @@ def readyz(
     """Readiness for the platform/monitor: are the critical dependencies reachable?"""
     with _READYZ_LOCK:
         cached_at = float(_READYZ_CACHE.get("at", 0.0))
-        if time.monotonic() - cached_at < _READYZ_TTL_SECONDS:
+        if _monotonic() - cached_at < _READYZ_TTL_SECONDS:
             return JSONResponse(_READYZ_CACHE["payload"], status_code=int(_READYZ_CACHE["status"]))
 
         checks: dict[str, str] = {
@@ -472,7 +477,7 @@ def readyz(
             "status": "ok" if code == status.HTTP_200_OK else "degraded",
             "checks": checks,
         }
-        _READYZ_CACHE.update(at=time.monotonic(), status=code, payload=payload)
+        _READYZ_CACHE.update(at=_monotonic(), status=code, payload=payload)
         return JSONResponse(payload, status_code=code)
 
 

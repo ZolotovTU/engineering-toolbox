@@ -62,6 +62,11 @@ Required GitHub Variables:
 3. Re-run the `Deploy` workflow. Readiness must be `200` before smoke passes;
    if the key is still rejected, the deploy rolls back and production keeps
    the previous release.
+4. Only after a green deploy and smoke, revoke the old key. Keep both keys
+   valid until then (the overlap window); revoking first would turn `/readyz`
+   into `503` and block the next deploy.
+5. A transient `429`/`5xx` from Supabase also makes `/readyz` `503`; wait for
+   the provider and re-run the deploy instead of treating it as a bad release.
 
 Manual deploy:
 
