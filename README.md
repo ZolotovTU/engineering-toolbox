@@ -54,7 +54,7 @@ shadcn/ui (Base UI, `base-mira`), Motion, GSAP, three + `@react-three/fiber`,
 - **Production smoke:** `python scripts/smoke_prod.py --production` — 21/21
   (страницы, security-заголовки, health, readyz, 401 на `/me`, 404 на openapi).
 - **AI-ревью:** `.github/workflows/review.yml`; QA-ревью — Claude Haiku 5.5,
-  code review — GLM-5.4, оба read-only и оба комментария остаются в PR.
+  code review — GLM-5.3 Flash, оба read-only и оба комментария остаются в PR.
 
 ![Зелёный CI](docs/screenshots/ci-green.png)
 

@@ -67,9 +67,9 @@ jobs:
                     "name": "Claude Haiku 5.5",
                     "modelID": "anthropic/claude-haiku-5.5"
                   },
-                  "glm-5.4": {
-                    "name": "GLM-5.4",
-                    "modelID": "z-ai/glm-5.4"
+                  "glm-5.3-flash": {
+                    "name": "GLM-5.3 Flash",
+                    "modelID": "z-ai/glm-5.3-flash"
                   }
                 }
               }
@@ -120,9 +120,9 @@ jobs:
 
           cat > /tmp/review/.opencode/agents/reviewer-glm.md <<'MD'
           ---
-          description: Independent code reviewer (GLM). Checks contract, access control, security and CI; never edits code.
+          description: Independent code reviewer (GLM Flash). Checks contract, access control, security and CI; never edits code.
           mode: primary
-          model: polza/glm-5.4
+          model: polza/glm-5.3-flash
           permissions:
             - action: "*"
               resource: "*"
@@ -159,7 +159,7 @@ jobs:
           End with exactly one line: VERDICT: APPROVE or VERDICT: REQUEST_CHANGES.
           MD
 
-      - name: QA review (Haiku) + code review (GLM)
+      - name: QA review (Haiku) + code review (GLM Flash)
         env:
           POLZA_API_KEY: ${{ secrets.POLZA_API_KEY }}
         run: |
@@ -189,7 +189,7 @@ jobs:
               echo "_no output (status $haiku_status); see err-haiku.log_"
             fi
             echo
-            echo "## Code review — GLM-5.4"
+            echo "## Code review — GLM-5.3 Flash"
             if [ -s out-glm.md ]; then
               sed -r 's/\x1B\[[0-9;]*[mK]//g' out-glm.md
             else
@@ -204,7 +204,7 @@ jobs:
           {
             echo "## Independent AI review"
             echo
-            echo "_QA: Claude Haiku 5.5. Code review: GLM-5.4. Via polza.ai. Advisory: the human decides._"
+            echo "_QA: Claude Haiku 5.5. Code review: GLM-5.3 Flash. Via polza.ai. Advisory: the human decides._"
             echo
             cat .review/review.md
           } > .review/comment.md

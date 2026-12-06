@@ -328,6 +328,10 @@
   Uptime workflow вручную зелёный. Backend 123, unit 47, e2e 2+1.
   Branch protection: required `ci-gate`, strict, enforce_admins.
   GitLab-автодеплой в Vercel отключён — прод обновляет только GitHub Actions.
+- 2026-12-06: **Code review — GLM-5.3 Flash.** `z-ai/glm-5.4` заменён на
+  `z-ai/glm-5.3-flash` в `.github/workflows/review.yml`, `opencode.json` и
+  `.opencode/agents/reviewer-glm.md`. Flash — reasoning-first; opencode CLI
+  показывает reasoning отдельно от ответа, поэтому итоговый markdown не пустой.
 
 ## Решения и причины
 
