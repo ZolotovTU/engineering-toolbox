@@ -329,7 +329,7 @@
   поэтому `ok`; неверный ключ всё равно ловится проверкой Auth.
   Живьём: bogus-ключ → Auth 401, `/readyz` → 503 (`test_readyz_live.py`,
   2 passed; `-m integration`, только локально/вручную — в PR CI не входит).
-  Uptime workflow вручную зелёный. Backend 168, unit 47, e2e 2+1.
+  Uptime workflow вручную зелёный. Backend 177, unit 47, e2e 2+1.
   Branch protection: required `ci-gate`, strict, enforce_admins.
   GitLab-автодеплой в Vercel отключён (attestation владельца) — прод обновляет
   только GitHub Actions.
@@ -344,7 +344,7 @@
   reviewer-агентов (только `description/mode/model/permissions`), root
   `permissions`/`permission`, tools (fail-closed), inline `agents` и MCP
   allow-list (только `supabase` remote на `mcp.supabase.com` с
-  `read_only=true`); 33 теста в `backend/tests/test_reviewer_permissions.py`.
+  `read_only=true`); 39 тестов в `backend/tests/test_reviewer_permissions.py`.
   Для PR guard запускается только из default branch (`BASE_REF` обязан быть
   `main`), поэтому PR не может ослабить его тем же изменением или выбрать
   «дружественную» базу. Время вынесено в `main._monotonic()`

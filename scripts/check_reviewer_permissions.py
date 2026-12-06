@@ -20,22 +20,41 @@ ALLOWED_READS = {"pr.diff", "**/pr.diff", "stat.txt", "**/stat.txt"}
 AGENT_DIR = Path(".opencode/agents")
 CONFIG = Path("opencode.json")
 REQUIRED_AGENTS = {"reviewer-haiku.md", "reviewer-glm.md"}
+ALLOWED_AGENTS = REQUIRED_AGENTS | {"reviewer.md"}
 AGENT_KEYS = {"description", "mode", "model", "permissions"}
 AGENT_MODES = {"primary", "subagent", "all"}
-RISKY_TOOLS = {"bash", "shell", "edit", "write", "patch", "multiedit", "webfetch"}
+RISKY_TOOLS = {"bash", "shell", "edit", "write", "patch", "multiedit", "webfetch", "*"}
 ALLOWED_MCP = {"supabase": "mcp.supabase.com"}
-DISABLED = {"false", "0", "no", "off", "deny", "disabled"}
 
 FRONTMATTER = re.compile(r"\A---\s*\n(.*?)\n---\s*\n", re.DOTALL)
 
 
+class _UniqueLoader(yaml.SafeLoader):
+    """Reject duplicate mapping keys (quoted, flow-style or nested)."""
+
+    def construct_mapping(self, node, deep: bool = False):  # type: ignore[override]
+        seen = set()
+        for key_node, _ in node.value:
+            key = self.construct_object(key_node, deep=deep)
+            try:
+                duplicate = key in seen
+            except TypeError:
+                duplicate = False
+            if duplicate:
+                raise yaml.YAMLError(f"duplicate key: {key!r}")
+            try:
+                seen.add(key)
+            except TypeError:
+                pass
+        return super().construct_mapping(node, deep=deep)
+
+
 def _disabled(value: Any) -> bool:
-    if value is False or value is None:
+    """Only a literal false disables a tool; anything else is fail-closed."""
+    if value is False:
         return True
-    if isinstance(value, str):
-        return value.strip().lower() in DISABLED
-    if isinstance(value, dict):
-        return bool(value) and all(_disabled(item) for item in value.values())
+    if isinstance(value, dict) and set(value) == {"enabled"}:
+        return value["enabled"] is False
     return False
 
 
@@ -46,11 +65,9 @@ def _frontmatter(text: str) -> dict[str, Any] | None:
     block = match.group(1)
     if re.search(r"(?m)^---\s*$", block):
         return None
-    keys = re.findall(r"(?m)^([A-Za-z0-9_.-]+):", block)
-    if len(keys) != len(set(keys)):
-        return None
     try:
-        data = yaml.safe_load(block)
+        # _UniqueLoader subclasses SafeLoader and only adds duplicate-key checks.
+        data = yaml.load(block, Loader=_UniqueLoader)  # noqa: S506  # nosemgrep: python.lang.security.deserialization.avoid-pyyaml-load
     except yaml.YAMLError:
         return None
     return data if isinstance(data, dict) else None
@@ -95,7 +112,8 @@ def check_agent(path: Path) -> list[str]:
     unknown = set(data) - AGENT_KEYS
     if unknown:
         problems.append(f"{path}: unexpected frontmatter keys {sorted(unknown)}")
-    if data.get("mode") not in AGENT_MODES:
+    mode = data.get("mode")
+    if not isinstance(mode, str) or mode not in AGENT_MODES:
         problems.append(f"{path}: mode must be one of {sorted(AGENT_MODES)}")
     problems.extend(_check_rules(data.get("permissions"), str(path)))
     return problems
@@ -116,9 +134,12 @@ def _check_mcp(servers: Any) -> list[str]:
         if server.get("type") != "remote":
             problems.append(f"opencode.json: MCP server {name!r} must be remote")
         url = str(server.get("url", ""))
-        if urlparse(url).hostname != ALLOWED_MCP[name]:
+        parsed = urlparse(url)
+        if parsed.scheme != "https":
+            problems.append(f"opencode.json: MCP server {name!r} must use https")
+        if parsed.hostname != ALLOWED_MCP[name]:
             problems.append(f"opencode.json: MCP server {name!r} must point to {ALLOWED_MCP[name]}")
-        params = parse_qs(urlparse(url).query)
+        params = parse_qs(parsed.query)
         if params.get("read_only") != ["true"]:
             problems.append(f"opencode.json: MCP server {name!r} must set read_only=true")
     return problems
@@ -149,14 +170,15 @@ def check_config(path: Path = CONFIG) -> list[str]:
             problems.append(f"{path}: tools must be an object")
         else:
             for name, value in tools.items():
-                if name in RISKY_TOOLS and not _disabled(value):
+                normalized = str(name).strip().lower()
+                if (normalized in RISKY_TOOLS or normalized == "*") and not _disabled(value):
                     problems.append(f"{path}: tool {name!r} must be disabled")
 
     return problems
 
 
 def main() -> int:
-    agents = sorted(AGENT_DIR.glob("reviewer-*.md"))
+    agents = sorted(AGENT_DIR.glob("*.md"))
     names = {path.name for path in agents}
     problems: list[str] = []
     if not agents:
@@ -164,6 +186,9 @@ def main() -> int:
     missing = REQUIRED_AGENTS - names
     if missing:
         problems.append(f"{AGENT_DIR}: missing reviewer agents {sorted(missing)}")
+    extra = names - ALLOWED_AGENTS
+    if extra:
+        problems.append(f"{AGENT_DIR}: unexpected agent files {sorted(extra)}")
 
     for agent in agents:
         problems.extend(check_agent(agent))

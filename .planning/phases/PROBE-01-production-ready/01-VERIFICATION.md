@@ -21,7 +21,7 @@ coincidental_reliance_items: []
 
 | # | Truth | Status | Evidence |
 |---|-------|--------|----------|
-| 1 | Backend tests cover error paths and boundaries | ✓ VERIFIED | 168 passed; `test_blind_spots.py`, `test_llm.py`, `test_readyz_live.py`; coverage 83% |
+| 1 | Backend tests cover error paths and boundaries | ✓ VERIFIED | 177 passed; `test_blind_spots.py`, `test_llm.py`, `test_readyz_live.py`; coverage 83% |
 | 2 | Unit tests cover invalid input and malformed frames | ✓ VERIFIED | 47 passed; `npm run test:unit:coverage`; 96% lines |
 | 3 | Three key user scenarios pass in a browser | ✓ VERIFIED (G3 manual) | G1/G2 via the existing `e2e` job in `ci.yml`; G3 manual live run; `docs/e2e-report.md` |
 | 4 | Security audit completed, High/Critical closed | ✓ VERIFIED | gitleaks 0, pip-audit 0, npm audit 0, semgrep 0; `docs/security-audit.md` |
@@ -87,7 +87,7 @@ coincidental_reliance_items: []
 |-------------|--------|----------|
 | REVIEW-01..02 | ✓ SATISFIED | Two AI review passes, findings closed; `docs/reviews/REVIEW-01.md` |
 | SEC-01..04 | ✓ SATISFIED | Audit + hardening |
-| TEST-01..04 | ✓ SATISFIED | 168 backend + 47 unit + coverage |
+| TEST-01..04 | ✓ SATISFIED | 177 backend + 47 unit + coverage |
 | E2E-01..04 | ✓ SATISFIED | 3 scenarios + report |
 | CI-01..05 | ✓ SATISFIED | `ci-gate`, protection, deploy |
 | DEPLOY-01 | ✓ SATISFIED | Auto deploy after main CI, smoke passed |
