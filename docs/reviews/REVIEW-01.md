@@ -62,6 +62,23 @@ advisories.
 | low | CODEOWNERS misses `supabase/`, `app/`, `lib/`, `docs/` | Added |
 | low | `integration`/RLS tests are not in the default CI selection | Documented in `docs/RUNBOOK.md` as a manual job |
 
+## Third pass (documentation PR #15)
+
+Both reviewers returned `REQUEST_CHANGES` on the docs-only PR. Resolution:
+
+| Finding | Resolution |
+|---|---|
+| `/readyz` treats PostgREST 401/403 as `ok`, so a revoked key stays invisible | Auth `/auth/v1/settings` now validates the key (invalid → `401` → `config_error` → 503); PostgREST 401 only means "service reachable". Tests: `test_readyz_invalid_api_key_is_503`, `test_readyz_postgrest_root_401_is_reachable`, `test_readyz_cache_expires_after_ttl` |
+| Deploy waits on liveness, rollback may not fire on a Supabase outage | `smoke_prod.py` still requires `/api/readyz` 200, so a dependency outage fails the deploy and triggers `vercel rollback`; stated in `docs/RUNBOOK.md` |
+| `[x]` marks without evidence | Evidence block added to `.planning/REQUIREMENTS.md` (CI 47643431060, deploy 47643548562, Uptime 47640950098) and `TZ.md`; live e2e marked as a manual run |
+| Test counts not provable by the diff | Counts now 125/47; the backend job in CI run 47643431060 prints `125 passed` |
+| Wildcard permissions look like allow-all | They are deny-first; a comment in both reviewer agents and the workflow heredocs makes the order explicit |
+| GLM Flash switch unverified | Review job run 47643252702 passed with GLM-5.3 Flash in 1m38s and produced a non-empty verdict; the workflow warns if `VERDICT:` is missing |
+| `DEPLOY-02` wording rewritten | Original requirement restored and marked **waived** (GitHub `Uptime` replaces UptimeRobot by owner decision) |
+| `supabase-admin` may still be in `opencode.json` | Verified absent: only the read-only `supabase` MCP server remains |
+| Claim of email alerts from `uptime.yml` | Reworded to GitHub Actions/watchера notifications |
+| GitLab auto-deploy marked done without proof | Recorded as an owner attestation dated 2026-12-06; not verifiable from the repository |
+
 ## Remaining items (owner-only)
 
 - **Branch protection with required approvals/Code Owners**: a solo GitHub

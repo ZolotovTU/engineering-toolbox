@@ -140,7 +140,7 @@ npm run check             # lint + typecheck + unit + build — локальны
 npm run test:unit         # node:test: расчёты, CRC, Modbus, protobuf, hex, SI
 npm run test:unit:coverage
 npm run test:ui           # Playwright: вкладки, форма, a11y (нужен dev-сервер)
-cd backend && python -m pytest -q          # 123 теста
+cd backend && python -m pytest -q          # 125 теста
 python -m pytest tests/e2e -q              # G1/G2 (dev-сервер)
 python scripts/run_live_e2e.py             # G3 (backend + Supabase)
 ```
@@ -215,13 +215,14 @@ vercel --prod   # production
 ### Health и мониторинг
 
 - `GET /api/health` — liveness, без авторизации.
-- `GET /api/readyz` — readiness: Supabase Auth и PostgREST, таймаут 2 с,
-  кэш 10 с. `401` PostgREST на publishable-ключ считается доступностью.
+- `GET /api/readyz` — readiness: `/auth/v1/settings` валидирует publishable-ключ,
+  `/rest/v1/` проверяет PostgREST; таймаут 2 с, кэш 10 с. `401` PostgREST на
+  publishable-ключ — это доступность сервиса; неверный ключ ловит Auth.
 - `GET /api/ai/health` — диагностика AI (нужен токен).
 - Каждый ответ API содержит `X-Request-ID`; Vercel logs пишут JSON
   `request_id / method / path / status / duration_ms` без тел и токенов.
-- GitHub `uptime.yml` — проверка каждые 15 минут; падение присылает письмо
-  администратору репозитория.
+- GitHub `uptime.yml` — проверка каждые 15 минут; падение видно в GitHub
+  Actions и в уведомлениях watchеров репозитория.
 - `python scripts/smoke_prod.py --production` — 21 проверка прода.
 
 ### TimeWeb Cloud (резерв для РФ)
@@ -247,7 +248,7 @@ App Platform → приложение из GitLab → Framework `Next.js`, **в�
 | Схема данных из PRD | `architecture.md`: 8 таблиц, связи, RLS, бизнес-сценарий публикации |
 | БД и доступ агента | Supabase Cloud, миграции `0001–0004`; read-only MCP-сервер `supabase` в `opencode.json` |
 | Auth, RLS, негативные тесты | Supabase Auth; `backend/tests/test_access_rls.py` — 8/8 на живом проекте; `scripts/check_supabase.py` — у `anon` нет доступа |
-| API по спеке через TDD | `docs/api.md` → FastAPI; 123 контрактных теста, Swagger `/docs` |
+| API по спеке через TDD | `docs/api.md` → FastAPI; 125 контрактных теста, Swagger `/docs` |
 | Фронт на живых данных | `/login`, `/library`, `/library/[mapId]`, `/library/assist` |
 | AI-фича | ответы по документации и справочнику с цитатами, лимит 20/час, evals 10/10 |
 
@@ -266,7 +267,7 @@ App Platform → приложение из GitLab → Framework `Next.js`, **в�
 ```bash
 # backend
 cd backend
-python -m pytest -q                                  # 123 контрактных
+python -m pytest -q                                  # 125 контрактных
 python -m pytest -m integration tests/test_access_rls.py -q   # 8 RLS
 python scripts/check_supabase.py                     # схема и права anon
 python scripts/smoke_api.py                          # сквозной сценарий

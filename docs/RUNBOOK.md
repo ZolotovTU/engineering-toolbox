@@ -14,7 +14,7 @@
 | Endpoint | Meaning | Expected |
 |---|---|---|
 | `GET /api/health` | liveness | `200 {"status":"ok"}` |
-| `GET /api/readyz` | readiness (Supabase Auth + PostgREST, cached 10 s) | `200 {"status":"ok","checks":{"supabase":"ok","postgrest":"ok"}}` |
+| `GET /api/readyz` | readiness (Auth settings validates the key + PostgREST, cached 10 s) | `200 {"status":"ok","checks":{"supabase":"ok","postgrest":"ok"}}` |
 | `GET /api/ai/health` | AI config + tiny embedding (auth required) | `200 ok:true` |
 | `GET /api/me` without token | auth guard | `401 unauthorized` |
 
@@ -33,7 +33,9 @@ Production deploy is automatic after a successful CI run on `main`
 `/api/health` and `scripts/smoke_prod.py --production`. A failed smoke triggers
 `vercel rollback`.
 The same workflow is the manual escape hatch (`workflow_dispatch`).
-The Vercel build compiles the `api/index.py` Python function, so the runner
+`smoke_prod.py` requires `/api/readyz` to be `200`: if Supabase is unreachable,
+the deploy fails and `vercel rollback` restores the previous release. The
+Vercel build compiles the `api/index.py` Python function, so the runner
 installs `uv` before `vercel build`.
 
 Required GitHub Secrets:

@@ -2,6 +2,7 @@
 description: Independent QA reviewer (Claude Haiku). Checks tests, boundaries and e2e; never edits code.
 mode: primary
 model: polza/claude-haiku-5.5
+# Deny-all first; the allow rules below are the only exceptions.
 permissions:
   - action: "*"
     resource: "*"

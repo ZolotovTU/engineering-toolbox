@@ -23,7 +23,7 @@ See: .planning/PROJECT.md (updated 2026-12-06)
 Phase: 1 of 1 (Production Ready)
 Plan: 4 of 4 in current phase
 Status: Complete — production deployed, auto-deploy and smoke verified
-Last activity: 2026-12-06 — PR #1 and PR #13 merged; main CI green; workflow_run deploy + smoke 21/21
+Last activity: 2026-12-06 — CI 47643431060 green; deploy 47643548562; smoke 21/21; GLM-5.3 Flash verified
 
 Progress: [██████████] 100%
 
@@ -62,8 +62,9 @@ None.
 
 - Resolved: GitHub Secrets настроены; branch protection требует `ci-gate`.
 - Resolved: auto-deploy через `workflow_run` и production smoke.
-- Resolved: GitLab-автодеплой в Vercel отключён — единственный путь в прод
-  идёт через GitHub Actions.
+- Resolved (owner attestation 2026-12-06): GitLab-автодеплой в Vercel
+  отключён — единственный путь в прод идёт через GitHub Actions. Проверить из
+  репозитория нельзя, подтверждение владельца.
 - Owner-only, non-blocking: опционально создать UptimeRobot-монитор
   (GitHub `Uptime` уже проверяет `/api/readyz`).
 

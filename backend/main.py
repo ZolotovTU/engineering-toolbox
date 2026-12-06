@@ -441,7 +441,7 @@ def readyz(
             base = settings.supabase_url.rstrip("/")
             headers = {"apikey": settings.supabase_publishable_key}
             for name, url in (
-                ("supabase", f"{base}/auth/v1/health"),
+                ("supabase", f"{base}/auth/v1/settings"),
                 ("postgrest", f"{base}/rest/v1/"),
             ):
                 try:

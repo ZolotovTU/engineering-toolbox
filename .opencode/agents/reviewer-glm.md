@@ -2,6 +2,7 @@
 description: Independent code reviewer (GLM Flash). Checks contract, access control, security and CI; never edits code.
 mode: primary
 model: polza/glm-5.3-flash
+# Deny-all first; the allow rules below are the only exceptions.
 permissions:
   - action: "*"
     resource: "*"

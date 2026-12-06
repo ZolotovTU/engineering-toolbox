@@ -7,6 +7,7 @@ in-memory fakes and never touch the network.
 from __future__ import annotations
 
 import re
+import time
 import uuid
 
 import httpx
@@ -122,13 +123,26 @@ def test_readyz_config_error_is_503(api, monkeypatch):
 
 def test_readyz_postgrest_root_401_is_reachable(api, monkeypatch):
     def fake_get(url, *args, **kwargs):
-        return ReadyResponse(200 if "auth/v1/health" in url else 401)
+        return ReadyResponse(200 if "auth/v1/settings" in url else 401)
 
     response = _readyz(api, monkeypatch, fake_get)
     assert response.status_code == 200
     assert response.json() == {
         "status": "ok",
         "checks": {"supabase": "ok", "postgrest": "ok"},
+    }
+
+
+def test_readyz_invalid_api_key_is_503(api, monkeypatch):
+    def fake_get(url, *args, **kwargs):
+        # Auth validates the key; PostgREST answers "Secret API key required".
+        return ReadyResponse(401)
+
+    response = _readyz(api, monkeypatch, fake_get)
+    assert response.status_code == 503
+    assert response.json()["checks"] == {
+        "supabase": "config_error",
+        "postgrest": "ok",
     }
 
 
@@ -176,6 +190,27 @@ def test_readyz_is_cached(api, monkeypatch):
     assert calls["count"] == 2
     assert api.client.get("/readyz").status_code == 200
     assert calls["count"] == 2
+
+
+def test_readyz_cache_expires_after_ttl(api, monkeypatch):
+    calls = {"count": 0}
+
+    def fake_get(*args, **kwargs):
+        calls["count"] += 1
+        return ReadyResponse(200)
+
+    api.client_app._READYZ_CACHE["at"] = 0.0
+    overrides = api.client_app.app.dependency_overrides
+    overrides[api.client_app.get_settings] = _ready_settings
+    monkeypatch.setattr(api.client_app.httpx, "get", fake_get)
+    try:
+        assert api.client.get("/readyz").status_code == 200
+        assert calls["count"] == 2
+        api.client_app._READYZ_CACHE["at"] = time.monotonic() - 11
+        assert api.client.get("/readyz").status_code == 200
+        assert calls["count"] == 4
+    finally:
+        overrides.pop(api.client_app.get_settings, None)
 
 
 # ---------------------------------------------------------------------------
