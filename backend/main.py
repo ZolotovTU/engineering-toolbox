@@ -451,6 +451,13 @@ def readyz(
                     continue
                 if response.status_code == status.HTTP_200_OK:
                     checks[name] = "ok"
+                elif name == "postgrest" and response.status_code in {
+                    status.HTTP_401_UNAUTHORIZED,
+                    status.HTTP_403_FORBIDDEN,
+                }:
+                    # Supabase rejects publishable keys on the PostgREST root
+                    # ("Secret API key required"), but the service is reachable.
+                    checks[name] = "ok"
                 elif response.status_code in {
                     status.HTTP_401_UNAUTHORIZED,
                     status.HTTP_403_FORBIDDEN,
