@@ -71,13 +71,26 @@ Both reviewers returned `REQUEST_CHANGES` on the docs-only PR. Resolution:
 | `/readyz` treats PostgREST 401/403 as `ok`, so a revoked key stays invisible | Auth `/auth/v1/settings` now validates the key (invalid → `401` → `config_error` → 503); PostgREST 401 only means "service reachable". Tests: `test_readyz_invalid_api_key_is_503`, `test_readyz_postgrest_root_401_is_reachable`, `test_readyz_cache_expires_after_ttl` |
 | Deploy waits on liveness, rollback may not fire on a Supabase outage | `smoke_prod.py` still requires `/api/readyz` 200, so a dependency outage fails the deploy and triggers `vercel rollback`; stated in `docs/RUNBOOK.md` |
 | `[x]` marks without evidence | Evidence block added to `.planning/REQUIREMENTS.md` (CI 47643431060, deploy 47643548562, Uptime 47640950098) and `TZ.md`; live e2e marked as a manual run |
-| Test counts not provable by the diff | Counts now 125/47; the backend job in CI run 47643431060 prints `125 passed` |
+| Test counts not provable by the diff | Counts now 130/47; the backend job prints `130 passed`; CI run 47643431060 is referenced in the evidence block |
 | Wildcard permissions look like allow-all | They are deny-first; a comment in both reviewer agents and the workflow heredocs makes the order explicit |
 | GLM Flash switch unverified | Review job run 47643252702 passed with GLM-5.3 Flash in 1m38s and produced a non-empty verdict; the workflow warns if `VERDICT:` is missing |
 | `DEPLOY-02` wording rewritten | Original requirement restored and marked **waived** (GitHub `Uptime` replaces UptimeRobot by owner decision) |
 | `supabase-admin` may still be in `opencode.json` | Verified absent: only the read-only `supabase` MCP server remains |
 | Claim of email alerts from `uptime.yml` | Reworded to GitHub Actions/watchера notifications |
 | GitLab auto-deploy marked done without proof | Recorded as an owner attestation dated 2026-12-06; not verifiable from the repository |
+
+## Fourth pass (follow-up PR #16)
+
+| Finding | Resolution |
+|---|---|
+| The invalid-key test did not pin the endpoint: reverting to `/auth/v1/health` stayed green | `test_readyz_requests_auth_settings_and_postgrest` asserts the exact URLs; a mutation to `/auth/v1/health` now fails |
+| TTL test could flake when `time.monotonic()` was below 10 s, and leaked cache state | Tests use a fake monotonic clock, `at = -inf`, and reset the cache in `finally`; boundary 9.9 s / 10.0 s covered |
+| Auth error codes for `/auth/v1/settings` untested | Parametrised 403/404/429/503 |
+| Live invalid-key behaviour only claimed in docs | `backend/tests/test_readyz_live.py` (integration, 2 passed locally): bogus key → Supabase 401, `/readyz` → 503 |
+| Reviewer permissions only asserted by a comment | `scripts/check_reviewer_permissions.py` runs in CI: deny-first rule, only pr.diff/stat.txt readable, no `supabase-admin`, MCP read-only |
+| `VERDICT:` check was a soft warning and unanchored | Anchored `^VERDICT:`; empty/missing verdict fails the review job (advisory, not a merge gate) |
+| "Three scenarios pass in a browser" overstated | Verification now says G1/G2 in CI, G3 manual live run |
+| `DEPLOY-02` [x] + waived is ambiguous | Original text kept, waiver dated and tied to GitHub `Uptime` |
 
 ## Remaining items (owner-only)
 

@@ -51,6 +51,18 @@ Required GitHub Variables:
 
 - `PROD_URL` = `https://engineering-toolbox-livid.vercel.app`
 
+### Key rotation
+
+`/api/readyz` validates the Supabase publishable key through
+`/auth/v1/settings`, so a revoked key is visible as `503 config_error`.
+
+1. Create the new publishable key in Supabase.
+2. Update `SUPABASE_PUBLISHABLE_KEY` (API) and `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   (frontend) in Vercel.
+3. Re-run the `Deploy` workflow. Readiness must be `200` before smoke passes;
+   if the key is still rejected, the deploy rolls back and production keeps
+   the previous release.
+
 Manual deploy:
 
 ```bash
