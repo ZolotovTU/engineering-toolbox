@@ -18,18 +18,27 @@ from main import app as fastapi_app  # noqa: E402
 
 
 class StripApiPrefix:
-    """Remove the `/api` prefix before FastAPI routes the request."""
+    """Remove the `/api` prefix before FastAPI routes the request.
+
+    Registered via `add_middleware` on purpose: `app` must remain a FastAPI
+    (Starlette) instance, otherwise the Vercel Python runtime cannot tell that
+    the export is an ASGI application.
+    """
 
     def __init__(self, app: Any) -> None:
         self.app = app
 
     async def __call__(self, scope: dict, receive: Any, send: Any) -> None:
-        if scope.get("type") == "http" and scope.get("path", "").startswith("/api"):
-            scope = dict(scope)
-            path = scope["path"][4:] or "/"
-            scope["path"] = path
-            scope["raw_path"] = path.encode()
+        if scope.get("type") == "http":
+            path = scope.get("path", "")
+            if path == "/api" or path.startswith("/api/"):
+                scope = dict(scope)
+                stripped = path[4:] or "/"
+                scope["path"] = stripped
+                scope["raw_path"] = stripped.encode()
         await self.app(scope, receive, send)
 
 
-app = StripApiPrefix(fastapi_app)
+fastapi_app.add_middleware(StripApiPrefix)
+
+app = fastapi_app

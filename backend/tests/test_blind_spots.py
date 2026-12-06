@@ -116,7 +116,19 @@ def test_readyz_config_error_is_503(api, monkeypatch):
     assert response.status_code == 503
     assert response.json()["checks"] == {
         "supabase": "config_error",
-        "postgrest": "config_error",
+        "postgrest": "ok",
+    }
+
+
+def test_readyz_postgrest_root_401_is_reachable(api, monkeypatch):
+    def fake_get(url, *args, **kwargs):
+        return ReadyResponse(200 if "auth/v1/health" in url else 401)
+
+    response = _readyz(api, monkeypatch, fake_get)
+    assert response.status_code == 200
+    assert response.json() == {
+        "status": "ok",
+        "checks": {"supabase": "ok", "postgrest": "ok"},
     }
 
 

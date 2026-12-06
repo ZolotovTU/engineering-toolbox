@@ -13,7 +13,7 @@ provides:
 affects: [docs]
 tech-stack:
   added: [GitHub Actions, Vercel CLI, OpenCode]
-  patterns: [ci-gate, deploy job after ci-gate, advisory AI review]
+  patterns: [ci-gate, workflow_run deploy, advisory AI review]
 key-files:
   created:
     - .github/workflows/ci.yml
@@ -108,6 +108,6 @@ status: complete
 
 - AI review is advisory (comment); the human decides. `ci-gate` is the hard
   merge gate.
-- Deploy is a job in `ci.yml` with `needs: [ci-gate]`; `deploy.yml` is a
-  manual `workflow_dispatch` escape hatch.
+- Deploy is `.github/workflows/deploy.yml`, triggered by `workflow_run` after a
+  successful CI on `main`; `workflow_dispatch` is the manual escape hatch.
 - GitLab stays a mirror; GitHub is the CI/PR source of truth.
