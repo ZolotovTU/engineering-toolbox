@@ -72,7 +72,7 @@
   Playwright-прогон (Python) — 60+ проверок: share-link, persist, 4 вкладки,
   лендинг, FAQ, форма (валидация, honeypot, 400/503), 375 px, обе темы,
   reduced-motion, no-JS. Коммиты: `0c39036` (MVP-код), `ddc4a45` (документы).
-  Осталось: репозиторий GitHub + Vercel (нужны аккаунт и `gh`/`vercel`).
+  На тот момент оставалось: репозиторий GitHub + Vercel (нужны аккаунт и `gh`/`vercel`).
 - 2026-11-14: **production live** — `https://engineering-toolbox-livid.vercel.app`
   (GitLab → Vercel, root `./`); 23/23 браузерных проверок на проде.
   Форма переведена на **Web3Forms** (ключ `66f10bef-…` в компоненте),
@@ -298,8 +298,8 @@
   `requirements.txt` — только runtime-зависимости. Проверено локально
   `uvicorn api.index:app`: `/health`, `/api/health`, `/api/openapi.json` → 200.
   Для Vercel `NEXT_PUBLIC_API_URL=/api` (относительный путь работает на
-  preview и production); локально — `http://127.0.0.1:8000`. Осталось:
-  env-переменные в Vercel и merge/push `beckend` в `main`.
+  preview и production); локально — `http://127.0.0.1:8000`. На тот момент
+  оставалось: env-переменные в Vercel и merge/push `beckend` в `main`.
 
 - 2026-12-05: **Production Ready: QA/CI/CD/security contour.** Ветка
   `feature/production-ready` от `origin/main`. Собраны: 120 backend-тестов
@@ -557,8 +557,8 @@ DC 88 53` OK; `01 03 00 00 00 02 C4 0C` — намеренно BAD.
   странице (Auth → Providers → Email) можно ужесточать и на Free.
 - **Деплой API — Vercel Python Function**: холодный старт функции и лимит
   `maxDuration` 60 с; AI-запрос ограничен 25 с, поэтому укладывается.
-  `NEXT_PUBLIC_API_URL` на Vercel должен быть `/api` (относительный), иначе
-  preview-билды будут ходить в прод-API.
+  `NEXT_PUBLIC_API_URL` на Vercel должен быть `/api` (относительный); Git-based
+  preview-деплои отключены, прод обновляет только CI.
 
 ## Открытые вопросы
 

@@ -51,6 +51,8 @@
 - `200` — обе зависимости доступны (Auth и PostgREST);
 - `503` — `{"status":"degraded","checks":{"supabase"|"postgrest":
   "not_configured" | "unreachable" | "config_error" | "http_N"}}`.
+  Для PostgREST `401`/`403` на `/rest/v1/` означают «сервис доступен, но
+  publishable-ключ не пускают в корень» и считаются `ok`.
 - Результат кэшируется на 10 секунд, чтобы монитор не создавал запрос на
   каждый вызов.
 

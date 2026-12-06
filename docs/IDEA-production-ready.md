@@ -15,8 +15,8 @@ GitLab: <https://gitlab.com/ztu-group924042/engineering-toolbox>.
 
 Текущая база качества:
 
-- backend: 120 контрактных тестов, 8 интеграционных RLS-тестов;
-- frontend: 46 unit-проверок, Playwright-скрипты для UI и production-smoke;
+- backend: 123 контрактных теста, 8 интеграционных RLS-тестов;
+- frontend: unit-проверки (`node:test`), Playwright-скрипты для UI и production-smoke;
 - `npm run lint`, `npm run typecheck`, `npm run build` — зелёные;
 - RLS и security hardening Supabase (миграции 0001–0004) уже сделаны;
 - CI/CD, branch protection, внешний мониторинг и AI-ревью PR отсутствуют.
@@ -65,13 +65,13 @@ GitLab: <https://gitlab.com/ztu-group924042/engineering-toolbox>.
 
 ## Критерии приёмки
 
-- [ ] PR создан, AI-ревью оставило комментарий, CI зелёный.
-- [ ] Branch protection требует `ci-gate`; красный CI блокирует merge.
-- [ ] `npm run check` и `pytest` зелёные; coverage-отчёт приложен.
-- [ ] E2E: 3 сценария зелёные, скриншоты и отчёт.
-- [ ] Security: gitleaks/pip-audit/npm audit/semgrep, High/Critical закрыты.
-- [ ] Прод отвечает на `/api/health` и `/api/readyz`; UptimeRobot настроен.
-- [ ] README: прод, бейдж CI, скрин пайплайна, аудит, e2e, runbook.
+- [x] PR создан, AI-ревью оставило комментарий, CI зелёный.
+- [x] Branch protection требует `ci-gate`; красный CI блокирует merge.
+- [x] `npm run check` и `pytest` зелёные; coverage-отчёт приложен.
+- [x] E2E: 3 сценария зелёные, скриншоты и отчёт.
+- [x] Security: gitleaks/pip-audit/npm audit/semgrep, High/Critical закрыты.
+- [x] Прод отвечает на `/api/health` и `/api/readyz`; мониторинг — GitHub `Uptime`.
+- [x] README: прод, бейдж CI, скрин пайплайна, аудит, e2e, runbook.
 
 ## Тестовые данные
 

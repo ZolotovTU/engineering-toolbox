@@ -2,8 +2,9 @@
 
 ## Supported versions
 
-The `main` branch is the supported production line. Preview deployments are
-short-lived and may contain unreleased changes.
+The `main` branch is the supported production line. Every production release
+is built and deployed by GitHub Actions after a green CI run; Git-based preview
+deployments are disabled, so build any branch locally before publishing it.
 
 ## Reporting a vulnerability
 

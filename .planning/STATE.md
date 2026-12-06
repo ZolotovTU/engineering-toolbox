@@ -13,10 +13,10 @@ progress:
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-12-05)
+See: .planning/PROJECT.md (updated 2026-12-06)
 
 **Core value:** Офлайн-инструменты работают без сервера; облачная библиотека и AI добавляют ценность поверх.
-**Current focus:** Phase 1 — Production Ready
+**Current focus:** Milestone complete — production and monitoring verified
 
 ## Current Position
 
@@ -54,9 +54,9 @@ Progress: [██████████] 100%
 - Phase 1: Playwright Python + pytest для e2e.
 - Phase 1: UptimeRobot free + `/api/readyz`.
 
-### Pending Todos
+### Open items
 
-None yet.
+None.
 
 ### Blockers/Concerns
 

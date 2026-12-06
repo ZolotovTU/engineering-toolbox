@@ -61,8 +61,8 @@ needs a live Supabase user and the API; it runs manually or post-deploy with
 
 ## Notes
 
-- The library test runs only when `E2E_USER_EMAIL` and `E2E_USER_PASSWORD` are
-  set; it is skipped in PR CI without secrets.
+- The library test is deselected in PR CI (`-m "not live"`); it runs manually
+  or post-deploy when `E2E_USER_EMAIL`/`E2E_USER_PASSWORD` are set.
 - Production smoke is separate: `python scripts/smoke_prod.py --production`.
 - The Web3Forms domain must allow the production host in its dashboard; the
   test mocks the endpoint so it never sends mail.

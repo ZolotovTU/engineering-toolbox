@@ -39,8 +39,8 @@ shadcn/ui (Base UI, `base-mira`), Motion, GSAP, three + `@react-three/fiber`,
 - **GitHub:** <https://github.com/ZolotovTU/engineering-toolbox> (GitLab —
   зеркало: <https://gitlab.com/ztu-group924042/engineering-toolbox>)
 - **Health:** `/api/health` (liveness), `/api/readyz` (Supabase readiness)
-- **Мониторинг:** UptimeRobot на `/api/readyz` (настраивается владельцем) +
-  `.github/workflows/uptime.yml`
+- **Мониторинг:** `.github/workflows/uptime.yml` проверяет `/api/readyz`
+  каждые 15 минут; UptimeRobot — опционально.
 - **Security-аудит:** [docs/security-audit.md](docs/security-audit.md) —
   gitleaks, pip-audit, npm audit и semgrep: 0 находок; OWASP Top 10 разобран.
 - **E2E:** [docs/e2e-report.md](docs/e2e-report.md) — три golden-сценария
@@ -140,7 +140,7 @@ npm run check             # lint + typecheck + unit + build — локальны
 npm run test:unit         # node:test: расчёты, CRC, Modbus, protobuf, hex, SI
 npm run test:unit:coverage
 npm run test:ui           # Playwright: вкладки, форма, a11y (нужен dev-сервер)
-cd backend && python -m pytest -q          # 120 тестов
+cd backend && python -m pytest -q          # 123 теста
 python -m pytest tests/e2e -q              # G1/G2 (dev-сервер)
 python scripts/run_live_e2e.py             # G3 (backend + Supabase)
 ```
@@ -185,8 +185,8 @@ immutable deployment URL; после передеплоя они отдают `D
 
 ### Vercel (основной)
 
-1. Импорт GitHub-репозитория: `vercel.com/new` → «Continue with GitHub» →
-   проект `engineering-toolbox` → **root directory `./`**.
+1. Проект уже создан; Git-интеграция не используется — сборку и деплой делает
+   GitHub Actions (см. выше). Root directory — `./`.
 2. Переменные окружения (Project → Settings → Environment Variables):
    - фронт: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
      `NEXT_PUBLIC_API_URL=/api` (если не задать, production-сборка сама
@@ -198,8 +198,8 @@ immutable deployment URL; после передеплоя они отдают `D
 3. API — одна Python-функция `api/index.py`: `vercel.json` переписывает
    `/api/*` на неё (`maxDuration` 60 с, `includeFiles: backend/**`). Локально
    тот же код запускается через `uvicorn` из `backend/`.
-4. `main` — production, ветки и MR — preview. Проверить на preview вход,
-   каталог, карту, публикацию и вопрос ассистенту.
+4. Прод обновляется только workflow `Deploy` после зелёного CI на `main`;
+   preview-деплои из Git не используются.
 5. **Settings → Deployment Protection → Vercel Authentication = Disabled**,
    иначе публичная ссылка просит логин Vercel.
 
@@ -215,14 +215,14 @@ vercel --prod   # production
 ### Health и мониторинг
 
 - `GET /api/health` — liveness, без авторизации.
-- `GET /api/readyz` — readiness: проверяет Supabase Auth с таймаутом 2 с.
+- `GET /api/readyz` — readiness: Supabase Auth и PostgREST, таймаут 2 с,
+  кэш 10 с. `401` PostgREST на publishable-ключ считается доступностью.
 - `GET /api/ai/health` — диагностика AI (нужен токен).
 - Каждый ответ API содержит `X-Request-ID`; Vercel logs пишут JSON
   `request_id / method / path / status / duration_ms` без тел и токенов.
-- UptimeRobot: HTTP-монитор на `/api/readyz`, интервал 5 минут.
-- GitHub `uptime.yml` — резервная проверка каждые 15 минут; падение присылает
-  письмо администратору репозитория.
-- `python scripts/smoke_prod.py --production` — 20+ проверок прода.
+- GitHub `uptime.yml` — проверка каждые 15 минут; падение присылает письмо
+  администратору репозитория.
+- `python scripts/smoke_prod.py --production` — 21 проверка прода.
 
 ### TimeWeb Cloud (резерв для РФ)
 
@@ -245,9 +245,9 @@ App Platform → приложение из GitLab → Framework `Next.js`, **в�
 | Требование курса | Что сдаётся |
 | --- | --- |
 | Схема данных из PRD | `architecture.md`: 8 таблиц, связи, RLS, бизнес-сценарий публикации |
-| БД и доступ агента | Supabase Cloud, миграции `0001–0004`; MCP-серверы `supabase` и `supabase-admin` в `opencode.json` |
+| БД и доступ агента | Supabase Cloud, миграции `0001–0004`; read-only MCP-сервер `supabase` в `opencode.json` |
 | Auth, RLS, негативные тесты | Supabase Auth; `backend/tests/test_access_rls.py` — 8/8 на живом проекте; `scripts/check_supabase.py` — у `anon` нет доступа |
-| API по спеке через TDD | `docs/api.md` → FastAPI; 120 контрактных тестов, Swagger `/docs` |
+| API по спеке через TDD | `docs/api.md` → FastAPI; 123 контрактных теста, Swagger `/docs` |
 | Фронт на живых данных | `/login`, `/library`, `/library/[mapId]`, `/library/assist` |
 | AI-фича | ответы по документации и справочнику с цитатами, лимит 20/час, evals 10/10 |
 
@@ -266,7 +266,7 @@ App Platform → приложение из GitLab → Framework `Next.js`, **в�
 ```bash
 # backend
 cd backend
-python -m pytest -q                                  # 120 контрактных
+python -m pytest -q                                  # 123 контрактных
 python -m pytest -m integration tests/test_access_rls.py -q   # 8 RLS
 python scripts/check_supabase.py                     # схема и права anon
 python scripts/smoke_api.py                          # сквозной сценарий
@@ -277,14 +277,11 @@ python tests/ui/library.py                           # вход, каталог,
 python tests/ui/a11y.py                              # axe: 0 нарушений
 ```
 
-### Что осталось до публичной ссылки
+### Публичная ссылка
 
-- push ветки `beckend` и merge в `main`;
-- переменные Vercel: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
-  `NEXT_PUBLIC_API_URL=/api`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`,
-  `POLZA_API_KEY`, `LLM_MODEL`, `LLM_FALLBACK_MODEL`, `EMBEDDING_MODEL`,
-  `EMBEDDING_DIMENSIONS`, `RAG_TOP_K`;
-- проверка `https://<домен>/api/health` и `GET /api/ai/health` с токеном.
+Публичная ссылка уже работает: <https://engineering-toolbox-livid.vercel.app>.
+Прод обновляется автоматически после зелёного CI; проверка —
+`python scripts/smoke_prod.py --production` (21/21).
 
 ## Документация проекта
 
