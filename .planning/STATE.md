@@ -1,9 +1,9 @@
 ---
 gsd_state_version: '1.0'
-status: verifying
+status: complete
 progress:
   total_phases: 1
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 4
   completed_plans: 4
   percent: 100
@@ -22,8 +22,8 @@ See: .planning/PROJECT.md (updated 2026-12-05)
 
 Phase: 1 of 1 (Production Ready)
 Plan: 4 of 4 in current phase
-Status: Verification — human_needed
-Last activity: 2026-12-05 — all four plans executed; local checks green
+Status: Complete — production deployed, auto-deploy and smoke verified
+Last activity: 2026-12-06 — PR #1 and PR #13 merged; main CI green; workflow_run deploy + smoke 21/21
 
 Progress: [██████████] 100%
 
@@ -60,9 +60,10 @@ None yet.
 
 ### Blockers/Concerns
 
-- Нужны GitHub Secrets: `POLZA_API_KEY`, `VERCEL_TOKEN`, `VERCEL_ORG_ID`,
-  `VERCEL_PROJECT_ID`, `E2E_USER_EMAIL`, `E2E_USER_PASSWORD`.
-- Нужен UptimeRobot-монитор на `/api/readyz`.
+- Resolved: GitHub Secrets настроены; branch protection требует `ci-gate`.
+- Resolved: auto-deploy через `workflow_run` и production smoke.
+- Owner-only, non-blocking: отключить GitLab-автодеплой в Vercel; опционально
+  создать UptimeRobot-монитор (GitHub `Uptime` уже проверяет `/api/readyz`).
 
 ## Deferred Items
 

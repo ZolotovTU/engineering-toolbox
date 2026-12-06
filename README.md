@@ -47,16 +47,19 @@ shadcn/ui (Base UI, `base-mira`), Motion, GSAP, three + `@react-three/fiber`,
   (инструменты/share-link, форма, библиотека) + скриншоты.
 - **Runbook:** [docs/RUNBOOK.md](docs/RUNBOOK.md) — деплой, откат, логи,
   инциденты и ротация ключей.
-- **Гейт merge:** после первого push в GitHub включается branch protection с
-  обязательным `ci-gate`; красный CI блокирует merge, деплой запускается только
-  после зелёного CI на `main`.
+- **Гейт merge:** branch protection на `main` требует PR и зелёный `ci-gate`
+  (strict, `enforce_admins`, без force-push и удаления ветки). Красный CI
+  блокирует merge; production-деплой запускается только после зелёного CI на
+  `main`.
+- **Production smoke:** `python scripts/smoke_prod.py --production` — 21/21
+  (страницы, security-заголовки, health, readyz, 401 на `/me`, 404 на openapi).
 - **AI-ревью:** `.github/workflows/review.yml`; QA-ревью — Claude Haiku 5.5,
   code review — GLM-5.4, оба read-only и оба комментария остаются в PR.
 
 ![Зелёный CI](docs/screenshots/ci-green.png)
 
-Внешние шаги, которые выполняет владелец после push: branch protection,
-UptimeRobot, секреты Vercel и первый production smoke.
+Внешние шаги, которые остаются за владельцем: монитор UptimeRobot на
+`/api/readyz` и отключение GitLab-автодеплоя в настройках Vercel.
 
 ## Команды
 

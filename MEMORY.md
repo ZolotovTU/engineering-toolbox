@@ -318,6 +318,15 @@
   GitLab. Branch protection: required `ci-gate`. Vercel deploy — CLI из
   GitHub Actions после зелёного CI. Секреты: `POLZA_API_KEY`, `VERCEL_*`,
   `E2E_USER_*`; `PROD_URL` — переменная.
+- 2026-12-06: **PROBE в production, автодеплой проверен.** PR #1 (`fab274a`)
+  и PR #13 (`cd49483`) смержены. CI на `main` (run 47627729378) зелёный;
+  `deploy.yml` по `workflow_run` сам задеплоил `cd49483`
+  (run 47627853826, 59 с). Vercel: `uv` ставится перед `vercel build`,
+  зависимости — из `[project]` в `pyproject.toml` (иначе функция падала с
+  `ModuleNotFoundError: httpx`). Smoke прода 21/21, `/api/readyz` → 200
+  (PostgREST с publishable-ключом отвечает 401 — это reachable, не ошибка).
+  Uptime workflow вручную зелёный. Backend 123, unit 47, e2e 2+1.
+  Branch protection: required `ci-gate`, strict, enforce_admins.
 
 ## Решения и причины
 
@@ -516,8 +525,10 @@ DC 88 53` OK; `01 03 00 00 00 02 C4 0C` — намеренно BAD.
 - GitHub-репозиторий и `gh auth login` требуют действий владельца; push из
   агента может быть заблокирован правами.
 - Vercel CLI deploy требует `VERCEL_TOKEN`, `VERCEL_ORG_ID`,
-  `VERCEL_PROJECT_ID` в GitHub Secrets; GitLab-автодеплой в Vercel нужно
-  отключить.
+  `VERCEL_PROJECT_ID` в GitHub Secrets. Автодеплой настроен и проверен
+  (`workflow_run`); за владельцем — отключить GitLab-автодеплой в Vercel и,
+  опционально, создать монитор UptimeRobot (GitHub `Uptime` уже проверяет
+  `/api/readyz` каждые 15 минут).
 - Live e2e библиотеки (`E2E_USER_EMAIL`/`E2E_USER_PASSWORD`) не входит в
   PR-CI: нужен живой Supabase и API. Он запускается вручную или post-deploy.
 - `pip-audit` локально может падать по таймауту PyPI из РФ; в GitHub Actions
