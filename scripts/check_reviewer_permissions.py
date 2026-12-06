@@ -8,10 +8,11 @@ expose exactly one MCP server: read-only Supabase. Anything else is rejected.
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 
 import yaml
 
@@ -19,34 +20,54 @@ ALLOWED_READS = {"pr.diff", "**/pr.diff", "stat.txt", "**/stat.txt"}
 AGENT_DIR = Path(".opencode/agents")
 CONFIG = Path("opencode.json")
 REQUIRED_AGENTS = {"reviewer-haiku.md", "reviewer-glm.md"}
-RISKY_TOOLS = {"bash", "shell", "edit", "write", "patch", "multiedit", "webfetch"}
+ALLOWED_AGENTS = REQUIRED_AGENTS | {"reviewer.md"}
+MODEL_BY_AGENT = {
+    "reviewer-haiku.md": "polza/claude-haiku-5.5",
+    "reviewer-glm.md": "polza/glm-5.3-flash",
+    "reviewer.md": "polza/deepseek-v4.1-flash-1017",
+}
+AGENT_KEYS = {"description", "mode", "model", "permissions"}
+AGENT_MODES = {"primary", "subagent", "all"}
+RISKY_TOOLS = {"bash", "shell", "edit", "write", "patch", "multiedit", "webfetch", "*"}
 ALLOWED_MCP = {"supabase": "mcp.supabase.com"}
-TRUTHY = {"1", "true", "yes", "on", "allow", "enabled"}
+
+FRONTMATTER = re.compile(r"\A---[ \t]*\n(.*?)\n---[ \t]*(?:\n|\Z)", re.DOTALL)
 
 
-def _truthy(value: Any) -> bool:
-    if isinstance(value, bool):
-        return value
-    if isinstance(value, str):
-        return value.strip().lower() in TRUTHY
-    if isinstance(value, dict):
-        return any(
-            _truthy(item)
-            for key, item in value.items()
-            if key in {"enabled", "allow", "default", "value"}
-        )
-    return bool(value)
+class _UniqueLoader(yaml.SafeLoader):
+    """Reject duplicate mapping keys (quoted, flow-style or nested)."""
+
+    def construct_mapping(self, node, deep: bool = False):  # type: ignore[override]
+        seen = set()
+        for key_node, _ in node.value:
+            key = self.construct_object(key_node, deep=deep)
+            if not isinstance(key, (str, int, float, bool, type(None))):
+                raise yaml.YAMLError(f"non-scalar key: {key!r}")
+            if key in seen:
+                raise yaml.YAMLError(f"duplicate key: {key!r}")
+            seen.add(key)
+        return super().construct_mapping(node, deep=deep)
+
+
+def _disabled(value: Any) -> bool:
+    """Only a literal false disables a tool; anything else is fail-closed."""
+    if value is False:
+        return True
+    if isinstance(value, dict) and set(value) == {"enabled"}:
+        return value["enabled"] is False
+    return False
 
 
 def _frontmatter(text: str) -> dict[str, Any] | None:
-    if not text.startswith("---"):
+    text = text.lstrip("\ufeff")
+    match = FRONTMATTER.match(text)
+    if not match:
         return None
-    parts = text.split("---", 2)
-    if len(parts) != 3:
-        return None
+    block = match.group(1)
     try:
-        data = yaml.safe_load(parts[1])
-    except yaml.YAMLError:
+        # _UniqueLoader subclasses SafeLoader and only adds duplicate-key checks.
+        data = yaml.load(block, Loader=_UniqueLoader)  # noqa: S506  # nosemgrep: python.lang.security.deserialization.avoid-pyyaml-load
+    except (yaml.YAMLError, ValueError):
         return None
     return data if isinstance(data, dict) else None
 
@@ -82,10 +103,26 @@ def _check_rules(rules: Any, label: str) -> list[str]:
 
 
 def check_agent(path: Path) -> list[str]:
-    data = _frontmatter(path.read_text(encoding="utf-8"))
+    try:
+        text = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        return [f"{path}: cannot read ({exc})"]
+    data = _frontmatter(text)
     if data is None:
         return [f"{path}: missing or invalid YAML frontmatter"]
-    return _check_rules(data.get("permissions"), str(path))
+
+    problems: list[str] = []
+    unknown = set(data) - AGENT_KEYS
+    if unknown:
+        problems.append(f"{path}: unexpected frontmatter keys {sorted(unknown)}")
+    mode = data.get("mode")
+    if not isinstance(mode, str) or mode not in AGENT_MODES:
+        problems.append(f"{path}: mode must be one of {sorted(AGENT_MODES)}")
+    expected_model = MODEL_BY_AGENT.get(path.name)
+    if expected_model and data.get("model") != expected_model:
+        problems.append(f"{path}: model must be {expected_model!r}")
+    problems.extend(_check_rules(data.get("permissions"), str(path)))
+    return problems
 
 
 def _check_mcp(servers: Any) -> list[str]:
@@ -103,10 +140,21 @@ def _check_mcp(servers: Any) -> list[str]:
         if server.get("type") != "remote":
             problems.append(f"opencode.json: MCP server {name!r} must be remote")
         url = str(server.get("url", ""))
-        if urlparse(url).hostname != ALLOWED_MCP[name]:
-            problems.append(f"opencode.json: MCP server {name!r} must point to {ALLOWED_MCP[name]}")
-        if "read_only=true" not in url:
-            problems.append(f"opencode.json: MCP server {name!r} must be read-only")
+        if (
+            not url.startswith(f"https://{ALLOWED_MCP[name]}/mcp")
+            or "@" in url
+            or "\\" in url
+            or any(ord(char) > 127 or char.isspace() for char in url)
+        ):
+            problems.append(
+                f"opencode.json: MCP server {name!r} must be a plain "
+                f"https://{ALLOWED_MCP[name]}/mcp URL"
+            )
+            continue
+        parsed = urlparse(url)
+        params = parse_qs(parsed.query)
+        if params.get("read_only") != ["true"]:
+            problems.append(f"opencode.json: MCP server {name!r} must set read_only=true")
     return problems
 
 
@@ -129,24 +177,36 @@ def check_config(path: Path = CONFIG) -> list[str]:
         if key in data:
             problems.append(f"{path}: inline agent definitions ({key}) are not allowed")
 
-    tools = data.get("tools")
-    if isinstance(tools, dict):
-        for name, value in tools.items():
-            if name in RISKY_TOOLS and _truthy(value):
-                problems.append(f"{path}: tool {name!r} must not be enabled")
+    if "tools" in data:
+        tools = data["tools"]
+        if not isinstance(tools, dict):
+            problems.append(f"{path}: tools must be an object")
+        else:
+            for name, value in tools.items():
+                normalized = str(name).strip().lower()
+                if (normalized in RISKY_TOOLS or normalized == "*") and not _disabled(value):
+                    problems.append(f"{path}: tool {name!r} must be disabled")
 
     return problems
 
 
 def main() -> int:
-    agents = sorted(AGENT_DIR.glob("reviewer-*.md"))
-    names = {path.name for path in agents}
+    agents = sorted(AGENT_DIR.rglob("*.md"))
+    nested = [path for path in agents if path.parent != AGENT_DIR]
+    names = {path.name for path in agents if path.parent == AGENT_DIR}
     problems: list[str] = []
     if not agents:
         problems.append(f"{AGENT_DIR}: no reviewer agents found")
+    if nested:
+        problems.append(
+            f"{AGENT_DIR}: nested agent files are not allowed {sorted(map(str, nested))}"
+        )
     missing = REQUIRED_AGENTS - names
     if missing:
         problems.append(f"{AGENT_DIR}: missing reviewer agents {sorted(missing)}")
+    extra = names - ALLOWED_AGENTS
+    if extra:
+        problems.append(f"{AGENT_DIR}: unexpected agent files {sorted(extra)}")
 
     for agent in agents:
         problems.extend(check_agent(agent))

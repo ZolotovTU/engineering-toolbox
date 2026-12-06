@@ -214,6 +214,19 @@ def test_readyz_postgrest_500_is_503(api, monkeypatch):
     }
 
 
+@pytest.mark.parametrize("code", [429, 503])
+def test_readyz_postgrest_transient_errors_are_503(api, monkeypatch, code):
+    def fake_get(url, *args, **kwargs):
+        return ReadyResponse(200 if "auth/v1/settings" in url else code)
+
+    response = _readyz(api, monkeypatch, fake_get)
+    assert response.status_code == 503
+    assert response.json()["checks"] == {
+        "supabase": "ok",
+        "postgrest": f"http_{code}",
+    }
+
+
 def test_readyz_unreachable_is_503(api, monkeypatch):
     def fail(*args, **kwargs):
         raise httpx.ConnectError("boom")
@@ -271,8 +284,8 @@ def test_readyz_cache_expires_after_ttl(api, monkeypatch):
         assert api.client.get("/readyz").status_code == 200
         assert calls["count"] == 2
 
-        # 9.9 s after the check: still cached.
-        clock["now"] = 109.9
+        # 9.999 s after the check: still cached.
+        clock["now"] = 109.999
         assert api.client.get("/readyz").status_code == 200
         assert calls["count"] == 2
 

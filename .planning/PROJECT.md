@@ -47,7 +47,7 @@ protobuf wire decoder, CRC/контрольные суммы, разбор и с
 - Production: <https://engineering-toolbox-livid.vercel.app>
 - GitLab: <https://gitlab.com/ztu-group924042/engineering-toolbox>
 - GitHub: <https://github.com/ZolotovTU/engineering-toolbox> (public)
-- Backend: FastAPI + Supabase (Auth, RLS, PostgREST, pgvector), 157 контрактных
+- Backend: FastAPI + Supabase (Auth, RLS, PostgREST, pgvector), 184 контрактных
   тестов и 8 интеграционных RLS-тестов.
 - Frontend: Next.js 16, React 19, TypeScript, Tailwind v4, shadcn/ui.
 - Playwright установлен в Python-версии; глобальный путь OpenCode —
