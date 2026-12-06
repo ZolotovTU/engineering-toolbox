@@ -71,7 +71,7 @@ Both reviewers returned `REQUEST_CHANGES` on the docs-only PR. Resolution:
 | `/readyz` treats PostgREST 401/403 as `ok`, so a revoked key stays invisible | Auth `/auth/v1/settings` now validates the key (invalid → `401` → `config_error` → 503); PostgREST 401 only means "service reachable". Tests: `test_readyz_invalid_api_key_is_503`, `test_readyz_postgrest_root_401_is_reachable`, `test_readyz_cache_expires_after_ttl` |
 | Deploy waits on liveness, rollback may not fire on a Supabase outage | `smoke_prod.py` still requires `/api/readyz` 200, so a dependency outage fails the deploy and triggers `vercel rollback`; stated in `docs/RUNBOOK.md` |
 | `[x]` marks without evidence | Evidence block added to `.planning/REQUIREMENTS.md` (CI 47643431060, deploy 47643548562, Uptime 47640950098) and `TZ.md`; live e2e marked as a manual run |
-| Test counts not provable by the diff | Counts now 177/47 (including the CI-guard tests); the backend job prints `177 passed` |
+| Test counts not provable by the diff | Counts now 184/47 (including the CI-guard tests); the backend job prints `184 passed` |
 | Wildcard permissions look like allow-all | They are deny-first; a comment in both reviewer agents and the workflow heredocs makes the order explicit |
 | GLM Flash switch unverified | Review job run 47643252702 passed with GLM-5.3 Flash in 1m38s and produced a non-empty verdict; the workflow fails if the final verdict line is missing |
 | `DEPLOY-02` wording rewritten | Original requirement restored and marked **waived** (GitHub `Uptime` replaces UptimeRobot by owner decision) |
@@ -113,7 +113,7 @@ Both reviewers returned `REQUEST_CHANGES` on the docs-only PR. Resolution:
 | Root tools accepted only literal `true`; missing `permissions` silently allowed | Truthy strings/dicts (`"allow"`, `{"enabled": true}`) are rejected for `bash`/`edit`/`webfetch`/…; inline `agents`/`agent`/`mode` sections are rejected |
 | Guard was self-referential: a PR could weaken it | The security job runs the guard from the default branch only; a PR whose base is not `main` fails the job (`BASE_REF == DEFAULT_BRANCH` check) |
 | Agent frontmatter could hide `tools:`/`permission:` | Agent frontmatter is allow-listed (`description`, `mode`, `model`, `permissions`); any other key is rejected, `mode` is required |
-| `main()`, YAML/JSON edge cases untested | 39 guard tests: missing reviewer, unclosed/invalid YAML, duplicate keys (quoted/flow), empty/non-list permissions, broken JSON, non-object config, missing dirs, extra agents; 177 backend tests total |
+| `main()`, YAML/JSON edge cases untested | 46 guard tests: missing reviewer, unclosed/invalid YAML, duplicate keys (quoted/flow/nested), empty/non-list permissions, broken JSON, non-object config, missing dirs, extra/nested agents, BOM/CRLF, non-UTF-8; 184 backend tests total |
 | `VERDICT:` check missed CRLF | `tr -d '\r'` before matching the last non-empty line |
 | Live test accepted 400 as "invalid key" | Restored exact `401`; `Settings()` errors fail instead of being skipped |
 | `pyyaml` appeared unpinned | It was already in `requirements-dev.txt` (6.0.2); the security job pins the same version |
@@ -131,7 +131,17 @@ Both reviewers returned `REQUEST_CHANGES` on the docs-only PR. Resolution:
 | MCP `http://` was accepted | Scheme must be `https`; `read_only` is case-sensitive |
 | TTL 10.0 s boundary not visible in the diff | The test asserts cached at 9.999 s and a refetch at exactly 10.0 s |
 
-## Remaining items (owner-only)
+## Eighth pass (final, PR #20)
+
+| Finding | Resolution |
+|---|---|
+| URL authority tricks (`evil.com\@mcp.supabase.com`) | The URL must start with the exact `https://mcp.supabase.com/mcp` prefix; `@`, `\`, whitespace and non-ASCII are rejected |
+| Invalid YAML (e.g. bad dates) raised `ValueError` | `ValueError` and `UnicodeDecodeError` are handled as validation problems |
+| Nested/flow duplicate keys | The custom loader rejects duplicate and non-scalar keys at any depth; tests cover nested flow maps |
+| BOM/CRLF/no trailing newline | Frontmatter regex tolerates BOM, CRLF and EOF; covered by a byte-level test |
+| Extra/nested agent files and model spoofing | Nested files are rejected, `*.md` must be an allowed agent, and each reviewer's `model` is pinned to the expected value |
+| Repository files could drift from the guard | A smoke test runs the guard against the real `.opencode/agents` and `opencode.json` |
+| Workflow self-modification | Accepted residual risk: the PR can edit its own workflow body. Mitigated by `ci-gate`, CODEOWNERS on `.github/` and the owner reviewing workflow diffs; a solo account cannot require a second approval |
 
 - **Branch protection with required approvals/Code Owners**: a solo GitHub
   account cannot approve its own PR. The hard gate is `ci-gate`; CODEOWNERS

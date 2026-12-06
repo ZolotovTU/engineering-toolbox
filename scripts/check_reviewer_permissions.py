@@ -21,12 +21,17 @@ AGENT_DIR = Path(".opencode/agents")
 CONFIG = Path("opencode.json")
 REQUIRED_AGENTS = {"reviewer-haiku.md", "reviewer-glm.md"}
 ALLOWED_AGENTS = REQUIRED_AGENTS | {"reviewer.md"}
+MODEL_BY_AGENT = {
+    "reviewer-haiku.md": "polza/claude-haiku-5.5",
+    "reviewer-glm.md": "polza/glm-5.3-flash",
+    "reviewer.md": "polza/deepseek-v4.1-flash-1017",
+}
 AGENT_KEYS = {"description", "mode", "model", "permissions"}
 AGENT_MODES = {"primary", "subagent", "all"}
 RISKY_TOOLS = {"bash", "shell", "edit", "write", "patch", "multiedit", "webfetch", "*"}
 ALLOWED_MCP = {"supabase": "mcp.supabase.com"}
 
-FRONTMATTER = re.compile(r"\A---\s*\n(.*?)\n---\s*\n", re.DOTALL)
+FRONTMATTER = re.compile(r"\A---[ \t]*\n(.*?)\n---[ \t]*(?:\n|\Z)", re.DOTALL)
 
 
 class _UniqueLoader(yaml.SafeLoader):
@@ -36,16 +41,11 @@ class _UniqueLoader(yaml.SafeLoader):
         seen = set()
         for key_node, _ in node.value:
             key = self.construct_object(key_node, deep=deep)
-            try:
-                duplicate = key in seen
-            except TypeError:
-                duplicate = False
-            if duplicate:
+            if not isinstance(key, (str, int, float, bool, type(None))):
+                raise yaml.YAMLError(f"non-scalar key: {key!r}")
+            if key in seen:
                 raise yaml.YAMLError(f"duplicate key: {key!r}")
-            try:
-                seen.add(key)
-            except TypeError:
-                pass
+            seen.add(key)
         return super().construct_mapping(node, deep=deep)
 
 
@@ -59,16 +59,15 @@ def _disabled(value: Any) -> bool:
 
 
 def _frontmatter(text: str) -> dict[str, Any] | None:
+    text = text.lstrip("\ufeff")
     match = FRONTMATTER.match(text)
     if not match:
         return None
     block = match.group(1)
-    if re.search(r"(?m)^---\s*$", block):
-        return None
     try:
         # _UniqueLoader subclasses SafeLoader and only adds duplicate-key checks.
         data = yaml.load(block, Loader=_UniqueLoader)  # noqa: S506  # nosemgrep: python.lang.security.deserialization.avoid-pyyaml-load
-    except yaml.YAMLError:
+    except (yaml.YAMLError, ValueError):
         return None
     return data if isinstance(data, dict) else None
 
@@ -104,7 +103,11 @@ def _check_rules(rules: Any, label: str) -> list[str]:
 
 
 def check_agent(path: Path) -> list[str]:
-    data = _frontmatter(path.read_text(encoding="utf-8"))
+    try:
+        text = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        return [f"{path}: cannot read ({exc})"]
+    data = _frontmatter(text)
     if data is None:
         return [f"{path}: missing or invalid YAML frontmatter"]
 
@@ -115,6 +118,9 @@ def check_agent(path: Path) -> list[str]:
     mode = data.get("mode")
     if not isinstance(mode, str) or mode not in AGENT_MODES:
         problems.append(f"{path}: mode must be one of {sorted(AGENT_MODES)}")
+    expected_model = MODEL_BY_AGENT.get(path.name)
+    if expected_model and data.get("model") != expected_model:
+        problems.append(f"{path}: model must be {expected_model!r}")
     problems.extend(_check_rules(data.get("permissions"), str(path)))
     return problems
 
@@ -134,11 +140,18 @@ def _check_mcp(servers: Any) -> list[str]:
         if server.get("type") != "remote":
             problems.append(f"opencode.json: MCP server {name!r} must be remote")
         url = str(server.get("url", ""))
+        if (
+            not url.startswith(f"https://{ALLOWED_MCP[name]}/mcp")
+            or "@" in url
+            or "\\" in url
+            or any(ord(char) > 127 or char.isspace() for char in url)
+        ):
+            problems.append(
+                f"opencode.json: MCP server {name!r} must be a plain "
+                f"https://{ALLOWED_MCP[name]}/mcp URL"
+            )
+            continue
         parsed = urlparse(url)
-        if parsed.scheme != "https":
-            problems.append(f"opencode.json: MCP server {name!r} must use https")
-        if parsed.hostname != ALLOWED_MCP[name]:
-            problems.append(f"opencode.json: MCP server {name!r} must point to {ALLOWED_MCP[name]}")
         params = parse_qs(parsed.query)
         if params.get("read_only") != ["true"]:
             problems.append(f"opencode.json: MCP server {name!r} must set read_only=true")
@@ -178,11 +191,16 @@ def check_config(path: Path = CONFIG) -> list[str]:
 
 
 def main() -> int:
-    agents = sorted(AGENT_DIR.glob("*.md"))
-    names = {path.name for path in agents}
+    agents = sorted(AGENT_DIR.rglob("*.md"))
+    nested = [path for path in agents if path.parent != AGENT_DIR]
+    names = {path.name for path in agents if path.parent == AGENT_DIR}
     problems: list[str] = []
     if not agents:
         problems.append(f"{AGENT_DIR}: no reviewer agents found")
+    if nested:
+        problems.append(
+            f"{AGENT_DIR}: nested agent files are not allowed {sorted(map(str, nested))}"
+        )
     missing = REQUIRED_AGENTS - names
     if missing:
         problems.append(f"{AGENT_DIR}: missing reviewer agents {sorted(missing)}")
