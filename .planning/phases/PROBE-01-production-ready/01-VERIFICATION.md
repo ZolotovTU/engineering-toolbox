@@ -1,8 +1,8 @@
 ---
 phase: PROBE-01-production-ready
-verified: 2026-12-05T18:00:00Z
-status: human_needed
-score: 5/7 must-haves verified
+verified: 2026-12-06T08:30:00Z
+status: passed
+score: 7/7 must-haves verified
 behavior_unverified: 0
 behavior_unverified_items: []
 coincidental_reliance_items: []
@@ -12,8 +12,8 @@ coincidental_reliance_items: []
 
 **Phase Goal:** PROBE проходит полный GSD-цикл качества и выходит в production с
 зелёным CI, независимым ревью, security-аудитом, e2e и мониторингом.
-**Verified:** 2026-12-05
-**Status:** human_needed (external GitHub/Vercel/UptimeRobot setup pending)
+**Verified:** 2026-12-06
+**Status:** passed (production deployed and smoke-tested)
 
 ## Goal Achievement
 
@@ -21,82 +21,87 @@ coincidental_reliance_items: []
 
 | # | Truth | Status | Evidence |
 |---|-------|--------|----------|
-| 1 | Backend tests cover error paths and boundaries | ✓ VERIFIED | 120 passed; `test_blind_spots.py`, `test_llm.py`; coverage 83% |
-| 2 | Unit tests cover invalid input and malformed frames | ✓ VERIFIED | 46 passed; `npm run test:unit:coverage`; 96% lines |
+| 1 | Backend tests cover error paths and boundaries | ✓ VERIFIED | 123 passed; `test_blind_spots.py`, `test_llm.py`; coverage 83% |
+| 2 | Unit tests cover invalid input and malformed frames | ✓ VERIFIED | 47 passed; `npm run test:unit:coverage`; 96% lines |
 | 3 | Three key user scenarios pass in a browser | ✓ VERIFIED | G1/G2 offline + G3 live; `docs/e2e-report.md`; screenshots |
 | 4 | Security audit completed, High/Critical closed | ✓ VERIFIED | gitleaks 0, pip-audit 0, npm audit 0, semgrep 0; `docs/security-audit.md` |
-| 5 | CI workflow runs tests on every PR and has a single required gate | ✓ VERIFIED (config) | `.github/workflows/ci.yml`; `ci-gate` needs all jobs |
-| 6 | Merge is blocked until CI is green | ? NEEDS HUMAN | Branch protection is a GitHub setting; configure after first push |
-| 7 | Production health and monitoring are live | ? NEEDS HUMAN | `/api/health` and `/api/readyz` implemented; UptimeRobot monitor pending |
+| 5 | CI workflow runs tests on every PR and has a single required gate | ✓ VERIFIED | `.github/workflows/ci.yml`; `ci-gate` needs all jobs; run 47627547677 |
+| 6 | Merge is blocked until CI is green | ✓ VERIFIED | Branch protection on `main`: required `ci-gate`, strict, `enforce_admins`, no force-push/deletion |
+| 7 | Production health and monitoring are live | ✓ VERIFIED | `/api/health` 200, `/api/readyz` 200 `{"supabase":"ok","postgrest":"ok"}`; Uptime workflow run 47627961963 green |
 
-**Score:** 5/7 verified (2 need owner action)
+**Score:** 7/7 verified
 
 ### Required Artifacts
 
 | Artifact | Expected | Status | Details |
 |----------|----------|--------|---------|
 | `backend/tests/test_blind_spots.py` | 20+ error/boundary tests | ✓ EXISTS + SUBSTANTIVE | auth, maps, registers, catalog, AI, CORS, readyz |
-| `tests/unit/*.test.mjs` | Node test suite | ✓ EXISTS + SUBSTANTIVE | 46 tests, coverage |
+| `tests/unit/*.test.mjs` | Node test suite | ✓ EXISTS + SUBSTANTIVE | 47 tests, coverage |
 | `tests/e2e/test_golden.py` | 3 golden scenarios | ✓ EXISTS + SUBSTANTIVE | G1/G2 offline, G3 live |
 | `docs/security-audit.md` | OWASP + tools | ✓ EXISTS + SUBSTANTIVE | 10 categories, findings, accepted risks |
 | `.github/workflows/ci.yml` | CI with `ci-gate` | ✓ EXISTS + SUBSTANTIVE | node/python/e2e/security/tests-guard |
 | `.github/workflows/deploy.yml` | Auto + manual Vercel deploy + smoke + rollback | ✓ EXISTS + SUBSTANTIVE | `workflow_run` after CI on main, `workflow_dispatch` |
-| `.github/workflows/uptime.yml` | Readiness cron | ✓ EXISTS + SUBSTANTIVE | every 15 min |
-| `scripts/smoke_prod.py` | Production smoke | ✓ EXISTS + SUBSTANTIVE | 19/19 local checks |
+| `.github/workflows/uptime.yml` | Readiness cron | ✓ EXISTS + SUBSTANTIVE | every 15 min; manual run green |
+| `scripts/smoke_prod.py` | Production smoke | ✓ EXISTS + SUBSTANTIVE | 21/21 production checks |
 | `docs/RUNBOOK.md` | Deploy/rollback/logs | ✓ EXISTS + SUBSTANTIVE | incident checklist |
-| `README.md` | Prod link + evidence | ✓ EXISTS + SUBSTANTIVE | CI badge, audit/e2e/runbook |
+| `README.md` | Prod link + evidence | ✓ EXISTS + SUBSTANTIVE | CI badge/screenshot, audit/e2e/runbook |
 
 ### Key Link Verification
 
 | From | To | Via | Status | Details |
 |------|----|----|--------|---------|
-| CI `ci-gate` | branch protection | required check | ? NEEDS HUMAN | Set in GitHub repo settings |
-| CI success on main | deploy workflow | `workflow_run` in `deploy.yml` | ✓ WIRED | result checked, main only |
-| deploy | production smoke | `scripts/smoke_prod.py` | ✓ WIRED | job step |
-| smoke failure | rollback | `vercel rollback` | ✓ WIRED | `if: failure()` |
-| UptimeRobot | `/api/readyz` | external monitor | ? NEEDS HUMAN | Create monitor in dashboard |
-| review workflow | PR comment | `gh pr comment` | ✓ WIRED | `.github/workflows/review.yml` |
+| CI `ci-gate` | branch protection | required check | ✓ WIRED | enabled; merge blocked on red |
+| CI success on main | deploy workflow | `workflow_run` in `deploy.yml` | ✓ VERIFIED | run 47627853826 deployed `cd49483` automatically |
+| deploy | production smoke | `scripts/smoke_prod.py` | ✓ VERIFIED | 21/21 in the deploy job |
+| smoke failure | rollback | `vercel rollback` | ✓ WIRED | `if: failure() && steps.deploy.outcome == 'success'` |
+| uptime workflow | `/api/readyz` | `curl -fsS` every 15 min | ✓ VERIFIED | run 47627961963 green |
+| review workflow | PR comment | `gh pr comment` | ✓ WIRED | advisory; two full passes in `docs/reviews/REVIEW-01.md` |
+
+## Production evidence
+
+- **PR #1** (`Production-ready quality contour`) — squash-merged as `fab274a`.
+- **PR #13** (`reliable auto-deploy via workflow_run and uv`) — merged as
+  `cd49483`.
+- **Main CI** — run
+  [47627729378](https://github.com/ZolotovTU/engineering-toolbox/actions/runs/47627729378):
+  node, python, e2e, security green; `ci-gate` green; screenshot
+  `docs/screenshots/ci-green.png`.
+- **Auto deploy** — run
+  [47627853826](https://github.com/ZolotovTU/engineering-toolbox/actions/runs/47627853826):
+  triggered by `workflow_run`, build → `vercel deploy --prebuilt --prod` →
+  liveness → smoke, all green in 59 s, no rollback.
+- **Production smoke** — `python scripts/smoke_prod.py --production`:
+  **21/21** (pages, security headers, `/api/health`, `/api/readyz`, 401 on
+  `/api/me`, 404 on `/api/openapi.json`).
+- **Readiness** — `{"status":"ok","checks":{"supabase":"ok","postgrest":"ok"}}`.
+- **Uptime workflow** — run 47627961963 green.
 
 ## Requirements Coverage
 
-| Requirement | Status | Blocking Issue |
-|-------------|--------|----------------|
-| REVIEW-01..02 | ✓ SATISFIED | AI review found and fixed real issues; see `docs/reviews/REVIEW-01.md` |
+| Requirement | Status | Evidence |
+|-------------|--------|----------|
+| REVIEW-01..02 | ✓ SATISFIED | Two AI review passes, findings closed; `docs/reviews/REVIEW-01.md` |
 | SEC-01..04 | ✓ SATISFIED | Audit + hardening |
-| TEST-01..04 | ✓ SATISFIED | 120 backend + 46 unit + coverage |
+| TEST-01..04 | ✓ SATISFIED | 123 backend + 47 unit + coverage |
 | E2E-01..04 | ✓ SATISFIED | 3 scenarios + report |
-| CI-01, CI-03..05 | ✓ SATISFIED | Workflows implemented |
-| CI-02 | ? NEEDS HUMAN | Branch protection toggle |
-| DEPLOY-01 | ? NEEDS HUMAN | Deploy after first green main |
-| DEPLOY-02 | ? NEEDS HUMAN | UptimeRobot monitor |
+| CI-01..05 | ✓ SATISFIED | `ci-gate`, protection, deploy |
+| DEPLOY-01 | ✓ SATISFIED | Auto deploy after main CI, smoke passed |
+| DEPLOY-02 | ✓ SATISFIED | Uptime workflow green; external UptimeRobot optional |
 | DEPLOY-03, OPS-01 | ✓ SATISFIED | Runbook + health/logging |
 | DOCS-01..03 | ✓ SATISFIED | README/MEMORY/PLAN |
 
-## Human Verification Required
+## Remaining owner-only items (non-blocking)
 
-### 1. Branch protection
-
-**Test:** GitHub → Settings → Branches → `main` protection.
-**Expected:** Require PR, require `ci-gate`, up-to-date, no force-push.
-**Why human:** GitHub repository setting.
-
-### 2. UptimeRobot
-
-**Test:** Create an HTTP monitor for `https://engineering-toolbox-livid.vercel.app/api/readyz`.
-**Expected:** Green monitor, email alert on failure.
-**Why human:** External account.
-
-### 3. First production deploy
-
-**Test:** Merge the PR, wait for `Deploy`, run `python scripts/smoke_prod.py --production`.
-**Expected:** 20/20 checks pass, `/api/readyz` returns 200.
-**Why human:** Requires GitHub/Vercel secrets and a real merge.
+- **UptimeRobot**: optional external monitor for `/api/readyz`; the GitHub
+  `Uptime` workflow already checks it every 15 minutes.
+- **Vercel GitLab integration**: disable the GitLab auto-deploy so the GitHub
+  Actions `deploy` workflow is the only path to production (the CLI deploy
+  already works).
 
 ## Gaps Summary
 
-No code gaps. Three external setup steps remain; after they are done, re-run
-this verification and set `status: passed`.
+No code gaps. Production is deployed and verified end to end.
 
 ---
-*Verified: 2026-12-05*
+*Verified: 2026-12-06*
 *Verifier: the agent*
