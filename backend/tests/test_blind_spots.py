@@ -111,7 +111,7 @@ def test_readyz_ok_when_auth_and_postgrest_answer(api, monkeypatch):
     }
 
 
-def test_readyz_auth_config_error_is_503(api, monkeypatch):
+def test_readyz_config_error_is_503(api, monkeypatch):
     response = _readyz(api, monkeypatch, lambda *a, **k: ReadyResponse(401))
     assert response.status_code == 503
     assert response.json()["checks"] == {
