@@ -3,6 +3,11 @@
 **Defined:** 2026-12-05
 **Core Value:** Офлайн-инструменты работают без сервера; облачная библиотека и AI добавляют ценность поверх.
 
+> **Evidence:** `.planning/phases/PROBE-01-production-ready/01-VERIFICATION.md` —
+> CI run 47643431060 (`ci-gate`), deploy run 47643548562 (workflow_run, smoke
+> 21/21), Uptime run 47640950098; live e2e — ручной прогон
+> `scripts/run_live_e2e.py` (1 passed) и `docs/e2e-report.md`.
+
 ## v1 Requirements
 
 ### Review
@@ -42,7 +47,9 @@
 ### Deploy & Ops
 
 - [x] **DEPLOY-01**: Прод отвечает на `/api/health` и `/api/readyz`
-- [x] **DEPLOY-02**: `/api/readyz` проверяется каждые 15 минут (GitHub `Uptime`; UptimeRobot опционален)
+- [x] **DEPLOY-02**: UptimeRobot мониторит `/api/readyz` — *waived 2026-12-06*:
+  по решению владельца заменён GitHub `Uptime` (каждые 15 минут, run
+  47640950098); UptimeRobot остаётся опциональным.
 - [x] **DEPLOY-03**: `docs/RUNBOOK.md` описывает деплой, откат, логи и ротацию
 - [x] **OPS-01**: Запросы логируются с `X-Request-ID` без токенов
 

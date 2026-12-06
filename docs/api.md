@@ -41,18 +41,21 @@
 
 ## `GET /readyz`
 
-Без авторизации. Readiness для платформы и монитора: проверяет Supabase Auth
-и PostgREST (таймаут 2 с). Не раскрывает URL и ключи.
+Без авторизации. Readiness для платформы и монитора: `GET /auth/v1/settings`
+валидирует publishable-ключ, `GET /rest/v1/` проверяет, что PostgREST отвечает
+(таймаут 2 с). Не раскрывает URL и ключи.
 
 ```json
 { "status": "ok", "checks": { "supabase": "ok", "postgrest": "ok" } }
 ```
 
-- `200` — обе зависимости доступны (Auth и PostgREST);
+- `200` — ключ принят Auth и PostgREST отвечает;
 - `503` — `{"status":"degraded","checks":{"supabase"|"postgrest":
   "not_configured" | "unreachable" | "config_error" | "http_N"}}`.
-  Для PostgREST `401`/`403` на `/rest/v1/` означают «сервис доступен, но
-  publishable-ключ не пускают в корень» и считаются `ok`.
+  Неверный или отозванный ключ даёт `supabase: config_error` (Auth отвечает
+  `401 Invalid API key`). Для PostgREST `401`/`403` на `/rest/v1/` — нормальный
+  ответ publishable-ключу («Secret API key required»), поэтому это `ok`:
+  доступность сервиса, а не валидность ключа (её проверяет Auth).
 - Результат кэшируется на 10 секунд, чтобы монитор не создавал запрос на
   каждый вызов.
 

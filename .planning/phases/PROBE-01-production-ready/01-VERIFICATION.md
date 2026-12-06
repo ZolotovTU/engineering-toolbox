@@ -21,7 +21,7 @@ coincidental_reliance_items: []
 
 | # | Truth | Status | Evidence |
 |---|-------|--------|----------|
-| 1 | Backend tests cover error paths and boundaries | ✓ VERIFIED | 123 passed; `test_blind_spots.py`, `test_llm.py`; coverage 83% |
+| 1 | Backend tests cover error paths and boundaries | ✓ VERIFIED | 125 passed; `test_blind_spots.py`, `test_llm.py`; coverage 83% |
 | 2 | Unit tests cover invalid input and malformed frames | ✓ VERIFIED | 47 passed; `npm run test:unit:coverage`; 96% lines |
 | 3 | Three key user scenarios pass in a browser | ✓ VERIFIED | G1/G2 offline + G3 live; `docs/e2e-report.md`; screenshots |
 | 4 | Security audit completed, High/Critical closed | ✓ VERIFIED | gitleaks 0, pip-audit 0, npm audit 0, semgrep 0; `docs/security-audit.md` |
@@ -62,19 +62,23 @@ coincidental_reliance_items: []
 - **PR #1** (`Production-ready quality contour`) — squash-merged as `fab274a`.
 - **PR #13** (`reliable auto-deploy via workflow_run and uv`) — merged as
   `cd49483`.
+- **PR #15** (docs cleanup + GLM-5.3 Flash) — merged as `ffbbb57`.
 - **Main CI** — run
-  [47627729378](https://github.com/ZolotovTU/engineering-toolbox/actions/runs/47627729378):
+  [47643431060](https://github.com/ZolotovTU/engineering-toolbox/actions/runs/47643431060):
   node, python, e2e, security green; `ci-gate` green; screenshot
   `docs/screenshots/ci-green.png`.
 - **Auto deploy** — run
-  [47627853826](https://github.com/ZolotovTU/engineering-toolbox/actions/runs/47627853826):
+  [47643548562](https://github.com/ZolotovTU/engineering-toolbox/actions/runs/47643548562):
   triggered by `workflow_run`, build → `vercel deploy --prebuilt --prod` →
-  liveness → smoke, all green in 59 s, no rollback.
+  liveness → smoke, all green, no rollback.
 - **Production smoke** — `python scripts/smoke_prod.py --production`:
   **21/21** (pages, security headers, `/api/health`, `/api/readyz`, 401 on
   `/api/me`, 404 on `/api/openapi.json`).
-- **Readiness** — `{"status":"ok","checks":{"supabase":"ok","postgrest":"ok"}}`.
-- **Uptime workflow** — run 47627961963 green.
+- **Readiness** — `{"status":"ok","checks":{"supabase":"ok","postgrest":"ok"}}`;
+  invalid/revoked key is caught by `/auth/v1/settings` → 503.
+- **Uptime workflow** — run 47640950098 green.
+- **Owner attestation (2026-12-06):** GitLab auto-deploy is disabled in Vercel;
+  this cannot be verified from the repository.
 
 ## Requirements Coverage
 
@@ -82,7 +86,7 @@ coincidental_reliance_items: []
 |-------------|--------|----------|
 | REVIEW-01..02 | ✓ SATISFIED | Two AI review passes, findings closed; `docs/reviews/REVIEW-01.md` |
 | SEC-01..04 | ✓ SATISFIED | Audit + hardening |
-| TEST-01..04 | ✓ SATISFIED | 123 backend + 47 unit + coverage |
+| TEST-01..04 | ✓ SATISFIED | 125 backend + 47 unit + coverage |
 | E2E-01..04 | ✓ SATISFIED | 3 scenarios + report |
 | CI-01..05 | ✓ SATISFIED | `ci-gate`, protection, deploy |
 | DEPLOY-01 | ✓ SATISFIED | Auto deploy after main CI, smoke passed |

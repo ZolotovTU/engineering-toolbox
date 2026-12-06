@@ -323,15 +323,19 @@
   `deploy.yml` по `workflow_run` сам задеплоил `cd49483`
   (run 47627853826, 59 с). Vercel: `uv` ставится перед `vercel build`,
   зависимости — из `[project]` в `pyproject.toml` (иначе функция падала с
-  `ModuleNotFoundError: httpx`). Smoke прода 21/21, `/api/readyz` → 200
-  (PostgREST с publishable-ключом отвечает 401 — это reachable, не ошибка).
-  Uptime workflow вручную зелёный. Backend 123, unit 47, e2e 2+1.
+  `ModuleNotFoundError: httpx`). Smoke прода 21/21, `/api/readyz` → 200.
+  Readiness: `/auth/v1/settings` валидирует ключ (bogus/revoked → 401 →
+  `config_error` → 503), PostgREST `401` на publishable-ключ — «сервис жив»,
+  поэтому `ok`; неверный ключ всё равно ловится проверкой Auth.
+  Uptime workflow вручную зелёный. Backend 125, unit 47, e2e 2+1.
   Branch protection: required `ci-gate`, strict, enforce_admins.
-  GitLab-автодеплой в Vercel отключён — прод обновляет только GitHub Actions.
+  GitLab-автодеплой в Vercel отключён (attestation владельца) — прод обновляет
+  только GitHub Actions.
 - 2026-12-06: **Code review — GLM-5.3 Flash.** `z-ai/glm-5.4` заменён на
   `z-ai/glm-5.3-flash` в `.github/workflows/review.yml`, `opencode.json` и
-  `.opencode/agents/reviewer-glm.md`. Flash — reasoning-first; opencode CLI
-  показывает reasoning отдельно от ответа, поэтому итоговый markdown не пустой.
+  `.opencode/agents/reviewer-glm.md`. Проверено на PR #15: review-job
+  (run 47643252702) прошёл за 1м38с, `out-glm.md` не пустой и содержит
+  `VERDICT:`. В workflow добавлен warning, если `VERDICT:` отсутствует.
 
 ## Решения и причины
 
