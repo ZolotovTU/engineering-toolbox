@@ -58,8 +58,8 @@ shadcn/ui (Base UI, `base-mira`), Motion, GSAP, three + `@react-three/fiber`,
 
 ![Зелёный CI](docs/screenshots/ci-green.png)
 
-Внешние шаги, которые остаются за владельцем: монитор UptimeRobot на
-`/api/readyz` и отключение GitLab-автодеплоя в настройках Vercel.
+Внешний шаг, который остаётся за владельцем: опциональный монитор UptimeRobot
+на `/api/readyz` (GitHub-воркфлоу `Uptime` уже проверяет его каждые 15 минут).
 
 ## Команды
 

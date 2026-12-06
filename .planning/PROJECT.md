@@ -67,11 +67,11 @@ protobuf wire decoder, CRC/контрольные суммы, разбор и с
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| GitHub public как CI/PR-витрина, GitLab как зеркало | ДЗ требует GitHub Actions; GitLab CI не запускается на аккаунте | — Pending |
-| Vercel CLI deploy из GitHub Actions | Явный CD, smoke и rollback в одном пайплайне | — Pending |
-| OpenCode + polza для AI-ревью | Уже есть ключ и провайдер, не нужен Anthropic | — Pending |
-| Playwright Python + pytest для e2e | Playwright уже установлен, тесты ближе к существующим UI-скриптам | — Pending |
-| UptimeRobot free + `/api/readyz` | Внешний мониторинг без затрат, GitHub cron как fallback | — Pending |
+| GitHub public как CI/PR-витрина, GitLab как зеркало | ДЗ требует GitHub Actions; GitLab CI не запускается на аккаунте | ✓ Done (GitLab — только зеркало) |
+| Vercel CLI deploy из GitHub Actions | Явный CD, smoke и rollback в одном пайплайне | ✓ Done (`workflow_run`, GitLab-автодеплой отключён) |
+| OpenCode + polza для AI-ревью | Уже есть ключ и провайдер, не нужен Anthropic | ✓ Done (advisory) |
+| Playwright Python + pytest для e2e | Playwright уже установлен, тесты ближе к существующим UI-скриптам | ✓ Done |
+| UptimeRobot free + `/api/readyz` | Внешний мониторинг без затрат, GitHub cron как fallback | ✓ Done (GitHub `Uptime`; UptimeRobot опционален) |
 
 ---
 *Last updated: 2026-12-05 after production-ready bootstrap*

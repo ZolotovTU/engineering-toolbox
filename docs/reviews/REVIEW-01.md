@@ -67,8 +67,6 @@ advisories.
   account cannot approve its own PR. The hard gate is `ci-gate`; CODEOWNERS
   documents sensitive paths. Add approvals if a second maintainer joins.
 - **UptimeRobot**: create the external monitor in the dashboard.
-- **Vercel git integration**: disable the GitLab auto-deploy so only the
-  GitHub Actions `deploy` job controls production.
 
 ## Verdict
 

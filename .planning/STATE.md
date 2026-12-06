@@ -62,8 +62,10 @@ None yet.
 
 - Resolved: GitHub Secrets настроены; branch protection требует `ci-gate`.
 - Resolved: auto-deploy через `workflow_run` и production smoke.
-- Owner-only, non-blocking: отключить GitLab-автодеплой в Vercel; опционально
-  создать UptimeRobot-монитор (GitHub `Uptime` уже проверяет `/api/readyz`).
+- Resolved: GitLab-автодеплой в Vercel отключён — единственный путь в прод
+  идёт через GitHub Actions.
+- Owner-only, non-blocking: опционально создать UptimeRobot-монитор
+  (GitHub `Uptime` уже проверяет `/api/readyz`).
 
 ## Deferred Items
 

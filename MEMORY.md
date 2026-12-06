@@ -327,6 +327,7 @@
   (PostgREST с publishable-ключом отвечает 401 — это reachable, не ошибка).
   Uptime workflow вручную зелёный. Backend 123, unit 47, e2e 2+1.
   Branch protection: required `ci-gate`, strict, enforce_admins.
+  GitLab-автодеплой в Vercel отключён — прод обновляет только GitHub Actions.
 
 ## Решения и причины
 
@@ -526,9 +527,9 @@ DC 88 53` OK; `01 03 00 00 00 02 C4 0C` — намеренно BAD.
   агента может быть заблокирован правами.
 - Vercel CLI deploy требует `VERCEL_TOKEN`, `VERCEL_ORG_ID`,
   `VERCEL_PROJECT_ID` в GitHub Secrets. Автодеплой настроен и проверен
-  (`workflow_run`); за владельцем — отключить GitLab-автодеплой в Vercel и,
-  опционально, создать монитор UptimeRobot (GitHub `Uptime` уже проверяет
-  `/api/readyz` каждые 15 минут).
+  (`workflow_run`); GitLab-автодеплой в Vercel отключён (2026-12-06), так что
+  единственный путь в прод — GitHub Actions. Опционально — монитор UptimeRobot
+  (GitHub `Uptime` уже проверяет `/api/readyz` каждые 15 минут).
 - Live e2e библиотеки (`E2E_USER_EMAIL`/`E2E_USER_PASSWORD`) не входит в
   PR-CI: нужен живой Supabase и API. Он запускается вручную или post-deploy.
 - `pip-audit` локально может падать по таймауту PyPI из РФ; в GitHub Actions
