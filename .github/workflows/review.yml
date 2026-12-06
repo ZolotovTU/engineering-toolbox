@@ -183,11 +183,19 @@ jobs:
             exit 1
           fi
 
+          verdict_failed=0
           for out in out-haiku.md out-glm.md; do
-            if [ -s "$out" ] && ! grep -q 'VERDICT:' "$out"; then
-              echo "::warning::$out has no VERDICT line; the review may be incomplete."
+            if [ ! -s "$out" ]; then
+              echo "::error::$out is empty; the reviewer failed."
+              verdict_failed=1
+            elif ! grep -qE '^VERDICT:' "$out"; then
+              echo "::error::$out has no final VERDICT line."
+              verdict_failed=1
             fi
           done
+          if [ "$verdict_failed" -ne 0 ]; then
+            exit 1
+          fi
 
           {
             echo "## QA review — Claude Haiku 5.5"

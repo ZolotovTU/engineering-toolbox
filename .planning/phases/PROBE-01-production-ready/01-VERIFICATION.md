@@ -21,9 +21,9 @@ coincidental_reliance_items: []
 
 | # | Truth | Status | Evidence |
 |---|-------|--------|----------|
-| 1 | Backend tests cover error paths and boundaries | ✓ VERIFIED | 125 passed; `test_blind_spots.py`, `test_llm.py`; coverage 83% |
+| 1 | Backend tests cover error paths and boundaries | ✓ VERIFIED | 130 passed; `test_blind_spots.py`, `test_llm.py`, `test_readyz_live.py`; coverage 83% |
 | 2 | Unit tests cover invalid input and malformed frames | ✓ VERIFIED | 47 passed; `npm run test:unit:coverage`; 96% lines |
-| 3 | Three key user scenarios pass in a browser | ✓ VERIFIED | G1/G2 offline + G3 live; `docs/e2e-report.md`; screenshots |
+| 3 | Three key user scenarios pass in a browser | ✓ VERIFIED (G3 manual) | G1/G2 in PR CI; G3 manual live run; `docs/e2e-report.md`; screenshots |
 | 4 | Security audit completed, High/Critical closed | ✓ VERIFIED | gitleaks 0, pip-audit 0, npm audit 0, semgrep 0; `docs/security-audit.md` |
 | 5 | CI workflow runs tests on every PR and has a single required gate | ✓ VERIFIED | `.github/workflows/ci.yml`; `ci-gate` needs all jobs; run 47627547677 |
 | 6 | Merge is blocked until CI is green | ✓ VERIFIED | Branch protection on `main`: required `ci-gate`, strict, `enforce_admins`, no force-push/deletion |
@@ -36,6 +36,7 @@ coincidental_reliance_items: []
 | Artifact | Expected | Status | Details |
 |----------|----------|--------|---------|
 | `backend/tests/test_blind_spots.py` | 20+ error/boundary tests | ✓ EXISTS + SUBSTANTIVE | auth, maps, registers, catalog, AI, CORS, readyz |
+| `backend/tests/test_readyz_live.py` | live invalid-key readiness | ✓ EXISTS + SUBSTANTIVE | integration: bogus key → 401, `/readyz` → 503 |
 | `tests/unit/*.test.mjs` | Node test suite | ✓ EXISTS + SUBSTANTIVE | 47 tests, coverage |
 | `tests/e2e/test_golden.py` | 3 golden scenarios | ✓ EXISTS + SUBSTANTIVE | G1/G2 offline, G3 live |
 | `docs/security-audit.md` | OWASP + tools | ✓ EXISTS + SUBSTANTIVE | 10 categories, findings, accepted risks |
@@ -86,7 +87,7 @@ coincidental_reliance_items: []
 |-------------|--------|----------|
 | REVIEW-01..02 | ✓ SATISFIED | Two AI review passes, findings closed; `docs/reviews/REVIEW-01.md` |
 | SEC-01..04 | ✓ SATISFIED | Audit + hardening |
-| TEST-01..04 | ✓ SATISFIED | 125 backend + 47 unit + coverage |
+| TEST-01..04 | ✓ SATISFIED | 130 backend + 47 unit + coverage |
 | E2E-01..04 | ✓ SATISFIED | 3 scenarios + report |
 | CI-01..05 | ✓ SATISFIED | `ci-gate`, protection, deploy |
 | DEPLOY-01 | ✓ SATISFIED | Auto deploy after main CI, smoke passed |

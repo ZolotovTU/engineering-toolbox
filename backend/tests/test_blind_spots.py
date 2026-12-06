@@ -7,7 +7,6 @@ in-memory fakes and never touch the network.
 from __future__ import annotations
 
 import re
-import time
 import uuid
 
 import httpx
@@ -56,7 +55,7 @@ def test_request_id_is_generated_and_sanitized(api):
 
 
 def test_readyz_reports_missing_config(api):
-    api.client_app._READYZ_CACHE["at"] = 0.0
+    api.client_app._READYZ_CACHE["at"] = float("-inf")
 
     def missing() -> Settings:
         return Settings(
@@ -93,7 +92,7 @@ def _ready_settings() -> Settings:
 
 
 def _readyz(api, monkeypatch, fake_get):
-    api.client_app._READYZ_CACHE["at"] = 0.0
+    api.client_app._READYZ_CACHE["at"] = float("-inf")
     overrides = api.client_app.app.dependency_overrides
     overrides[api.client_app.get_settings] = _ready_settings
     monkeypatch.setattr(api.client_app.httpx, "get", fake_get)
@@ -131,6 +130,38 @@ def test_readyz_postgrest_root_401_is_reachable(api, monkeypatch):
         "status": "ok",
         "checks": {"supabase": "ok", "postgrest": "ok"},
     }
+
+
+def test_readyz_requests_auth_settings_and_postgrest(api, monkeypatch):
+    urls: list[str] = []
+
+    def fake_get(url, *args, **kwargs):
+        urls.append(url)
+        return ReadyResponse(200)
+
+    assert _readyz(api, monkeypatch, fake_get).status_code == 200
+    assert urls == [
+        "https://example.test/auth/v1/settings",
+        "https://example.test/rest/v1/",
+    ]
+
+
+@pytest.mark.parametrize(
+    ("code", "expected"),
+    [
+        (403, "config_error"),
+        (404, "http_404"),
+        (429, "http_429"),
+        (503, "http_503"),
+    ],
+)
+def test_readyz_maps_auth_errors(api, monkeypatch, code, expected):
+    def fake_get(url, *args, **kwargs):
+        return ReadyResponse(code if "auth/v1/settings" in url else 200)
+
+    response = _readyz(api, monkeypatch, fake_get)
+    assert response.status_code == 503
+    assert response.json()["checks"] == {"supabase": expected, "postgrest": "ok"}
 
 
 def test_readyz_invalid_api_key_is_503(api, monkeypatch):
@@ -193,24 +224,37 @@ def test_readyz_is_cached(api, monkeypatch):
 
 
 def test_readyz_cache_expires_after_ttl(api, monkeypatch):
+    clock = {"now": 100.0}
     calls = {"count": 0}
+
+    def fake_now() -> float:
+        return clock["now"]
 
     def fake_get(*args, **kwargs):
         calls["count"] += 1
         return ReadyResponse(200)
 
-    api.client_app._READYZ_CACHE["at"] = 0.0
+    monkeypatch.setattr(api.client_app.time, "monotonic", fake_now)
+    monkeypatch.setattr(api.client_app.httpx, "get", fake_get)
+    api.client_app._READYZ_CACHE["at"] = float("-inf")
     overrides = api.client_app.app.dependency_overrides
     overrides[api.client_app.get_settings] = _ready_settings
-    monkeypatch.setattr(api.client_app.httpx, "get", fake_get)
     try:
         assert api.client.get("/readyz").status_code == 200
         assert calls["count"] == 2
-        api.client_app._READYZ_CACHE["at"] = time.monotonic() - 11
+
+        # 9.9 s after the check: still cached.
+        clock["now"] = 109.9
+        assert api.client.get("/readyz").status_code == 200
+        assert calls["count"] == 2
+
+        # 10.0 s: TTL boundary, the next call re-checks both services.
+        clock["now"] = 110.0
         assert api.client.get("/readyz").status_code == 200
         assert calls["count"] == 4
     finally:
         overrides.pop(api.client_app.get_settings, None)
+        api.client_app._READYZ_CACHE["at"] = float("-inf")
 
 
 # ---------------------------------------------------------------------------

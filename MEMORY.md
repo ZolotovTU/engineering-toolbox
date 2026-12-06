@@ -327,7 +327,9 @@
   Readiness: `/auth/v1/settings` валидирует ключ (bogus/revoked → 401 →
   `config_error` → 503), PostgREST `401` на publishable-ключ — «сервис жив»,
   поэтому `ok`; неверный ключ всё равно ловится проверкой Auth.
-  Uptime workflow вручную зелёный. Backend 125, unit 47, e2e 2+1.
+  Живьём: bogus-ключ → Auth 401, `/readyz` → 503 (`test_readyz_live.py`,
+  2 passed; `-m integration`).
+  Uptime workflow вручную зелёный. Backend 130, unit 47, e2e 2+1.
   Branch protection: required `ci-gate`, strict, enforce_admins.
   GitLab-автодеплой в Vercel отключён (attestation владельца) — прод обновляет
   только GitHub Actions.
