@@ -68,7 +68,10 @@ runCount) и первый ручной прогон. Первый запуск �
 
 Заполняется после создания задачи через `automation.create`:
 
-- id: `<будет добавлено>`
-- nextDueAt: `<будет добавлено>`
-- runCount: `<будет добавлено>`
-- первый ручной прогон: `<будет добавлено>`
+- id: `aut_26af38b16001LhLTIrormx6EfS`
+- name: `opamp-nightly-audit`
+- status: `active`
+- trigger: `7 3 * * *`, `Europe/Moscow`
+- nextDueAt: `2026-12-13T03:07:00+03:00`
+- runCount: `0` (на момент создания)
+- первый ручной прогон: выполняется после merge PR, на актуальном `main`
