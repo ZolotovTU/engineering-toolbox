@@ -20,13 +20,49 @@ ALLOWED_READS = {"pr.diff", "**/pr.diff", "stat.txt", "**/stat.txt"}
 AGENT_DIR = Path(".opencode/agents")
 CONFIG = Path("opencode.json")
 REQUIRED_AGENTS = {"reviewer-haiku.md", "reviewer-glm.md"}
-ALLOWED_AGENTS = REQUIRED_AGENTS | {"reviewer.md"}
+REVIEWER_AGENTS = REQUIRED_AGENTS | {"reviewer.md", "reviewer-gemini.md"}
+# Op-amp dev team: write access is limited to the exact files and commands below.
+DEV_AGENTS = {
+    "qa-opamp.md": {
+        "model": "polza/qwen4-35b-a3b",
+        "edits": {
+            "tests/unit/opamp.test.mjs",
+            "tests/ui/opamp.py",
+            "docs/multi-agent/handoff/STATUS-QA.md",
+            "docs/multi-agent/handoff/QA-REPORT.md",
+        },
+        "shells": {"npm run test:unit", "npm run check", "python tests/ui/opamp.py"},
+    },
+    "calc-opamp.md": {
+        "model": "polza/deepseek-v4.1-flash-1017",
+        "edits": {
+            "lib/opamp.ts",
+            "docs/multi-agent/handoff/OPAMP-SOURCES.md",
+            "docs/multi-agent/handoff/STATUS-CALC.md",
+        },
+        "shells": {"npm run test:unit", "npm run typecheck"},
+    },
+    "front-opamp.md": {
+        "model": "polza/gemma-4-26b-a4b",
+        "edits": {
+            "components/tabs/opamp-tab.tsx",
+            "components/opamp-schemas.tsx",
+            "components/tool-hub.tsx",
+            "app/tools/page.tsx",
+            "design-system/pages/tools.md",
+            "docs/multi-agent/handoff/STATUS-FRONT.md",
+        },
+        "shells": {"npm run lint", "npm run typecheck", "npm run build"},
+    },
+}
+ALLOWED_AGENTS = REVIEWER_AGENTS | set(DEV_AGENTS)
 MODEL_BY_AGENT = {
     "reviewer-haiku.md": "polza/claude-haiku-5.5",
     "reviewer-glm.md": "polza/glm-5.3-flash",
     "reviewer.md": "polza/deepseek-v4.1-flash-1017",
+    "reviewer-gemini.md": "polza/gemini-2.5-flash-lite",
 }
-AGENT_KEYS = {"description", "mode", "model", "permissions"}
+AGENT_KEYS = {"description", "mode", "model", "permissions", "steps"}
 AGENT_MODES = {"primary", "subagent", "all"}
 RISKY_TOOLS = {"bash", "shell", "edit", "write", "patch", "multiedit", "webfetch", "*"}
 ALLOWED_MCP = {"supabase": "mcp.supabase.com"}
@@ -121,7 +157,64 @@ def check_agent(path: Path) -> list[str]:
     expected_model = MODEL_BY_AGENT.get(path.name)
     if expected_model and data.get("model") != expected_model:
         problems.append(f"{path}: model must be {expected_model!r}")
+    problems.extend(_steps_problems(path, data))
     problems.extend(_check_rules(data.get("permissions"), str(path)))
+    return problems
+
+
+def _steps_problems(path: Path, data: dict[str, Any]) -> list[str]:
+    if "steps" not in data:
+        return []
+    steps = data["steps"]
+    if isinstance(steps, bool) or not isinstance(steps, int) or steps <= 0:
+        return [f"{path}: steps must be a positive integer"]
+    return []
+
+
+def check_dev_agent(path: Path) -> list[str]:
+    """Dev agents may edit only the files and run only the commands in DEV_AGENTS."""
+    spec = DEV_AGENTS[path.name]
+    try:
+        text = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        return [f"{path}: cannot read ({exc})"]
+    data = _frontmatter(text)
+    if data is None:
+        return [f"{path}: missing or invalid YAML frontmatter"]
+
+    problems: list[str] = []
+    unknown = set(data) - AGENT_KEYS
+    if unknown:
+        problems.append(f"{path}: unexpected frontmatter keys {sorted(unknown)}")
+    if data.get("mode") != "subagent":
+        problems.append(f"{path}: dev agents must have mode 'subagent'")
+    if data.get("model") != spec["model"]:
+        problems.append(f"{path}: model must be {spec['model']!r}")
+    problems.extend(_steps_problems(path, data))
+
+    rules = data.get("permissions")
+    if not isinstance(rules, list) or not rules:
+        return problems + [f"{path}: permissions must be a non-empty list"]
+    first = rules[0]
+    if not (
+        isinstance(first, dict)
+        and first.get("action") == "*"
+        and first.get("resource") == "*"
+        and first.get("effect") == "deny"
+    ):
+        problems.append(f"{path}: first rule must deny every action/resource")
+    for index, rule in enumerate(rules[1:], start=1):
+        if not isinstance(rule, dict) or rule.get("effect") != "allow":
+            problems.append(f"{path}: permission #{index} must be an explicit allow")
+            continue
+        action, resource = rule.get("action"), rule.get("resource")
+        if action == "read" and resource == "**":
+            continue
+        if action == "edit" and resource in spec["edits"]:
+            continue
+        if action == "shell" and resource in spec["shells"]:
+            continue
+        problems.append(f"{path}: unexpected allow rule {rule}")
     return problems
 
 
@@ -209,7 +302,10 @@ def main() -> int:
         problems.append(f"{AGENT_DIR}: unexpected agent files {sorted(extra)}")
 
     for agent in agents:
-        problems.extend(check_agent(agent))
+        if agent.name in DEV_AGENTS:
+            problems.extend(check_dev_agent(agent))
+        else:
+            problems.extend(check_agent(agent))
     problems.extend(check_config(CONFIG))
 
     if problems:

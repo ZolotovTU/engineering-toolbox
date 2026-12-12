@@ -423,3 +423,91 @@ def test_main_passes_with_valid_layout(tmp_path, monkeypatch):
     monkeypatch.setattr(guard, "AGENT_DIR", agent_dir)
     monkeypatch.setattr(guard, "CONFIG", config)
     assert guard.main() == 0
+
+
+DEV_RULES = [
+    _deny(),
+    _read("**"),
+    {"action": "edit", "resource": "tests/unit/opamp.test.mjs", "effect": "allow"},
+    {"action": "shell", "resource": "npm run test:unit", "effect": "allow"},
+]
+
+
+def _dev(tmp_path, rules=None, name="qa-opamp.md", **extra):
+    base = {
+        "mode": "subagent",
+        "model": guard.DEV_AGENTS[name]["model"],
+        "steps": 20,
+    }
+    base.update(extra)
+    return _write_agent(tmp_path, DEV_RULES if rules is None else rules, name=name, extra=base)
+
+
+def test_dev_agent_with_allowed_rules_passes(tmp_path):
+    assert guard.check_dev_agent(_dev(tmp_path)) == []
+
+
+@pytest.mark.parametrize(
+    "rule",
+    [
+        {"action": "edit", "resource": ".github/workflows/ci.yml", "effect": "allow"},
+        {"action": "edit", "resource": "**", "effect": "allow"},
+        {"action": "shell", "resource": "rm -rf build", "effect": "allow"},
+        {"action": "shell", "resource": "git push", "effect": "allow"},
+        {"action": "read", "resource": ".env", "effect": "allow"},
+    ],
+)
+def test_dev_agent_rejects_unlisted_access(tmp_path, rule):
+    agent = _dev(tmp_path, rules=[_deny(), rule])
+    assert guard.check_dev_agent(agent)
+
+
+def test_dev_agent_requires_deny_first(tmp_path):
+    agent = _dev(tmp_path, rules=[_read("**")])
+    assert guard.check_dev_agent(agent)
+
+
+def test_dev_agent_must_be_subagent(tmp_path):
+    assert guard.check_dev_agent(_dev(tmp_path, mode="primary"))
+
+
+def test_dev_agent_model_is_pinned(tmp_path):
+    assert guard.check_dev_agent(_dev(tmp_path, model="polza/other"))
+
+
+@pytest.mark.parametrize("steps", [0, -1, True, "20", 1.5])
+def test_steps_must_be_positive_integer(tmp_path, steps):
+    assert guard.check_dev_agent(_dev(tmp_path, steps=steps))
+
+
+def test_reviewer_gemini_is_read_only_and_pinned(tmp_path):
+    rules = [_deny(), _read("pr.diff")]
+    agent = _write_agent(
+        tmp_path,
+        rules,
+        name="reviewer-gemini.md",
+        extra={"model": "polza/gemini-2.5-flash-lite", "mode": "subagent", "steps": 15},
+    )
+    assert guard.check_agent(agent) == []
+
+
+def test_main_passes_with_dev_team(tmp_path, monkeypatch):
+    agent_dir = tmp_path / "agents"
+    agent_dir.mkdir()
+    for name in ("reviewer-haiku.md", "reviewer-glm.md"):
+        _write_agent(agent_dir, [_deny(), _read("pr.diff")], name=name)
+    _write_agent(
+        agent_dir,
+        [_deny(), _read("pr.diff")],
+        name="reviewer-gemini.md",
+        extra={"model": "polza/gemini-2.5-flash-lite", "mode": "subagent"},
+    )
+    _write_agent(
+        agent_dir,
+        DEV_RULES,
+        name="qa-opamp.md",
+        extra={"mode": "subagent", "model": "polza/qwen4-35b-a3b"},
+    )
+    monkeypatch.setattr(guard, "AGENT_DIR", agent_dir)
+    monkeypatch.setattr(guard, "CONFIG", _write_config(tmp_path, _valid_config()))
+    assert guard.main() == 0
