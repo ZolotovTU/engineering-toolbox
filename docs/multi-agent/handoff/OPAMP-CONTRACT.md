@@ -102,7 +102,8 @@ export function calculateOpamp(input: OpampInput): OpampOutcome
 - Практический вариант: `rF` в параллель с `c`, тогда низкочастотное усиление
   `K_dc = −rF / rIn`, частота сопряжения `fc = 1 / (2π·rF·c)`. Если `rF` не задан —
   считаем только идеальный случай, `cornerFrequency = fc` без `K_dc`.
-- Выход не считается численно, только `cornerFrequency` и `dcGain`.
+- Выход не считается численно, только `cornerFrequency`. `dcGain` в тип не
+  входит и не проверяется (см. `INTEGRATION.md`).
 
 ### schmitt (неинвертирующий компаратор с ПОС)
 
@@ -129,7 +130,7 @@ export function calculateOpamp(input: OpampInput): OpampOutcome
 | V3 | inverting, rIn=10 кОм, rF=100 кОм, aOpen=1e5 | loopGain ≈ 9091, realGain ≈ −9.999 |
 | V4 | non-inverting, rG=1 кОм, rF=9 кОм | K = 10, β = 0.1, noiseGain = 10 |
 | V5 | buffer | K = 1, β = 1, noiseGain = 1 |
-| V6 | difference, rIn=10 кОм, rF=100 кОм, v1=1, v2=1.5 | Vout = 5 В (K = 10) |
+| V6 | difference, rIn=10 кОм, rF=100 кОм, v1=1, v2=1.5 | K = 10; `vout` в тип не входит и не проверяется |
 | V7 | difference, tolerance=0.01 | cmrrDb ≈ 20·log10(25) ≈ 27.96 дБ |
 | V8 | integrator, rIn=10 кОм, c=100 нФ | cornerFrequency ≈ 159.2 Гц |
 | V9 | schmitt, rIn=10 кОм, rF=90 кОм, vRef=0, vOH=5, vOL=−5 | β = 0.1, vth = 0.5, vtl = −0.5, hysteresis = 1.0 |
@@ -137,7 +138,7 @@ export function calculateOpamp(input: OpampInput): OpampOutcome
 | V11 | rF = NaN | `ok: false`, без `NaN` в ответе |
 | V12 | schmitt, vOH = −1, vOL = 1 | `ok: false` |
 | V13 | difference, tolerance = 1 | `ok: false` (допуск < 1) |
-| V14 | rIn = 1e12 (очень большой) | `ok: true`, без `Infinity` в результате |
+| V14 | inverting, rIn = 1e12, rF = 100e3 | `ok: true`, K = −1e-7, без `Infinity` в результате |
 
 ## 5. Интерфейс вкладки (Front)
 
