@@ -1,13 +1,14 @@
 "use client"
 
 import { useState, useSyncExternalStore } from "react"
-import { Binary, Cable, Calculator, Hash } from "lucide-react"
+import { Binary, Cable, Calculator, CircuitBoard, Hash } from "lucide-react"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Button } from "@/components/ui/button"
 import { ProtobufTab } from "@/components/tabs/protobuf-tab"
 import { CrcTab } from "@/components/tabs/crc-tab"
 import { ModbusTab } from "@/components/tabs/modbus-tab"
 import { CalcTab } from "@/components/tabs/calc-tab"
+import { OpampTab } from "@/components/tabs/opamp-tab"
 import {
   flushShareUrl,
   useActiveTab,
@@ -19,6 +20,7 @@ const TABS = [
   { value: "protobuf", label: "Protobuf", icon: Binary },
   { value: "crc", label: "CRC", icon: Hash },
   { value: "modbus", label: "Modbus RTU", icon: Cable },
+  { value: "opamp", label: "ОУ", icon: CircuitBoard },
 ] as const
 
 type TabValue = (typeof TABS)[number]["value"]
@@ -43,7 +45,7 @@ const isTabValue = (value: unknown): value is TabValue =>
   typeof value === "string" && TABS.some((t) => t.value === value)
 
 /**
- * Hub with the four tool tabs. Desktop: vertical menu on the left, content on
+ * Hub with the five tool tabs. Desktop: vertical menu on the left, content on
  * the right. Mobile: horizontal scrollable menu above the content.
  * Panels are keepMounted so user input survives switching between tabs
  * (acceptance requirement). The active tab and the per-tab input are mirrored
@@ -111,6 +113,9 @@ export function ToolHub() {
         </TabsContent>
         <TabsContent value="calc" keepMounted className="min-w-0">
           <CalcTab />
+        </TabsContent>
+        <TabsContent value="opamp" keepMounted className="min-w-0">
+          <OpampTab />
         </TabsContent>
       </Tabs>
     </div>
