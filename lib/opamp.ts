@@ -15,7 +15,6 @@ export type OpampInput = {
   rIn?: number // Rin / R1 / Rg, Ohm (> 0)
   rF?: number // Rf / R2, Ohm (> 0)
   c?: number // integrator C, F (> 0)
-  vin?: number // V
   v1?: number
   v2?: number // V, differential
   vRef?: number // V, Schmitt reference
@@ -83,7 +82,6 @@ function validateNominals(input: OpampInput): OpampOutcome | null {
 // NaN/Infinity can leak into the result.
 function validateVoltages(input: OpampInput): OpampOutcome | null {
   const voltages: Array<[string, number | undefined]> = [
-    ["vin", input.vin],
     ["v1", input.v1],
     ["v2", input.v2],
     ["vRef", input.vRef],

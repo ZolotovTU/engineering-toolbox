@@ -4,15 +4,8 @@ Run against a dev server started from this worktree:
     npm run dev
     python -X utf8 tests/ui/opamp.py
 
-The historical note below describes the pre-implementation state only.
-
-Expected to FAIL until front-opamp lands: components/tool-hub.tsx has no «ОУ»
-tab yet (TABS = calc/protobuf/crc/modbus) and components/tabs/opamp-tab.tsx
-does not exist, so the picker, fields and result panels are missing. The
-script still runs every step to the end (locators come back empty) and exits 1.
-
 Vectors mirror contract §4 (V1, V4, V5, V6, V8, V9) so UI and lib agree on the
-same numbers. Run against a live dev server:
+same numbers.
 
     npm run dev
     python tests/ui/opamp.py

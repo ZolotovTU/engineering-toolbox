@@ -1,7 +1,5 @@
 // QA vectors for the «ОУ» tab — docs/multi-agent/handoff/OPAMP-CONTRACT.md §4.
 // The contract is the only source of truth; no formula is invented here.
-// Expected to FAIL with ERR_MODULE_NOT_FOUND (../../lib/opamp.ts) until
-// calc-opamp creates lib/opamp.ts — that is the intended red state (TDD).
 
 import { describe, it } from "node:test"
 import assert from "node:assert/strict"

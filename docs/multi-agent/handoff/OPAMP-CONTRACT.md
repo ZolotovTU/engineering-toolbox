@@ -31,7 +31,6 @@ export type OpampInput = {
   rIn?: number        // Rin / R1 / Rg, Ом (> 0)
   rF?: number         // Rf / R2, Ом (> 0)
   c?: number          // C интегратора, Ф (> 0)
-  vin?: number        // В
   v1?: number; v2?: number   // В, дифференциальный
   vRef?: number       // В, опорное напряжение Шмитта
   vOH?: number; vOL?: number // В, уровни выхода компаратора (vOH > vOL)

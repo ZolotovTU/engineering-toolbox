@@ -170,7 +170,9 @@ function buildInput(form: FormState): OpampInput {
   if (form.circuit !== "integrator" && form.circuit !== "schmitt") {
     extras.push("gbw")
   }
-  if (form.circuit !== "integrator") extras.push("aOpen")
+  if (form.circuit !== "integrator" && form.circuit !== "schmitt") {
+    extras.push("aOpen")
+  }
   const fields = [...FIELDS_BY_CIRCUIT[form.circuit], ...extras]
   for (const key of fields) {
     const raw = rawByKey[key]
@@ -197,7 +199,8 @@ export function OpampTab() {
   // GBW only matters where noise gain exists; A only where beta exists.
   const showsBandwidth =
     form.circuit !== "integrator" && form.circuit !== "schmitt"
-  const showsLoopGain = form.circuit !== "integrator"
+  const showsLoopGain =
+    form.circuit !== "integrator" && form.circuit !== "schmitt"
 
   return (
     <div className="flex flex-col gap-3">

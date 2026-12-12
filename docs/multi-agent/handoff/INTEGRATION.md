@@ -35,7 +35,7 @@
 
 ## 2026-12-12 — параллельная реализация
 
-- `calc-opamp` (DeepSeek): `lib/opamp.ts`, 70/70 unit, `typecheck` чистый.
+- `calc-opamp` (DeepSeek): `lib/opamp.ts`, 76/76 unit, `typecheck` чистый.
   Агент записал файлы в `opamp-ui` из-за переезда сессии; оркестратор перенёс
   их в `opamp-calc` и закоммитил (`8d7e7b5`).
 - `front-opamp` (Gemma 4): упёрся в лимит вывода. Черновик был неполным
@@ -46,7 +46,7 @@
 
 - Merge `feat/opamp-ui` в `feat/opamp-calc` (`--no-ff`), конфликтов нет:
   зоны файлов не пересекались.
-- `npm run check` — зелёный: lint, typecheck, 70 unit, build.
+- `npm run check` — зелёный: lint, typecheck, 76 unit, build.
 - `npm run test:unit:coverage` — 95.56 % строк / 86.04 % ветвей;
   `lib/opamp.ts` — 92.88 / 80.00.
 - `python -m pytest backend -q` — 200 passed, 11 deselected.

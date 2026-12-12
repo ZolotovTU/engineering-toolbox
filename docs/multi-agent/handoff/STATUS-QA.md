@@ -13,7 +13,7 @@ branch `feat/opamp-qa` (по брифу/оркестратору; `git rev-parse
 
 | Файл | Что содержит |
 | --- | --- |
-| `tests/unit/opamp.test.mjs` | 23 теста (`node:test` + `node:assert/strict`, импорт `../../lib/opamp.ts` через существующий `tests/unit/register.mjs`), сгруппированы по схемам (`describe` per circuit). Покрыты все 14 векторов §4 (V1–V14) + границы: ≥2 вектора на каждую из 6 схем, нули, отрицательные номиналы, NaN/Infinity в `rIn`/`rF`/`c`/`gbw`/`aOpen`/`tolerance`, отсутствие `gbw`/`aOpen` → `bandwidth`/`loopGain`/`realGain` не считаются, `vOH = vOL`, `tolerance` вне `(0,1)`. Хелперы: `close()` (сравнение с относительным допуском, §4: 4 значащих цифры), `assertAllFinite()` (рекурсивный запрет NaN/Infinity во всём ответе), `assertError()` (`ok:false` + непустой русский текст ошибки без `NaN`/`Infinity` + имя поля где требуется), `okResult()` (`ok:true` + массив `warnings` + конечные числа). |
+| `tests/unit/opamp.test.mjs` | 29 тестов (`node:test` + `node:assert/strict`, импорт `../../lib/opamp.ts` через существующий `tests/unit/register.mjs`), сгруппированы по схемам (`describe` per circuit). Покрыты все 14 векторов §4 (V1–V14) + границы: ≥2 вектора на каждую из 6 схем, нули, отрицательные номиналы, NaN/Infinity в `rIn`/`rF`/`c`/`gbw`/`aOpen`/`tolerance`, отсутствие `gbw`/`aOpen` → `bandwidth`/`loopGain`/`realGain` не считаются, `vOH = vOL`, `tolerance` вне `(0,1)`. Хелперы: `close()` (сравнение с относительным допуском, §4: 4 значащих цифры), `assertAllFinite()` (рекурсивный запрет NaN/Infinity во всём ответе), `assertError()` (`ok:false` + непустой русский текст ошибки без `NaN`/`Infinity` + имя поля где требуется), `okResult()` (`ok:true` + массив `warnings` + конечные числа). |
 | `tests/ui/opamp.py` | 40 проверок (Playwright sync, стиль `tests/ui/tools.py`): `/tools?tab=opamp` → вкладка «ОУ» активна; переключение всех 6 схем; расчёты V1 (K=−10, β=0.0909), V4 (K=10), V5 (K=1, панель «Расчёт обратной связи»), V6 (K=10), V8 (fc≈159 Гц), V9 (vth=0.5, vtl=−0.5, гистерезис=1); состояние ошибки `Rin=0` → `role="alert"`, имя поля в тексте, никаких `NaN`; 375 px (нет горизонтального скролла, переключение работает); light/dark (класс `dark`, результат рендерится в обеих темах); отсутствие ошибок консоли. Скрипт не падает при отсутствующем UI — каждый шаг даёт FAIL и exit code 1. |
 | `docs/multi-agent/handoff/STATUS-QA.md` | Этот файл. |
 
@@ -52,7 +52,7 @@ protobuf, si, supabase, units, utils`. Падение происходит на 
 (ожидаемый красный TDD-стейт: тесты написаны до реализации), а не из-за синтаксиса
 или логики: файл следует тому же стилю импорта, что `tests/unit/calc-error.test.mjs`.
 После появления `lib/opamp.ts` с экспортом `calculateOpamp` файл скомпилируется и
-начнёт исполнять 23 теста; они станут зелёными только при соответствии реализации §2–§4.
+начнёт исполнять 29 тестов; они станут зелёными только при соответствии реализации §2–§4.
 
 ### 2.2. `python tests/ui/opamp.py` (нужен запущенный `npm run dev` на :3000)
 
