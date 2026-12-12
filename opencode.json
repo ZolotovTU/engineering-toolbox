@@ -20,7 +20,7 @@
       "models": {
         "deepseek-v4.1-flash-1017": {
           "name": "DeepSeek V4.1 Flash",
-          "modelID": "deepseek-v4.1-flash-1017"
+          "modelID": "deepseek/deepseek-v4.1-flash-1017"
         },
         "claude-haiku-5.5": {
           "name": "Claude Haiku 5.5",
@@ -29,6 +29,18 @@
         "glm-5.3-flash": {
           "name": "GLM-5.3 Flash",
           "modelID": "z-ai/glm-5.3-flash"
+        },
+        "qwen4-35b-a3b": {
+          "name": "Qwen4 35B A3B",
+          "modelID": "qwen/qwen4-35b-a3b"
+        },
+        "gemini-2.5-flash-lite": {
+          "name": "Gemini 2.5 Flash Lite",
+          "modelID": "google/gemini-2.5-flash-lite"
+        },
+        "gemma-4-26b-a4b": {
+          "name": "Gemma 4 26B A4B",
+          "modelID": "google/gemma-4-26b-a4b-it"
         }
       }
     }
