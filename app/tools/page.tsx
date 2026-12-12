@@ -23,7 +23,7 @@ export default function ToolsPage() {
             PROBE
           </h1>
           <p className="mt-1 font-mono text-[0.65rem] text-muted-foreground">
-            4 модуля · локальный расчёт
+            5 модулей · локальный расчёт
           </p>
         </div>
         <div className="flex flex-wrap items-center justify-end gap-2">
