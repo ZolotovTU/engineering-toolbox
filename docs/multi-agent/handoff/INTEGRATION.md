@@ -33,6 +33,26 @@
   `ERR_MODULE_NOT_FOUND` на `lib/opamp.ts`. Это ожидаемо.
 - `STATUS-QA.md`: см. handoff.
 
+## 2026-12-12 — параллельная реализация
+
+- `calc-opamp` (DeepSeek): `lib/opamp.ts`, 70/70 unit, `typecheck` чистый.
+  Агент записал файлы в `opamp-ui` из-за переезда сессии; оркестратор перенёс
+  их в `opamp-calc` и закоммитил (`8d7e7b5`).
+- `front-opamp` (Gemma 4): упёрся в лимит вывода. Черновик был неполным
+  (потерянные импорты, заглушки вместо полей, компоненты в рендере).
+  Оркестратор доделал UI; отклонение записано в `STATUS-FRONT.md`.
+
+## 2026-12-12 — интеграция и гейт
+
+- Merge `feat/opamp-ui` в `feat/opamp-calc` (`--no-ff`), конфликтов нет:
+  зоны файлов не пересекались.
+- `npm run check` — зелёный: lint, typecheck, 70 unit, build.
+- `npm run test:unit:coverage` — 95.56 % строк / 86.04 % ветвей;
+  `lib/opamp.ts` — 92.88 / 80.00.
+- `python -m pytest backend -q` — 200 passed, 11 deselected.
+- `python -X utf8 tests/ui/opamp.py` — **40/40**, включая 375 px, обе темы,
+  ошибку `Rin = 0`, чистую консоль.
+
 ## Открытые вопросы
 
-- Нет. Следующий шаг — параллельный запуск `calc-opamp` и `front-opamp`.
+- Нет. Следующий шаг — PR, жюри Gemini и замеры.
