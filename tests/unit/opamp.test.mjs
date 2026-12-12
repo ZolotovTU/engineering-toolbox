@@ -168,6 +168,21 @@ describe("difference", () => {
     )
     close(result.cmrrDb, 27.9588) // 20·log10(25)
   })
+
+  it("large tolerance gives a negative CMRR and a warning", () => {
+    const result = okResult(
+      calculateOpamp({
+        circuit: "difference",
+        rIn: 10e3,
+        rF: 100e3,
+        v1: 1,
+        v2: 1.5,
+        tolerance: 0.5,
+      })
+    )
+    assert.ok(result.cmrrDb !== undefined && result.cmrrDb < 0)
+    assert.ok(result.warnings.some((warning) => warning.includes("CMRR")))
+  })
 })
 
 describe("integrator", () => {
@@ -263,6 +278,64 @@ describe("invalid input and boundaries", () => {
     assertError(calculateOpamp({ ...base, tolerance: 0 }))
     assertError(calculateOpamp({ ...base, tolerance: 1.5 }))
     assertError(calculateOpamp({ ...base, tolerance: -0.5 }))
+  })
+
+  it("unknown circuit is rejected", () => {
+    assertError(calculateOpamp({ circuit: "bogus" }))
+  })
+
+  it("missing required fields are rejected", () => {
+    assertError(calculateOpamp({ circuit: "inverting" }), /rIn/i)
+    assertError(calculateOpamp({ circuit: "integrator", rIn: 10e3 }), /c/i)
+    assertError(
+      calculateOpamp({ circuit: "schmitt", rIn: 10e3, rF: 90e3, vOL: -5 }),
+      /vOH/i
+    )
+  })
+
+  it("overflow to Infinity is rejected", () => {
+    assertError(
+      calculateOpamp({ circuit: "inverting", rIn: 5e-324, rF: 1e308 })
+    )
+    assertError(
+      calculateOpamp({ circuit: "integrator", rIn: 1e-200, c: 1e-200 })
+    )
+  })
+
+  it("non-finite voltages are rejected", () => {
+    assertError(
+      calculateOpamp({
+        circuit: "schmitt",
+        rIn: 10e3,
+        rF: 90e3,
+        vOH: Infinity,
+        vOL: -5,
+      })
+    )
+    assertError(
+      calculateOpamp({
+        circuit: "difference",
+        rIn: 10e3,
+        rF: 100e3,
+        v1: Infinity,
+        v2: 1,
+      })
+    )
+  })
+
+  it("vRef defaults to zero", () => {
+    const result = okResult(
+      calculateOpamp({
+        circuit: "schmitt",
+        rIn: 10e3,
+        rF: 90e3,
+        vOH: 5,
+        vOL: -5,
+      })
+    )
+    assert.ok(result.thresholds)
+    close(result.thresholds.vth, 0.5)
+    close(result.thresholds.vtl, -0.5)
   })
 
   it("zero resistances and capacitance → ok:false", () => {

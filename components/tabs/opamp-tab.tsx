@@ -58,7 +58,10 @@ const DEFAULT_FORM: FormState = {
  * (`1e-7`), so scientific input survives typing.
  */
 function sanitizeSigned(raw: string): string {
-  let text = raw.replace(/,/g, ".").replace(/[^0-9.eE+-]/g, "")
+  let text = raw
+    .replace(/[−–]/g, "-")
+    .replace(/,/g, ".")
+    .replace(/[^0-9.eE+-]/g, "")
   const negative = text.startsWith("-")
   text = text.replace(/^[+-]/, "")
   const [mantissaRaw, ...expRaw] = text.split(/[eE]/)
@@ -163,11 +166,12 @@ function buildInput(form: FormState): OpampInput {
     aOpen: form.aOpen,
     tolerance: form.tolerance,
   }
-  const fields = [
-    ...FIELDS_BY_CIRCUIT[form.circuit],
-    "gbw",
-    "aOpen",
-  ] as Array<keyof OpampInput>
+  const extras: Array<keyof OpampInput> = []
+  if (form.circuit !== "integrator" && form.circuit !== "schmitt") {
+    extras.push("gbw")
+  }
+  if (form.circuit !== "integrator") extras.push("aOpen")
+  const fields = [...FIELDS_BY_CIRCUIT[form.circuit], ...extras]
   for (const key of fields) {
     const raw = rawByKey[key]
     if (raw === undefined) continue

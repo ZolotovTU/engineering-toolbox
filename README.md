@@ -353,9 +353,11 @@ git worktree add -b feat/opamp-ui   ../.worktrees/opamp-ui   <BASE>
 - `npm run check` — lint, typecheck, 70 unit, build.
 - `npm run test:unit:coverage` — 95.56 % строк / 86.04 % ветвей.
 - `python -m pytest backend -q` — 200 passed.
-- `python -X utf8 tests/ui/opamp.py` — 44/44: 6 схем, ошибка `Rin=0`,
-  375 px, обе темы, чистая консоль.
-- CI `review.yml` (GLM-5.3 Flash + Haiku 5.5) — обязательный review модуля 6.
+- локально: `python -X utf8 tests/ui/opamp.py` — 44/44: 6 схем, ошибка
+  `Rin=0`, 375 px, обе темы, чистая консоль. Нужен dev-сервер; в CI этот
+  Playwright-сценарий не входит.
+- CI `review.yml` (GLM-5.3 Flash + Haiku 5.5) — review модуля 6; решение
+  принимает владелец, `ci-gate` — обязательный merge-гейт.
 
 ### Фоновый workflow
 

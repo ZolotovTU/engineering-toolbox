@@ -252,8 +252,12 @@ export function calculateOpamp(input: OpampInput): OpampOutcome {
         result.vout = gain * (input.v2 - input.v1)
       }
       if (input.tolerance !== undefined) {
-        result.cmrrDb = 20 * Math.log10(1 / (4 * input.tolerance))
+        const cmrrDb = 20 * Math.log10(1 / (4 * input.tolerance))
+        result.cmrrDb = cmrrDb
         warnings.push("cmrrDb — грубая оценка по допуску резисторов")
+        if (cmrrDb <= 0) {
+          warnings.push("CMRR ≤ 0 дБ: проверьте допуск резисторов")
+        }
       }
       break
     }

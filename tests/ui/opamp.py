@@ -202,7 +202,7 @@ with sync_playwright() as p:
     )
     check(
         "buffer: K = 1 rendered",
-        re.search(r"(^|[^0-9.,])1([^0-9.,]|$)", text) is not None,
+        re.search(r"(?:^|\n)K\s+1(?:\D|$)", text) is not None,
     )
     check("buffer: no error state", panel_alerts(page).count() == 0)
 
@@ -268,7 +268,7 @@ with sync_playwright() as p:
     )
     check(
         "schmitt: hysteresis = 1 rendered",
-        re.search(r"(^|[^0-9.,])1([^0-9.,]|$)", text) is not None,
+        re.search(r"Гистерезис\s+1(?:\D|$)", text) is not None,
     )
     check("schmitt: no error state", panel_alerts(page).count() == 0)
 
