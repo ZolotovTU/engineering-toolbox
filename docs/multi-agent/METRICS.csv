@@ -7,3 +7,8 @@ team,jury-gemini,gemini-2.5-flash-lite,6.0,98375,37470,38539,3.12,0,0,"three att
 team,total-specialists,-,30.3,437991,130641,2269056,14.33,70,40,"QA+calc+front, parallel window; excludes invalid jury retries"
 team,total-with-jury,-,30.3,536366,168111,2307595,17.45,70,40,"includes three Gemini attempts; no valid verdict"
 team,orchestrator,deepseek-v4.1-flash-1017,171.6,36797578,119461,48087296,2285.17,0,0,"whole homework session incl. planning, PR, CI; not comparable"
+rerun-single,single-agent,deepseek-v4.1-flash-1017,7.6,75425,26360,4997248,6.80,48,ok,"clean base 071ce38; UI passed"
+rerun-team,qa-opamp,qwen4-35b-a3b,,101800,10224,579520,2.84,23,29,"clean base 071ce38"
+rerun-team,calc-opamp,deepseek-v4.1-flash-1017,,39638,10060,1069312,3.20,89,0,"suite total"
+rerun-team,front-opamp,gemma-4-26b-a4b,,87898,11227,567168,4.79,0,0,"non-compiling UI twice; hotfix"
+rerun-team,total-specialists,-,9.1,229336,31511,2216000,10.82,89,29,"lower bound: UI restored from feat/opamp-calc"
