@@ -289,6 +289,104 @@ python tests/ui/a11y.py                              # axe: 0 нарушений
 Прод обновляется автоматически после зелёного CI; проверка —
 `python scripts/smoke_prod.py --production` (21/21).
 
+## Мульти-агентная разработка
+
+Эксперимент по ДЗ: вкладка **«ОУ»** на `/tools` сделана командой агентов с
+изоляцией в git worktree, handoff-контрактом, тестами до кода и замером
+«один агент vs команда». План и решения — `docs/multi-agent/PLAN.md`,
+состав команды — `docs/multi-agent/TEAM.md`, артефакты —
+`docs/multi-agent/handoff/`.
+
+### Схема команды
+
+```text
+оркестратор (сессия) ── контракт, worktrees, merge, судейство
+        │
+        ├── qa-opamp   ── красные тесты до кода
+        │        │
+        │        ├── calc-opamp ── lib/opamp.ts
+        │        └── front-opamp ── вкладка, SVG
+        │
+        └── жюри (read-only) ── Gemini 2.5 Flash Lite
+```
+
+| Роль | Агент | Модель | Пишет |
+| --- | --- | --- | --- |
+| Оркестратор | сессия | DeepSeek V4.1 Flash | контракт, handoff, README, merge |
+| QA | `qa-opamp` | Qwen4 35B A3B | `tests/unit/opamp.test.mjs`, `tests/ui/opamp.py` |
+| Расчёт | `calc-opamp` | DeepSeek V4.1 Flash | `lib/opamp.ts` |
+| UI | `front-opamp` | Gemma 4 26B A4B | `components/tabs/opamp-tab.tsx`, `components/opamp-schemas.tsx` |
+| Жюри | `reviewer-gemini` | Gemini 2.5 Flash Lite | только вердикт по `pr.diff` |
+
+Права — deny-first. Dev-агенты не могут пушить, читать `.env`, менять
+`.github/`, `.opencode/` и чужие файлы. Гард
+`scripts/check_reviewer_permissions.py` проверяет это в CI.
+
+### Worktrees
+
+```bash
+git worktree add -b feat/opamp-qa   ../.worktrees/opamp-qa   <BASE>
+git worktree add -b feat/opamp-calc ../.worktrees/opamp-calc <BASE>
+git worktree add -b feat/opamp-ui   ../.worktrees/opamp-ui   <BASE>
+```
+
+Контракт закоммичен в `main` до создания копий, иначе worktree уходит от
+`origin/HEAD`. В каждой копии — свой `npm ci`; база проверяется через
+`git rev-parse HEAD`.
+
+### Handoff
+
+| Артефакт | Кто | Что передаёт |
+| --- | --- | --- |
+| `OPAMP-CONTRACT.md` | оркестратор | типы, формулы, 14 векторов, границы файлов |
+| `OPAMP-SOURCES.md` | calc | источники формул |
+| `STATUS-QA.md` | qa | тесты, красный результат, вопросы |
+| `STATUS-CALC.md` | calc | файлы, тесты, отклонения |
+| `STATUS-FRONT.md` | front/оркестратор | UI, лимит вывода агента |
+| `INTEGRATION.md` | оркестратор | merge, гейт, решения |
+| `REVIEW-GEMINI.md` | оркестратор | невалидный локальный вердикт |
+| `METRICS.csv` | оркестратор | время, токены, стоимость |
+
+### Гейт
+
+- `npm run check` — lint, typecheck, 70 unit, build.
+- `npm run test:unit:coverage` — 95.56 % строк / 86.04 % ветвей.
+- `python -m pytest backend -q` — 200 passed.
+- `python -X utf8 tests/ui/opamp.py` — 40/40: 6 схем, ошибка `Rin=0`,
+  375 px, обе темы, чистая консоль.
+- CI `review.yml` (GLM-5.3 Flash + Haiku 5.5) — обязательный review модуля 6.
+
+### Фоновый workflow
+
+Cron `opamp-nightly-audit` (`aut_26af38b16001LhLTIrormx6EfS`), 03:07 MSK:
+`qa-opamp` проверяет `STOP` и запускает `npm run check`, ничего не коммитит.
+Лимиты: 20 шагов, 30 минут, 40k токенов. Спецификация — `AUTOMATION.md`.
+
+### Замер
+
+| Прогон | Время | Input | Output | Стоимость | Тесты |
+| --- | --- | --- | --- | --- | --- |
+| Один агент (baseline) | **17.5 мин** | 70 981 | 33 936 | **7.02 ₽** | 50 unit + 42 UI |
+| Команда специалистов | 30.3 мин | 536 366 | 168 111 | 17.45 ₽ | 23 unit + 40 UI |
+| Оркестратор (вся сессия) | 171.6 мин | 36 797 578 | 119 461 | 2 285 ₽ | — |
+
+Вывод: для задачи такого размера **один агент быстрее и дешевле**.
+Команда дала независимые тесты и review, но не ускорила работу: контракт,
+handoff и координация съели больше, чем сэкономил параллелизм. Это совпадает
+с правилом из курса: команда окупается на независимых подзадачах большего
+объёма, а не на фиче на один вечер.
+
+### Ограничения замера
+
+- Baseline тоже использовал готовый контракт, то есть сравнивается
+  исполнение, а не проектирование.
+- Модели разные: baseline — DeepSeek, команда — Qwen4/DeepSeek/Gemma.
+- Фактический оркестратор — DeepSeek V4.1 Flash (модель сессии); Haiku был в
+  плане, но сессия не переключена.
+- `front-opamp` упёрся в лимит вывода, UI доделал оркестратор
+  (`STATUS-FRONT.md`).
+- Локальное жюри Gemini не дало валидного `VERDICT`; приёмка — CI review.
+
 ## Документация проекта
 
 - `TZ.md` — требования и чек-лист приёмки.

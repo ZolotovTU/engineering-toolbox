@@ -7,18 +7,23 @@
 
 | Роль | Агент | Модель (polza.ai) | Тип | Пишет | Не делает |
 | --- | --- | --- | --- | --- | --- |
-| Оркестратор | `build` (primary) | `anthropic/claude-haiku-5.5` | primary | контракт, handoff, README, судейство, merge | код фич, тесты |
+| Оркестратор | `build` (primary) | `deepseek/deepseek-v4.1-flash-1017` | primary | контракт, handoff, README, судейство, merge | код фич, тесты |
 | QA | `qa-opamp` | `qwen/qwen4-35b-a3b` | subagent | тесты до кода (`tests/unit/opamp.test.mjs`, `tests/ui/opamp.py`) | код приложения |
 | Calc | `calc-opamp` | `deepseek/deepseek-v4.1-flash-1017` | subagent | `lib/opamp.ts` | тесты, UI |
 | Front | `front-opamp` | `google/gemma-4-26b-a4b-it` | subagent | вкладка, SVG, `tool-hub.tsx` | `lib/`, тесты |
 | Жюри | `reviewer-gemini` | `google/gemini-2.5-flash-lite` | subagent, read-only | только `VERDICT` и findings | любые правки |
+
+Фактическое отклонение: оркестратор работал на модели сессии DeepSeek V4.1
+Flash. Haiku был в плане, но сессия не переключена; это зафиксировано в README.
 
 Почему такие модели:
 
 - **Qwen4** для QA: точная работа с тестами, уже в конфиге.
 - **DeepSeek** для расчётного ядра: дешёвый вывод, формулы проверяются тестами QA.
 - **Gemma 4 26B A4B** для UI: поддерживает инструменты, дешевле Qwen по выходу.
-- **Gemini 2.5 Flash Lite** в жюри: независима от оркестратора, поддерживает инструменты, дешёвая.
+- **Gemini 2.5 Flash Lite** в жюри: независима от оркестратора, поддерживает
+  инструменты, дешёвая. Локальный прогон не дал валидного `VERDICT`
+  (`REVIEW-GEMINI.md`); приёмка модуля 6 — CI review.
 
 ## 2. Правила доступа
 
