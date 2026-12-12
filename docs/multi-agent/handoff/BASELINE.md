@@ -1,5 +1,8 @@
 # BASELINE — вкладка «ОУ», одиночный прогон (без команды)
 
+> Измерительный прогон. Описывает конкретный запуск; shipped-код в `main`
+> может отличаться.
+
 - **Start:** 2026-12-12 18:53 local.
 - **End:** 12.12.2026 19:10:35 local (`echo %DATE% %TIME%`).
 - **Worktree:** `C:\GitLocal\OtherProject\Test_proto\.worktrees\opamp-baseline`
@@ -55,7 +58,9 @@ All npm commands run from the `opamp-baseline` worktree.
 1. **Working directory switch.** The harness moved the session to the `opamp-calc` worktree right after the contract read. All work was still done in `opamp-baseline` via absolute paths and the shell `workdir` parameter; nothing outside `opamp-baseline` was edited.
 2. **`vout` / `dcGain` are out of scope.** Vector V6 is asserted in the unit test as `K·(v2 − v1) = 5 В`; the integrator emits only `cornerFrequency`, not `dcGain`.
 3. **Integrator optional Rf.** The UI uses a separate `rFi` field («Rf (опц.)», empty by default); with Rf filled, fc = 1/(2π·Rf·C).
-4. **Tolerance units.** The UI accepts tolerance in percent (`Допуск, %`, e.g. `1`) and converts it to 0.01.
+4. **Tolerance units.** The measurement UI accepted tolerance in percent; the
+   shipped UI uses a relative value in `(0, 1)` with the label «Допуск
+   резисторов (0…1)».
 5. **Fixed-unit voltage fields.** `V1`, `V2`, `Vref`, `VOH`, `VOL` have no unit selector (values in volts).
 6. **`aOpen` label.** Shown as «A (опц.)»; the contract field name remains `aOpen` in errors.
 7. **Playwright base URL.** `tests/ui/opamp.py` accepts `BASE_URL`; run on 3100 because another worktree occupied 3000.

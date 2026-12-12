@@ -20,6 +20,7 @@ SCRIPTS = [
     "units_all.py",
     "modbus_response.py",
     "input_rules.py",
+    "opamp.py",
     "a11y.py",
 ]
 

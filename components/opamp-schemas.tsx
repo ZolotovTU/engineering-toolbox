@@ -15,6 +15,15 @@ interface SchemaProps {
   className?: string
 }
 
+const CIRCUIT_TITLES: Record<CircuitId, string> = {
+  inverting: "Инвертирующий усилитель",
+  "non-inverting": "Неинвертирующий усилитель",
+  buffer: "Повторитель",
+  difference: "Дифференциальный усилитель",
+  integrator: "Интегратор",
+  schmitt: "Компаратор с гистерезисом",
+}
+
 function Ground({ x = 145, y = 118 }: { x?: number; y?: number }) {
   return (
     <g stroke="currentColor" strokeWidth="1.2" fill="none">
@@ -162,13 +171,13 @@ export function OpampSchematic({ circuitId, className }: SchemaProps) {
     <svg
       viewBox="0 0 260 150"
       role="img"
-      aria-label={`Схема: ${circuitId}`}
+      aria-label={`Схема: ${CIRCUIT_TITLES[circuitId]}`}
       className={cn(
         "h-auto w-full max-w-[260px] rounded-lg border bg-muted/20 text-muted-foreground",
         className
       )}
     >
-      <title>{`Схема: ${circuitId}`}</title>
+      <title>{`Схема: ${CIRCUIT_TITLES[circuitId]}`}</title>
 
       {circuitId === "inverting" && (
         <g>

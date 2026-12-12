@@ -53,13 +53,26 @@ const DEFAULT_FORM: FormState = {
   tolerance: "",
 }
 
-/** Digits, one decimal separator and a leading minus (for Voh/Vol). */
+/**
+ * Digits, one decimal separator, a leading minus and an optional exponent
+ * (`1e-7`), so scientific input survives typing.
+ */
 function sanitizeSigned(raw: string): string {
-  const normalized = raw.replace(/,/g, ".").replace(/[^0-9.-]/g, "")
-  const negative = normalized.startsWith("-")
-  const [head, ...tail] = normalized.replace(/-/g, "").split(".")
-  const body = head + (tail.length > 0 ? "." + tail.join("") : "")
-  return (negative ? "-" : "") + body
+  let text = raw.replace(/,/g, ".").replace(/[^0-9.eE+-]/g, "")
+  const negative = text.startsWith("-")
+  text = text.replace(/^[+-]/, "")
+  const [mantissaRaw, ...expRaw] = text.split(/[eE]/)
+  const digits = mantissaRaw.replace(/[^0-9.]/g, "")
+  const dot = digits.indexOf(".")
+  const mantissa =
+    dot === -1
+      ? digits
+      : digits.slice(0, dot + 1) + digits.slice(dot + 1).replace(/\./g, "")
+  let out = (negative ? "-" : "") + mantissa
+  if (expRaw.length > 0) {
+    out += "e" + expRaw.join("").replace(/[^0-9-]/g, "")
+  }
+  return out
 }
 
 function parseOptional(value: string): number | undefined {
@@ -73,7 +86,8 @@ function fmt(value: number, digits = 4): string {
   if (!Number.isFinite(value)) return "—"
   const text = value.toPrecision(digits)
   if (text.includes("e")) return value.toExponential(2)
-  return text.replace(/\.?0+$/, "")
+  // Strip trailing zeros only after a decimal point: 1000 must stay 1000.
+  return text.includes(".") ? text.replace(/\.?0+$/, "") : text
 }
 
 function formatHz(value: number): string {
@@ -123,23 +137,40 @@ function Row({ label, value, primary }: { label: string; value: string; primary?
   )
 }
 
+// Only the fields visible for the selected circuit are sent to the core, so a
+// stale value from another circuit cannot produce a hidden validation error.
+const FIELDS_BY_CIRCUIT: Record<OpampCircuitId, Array<keyof OpampInput>> = {
+  inverting: ["rIn", "rF"],
+  "non-inverting": ["rIn", "rF"],
+  buffer: [],
+  difference: ["rIn", "rF", "v1", "v2", "tolerance"],
+  integrator: ["rIn", "c", "rF"],
+  schmitt: ["rIn", "rF", "vRef", "vOH", "vOL"],
+}
+
 function buildInput(form: FormState): OpampInput {
   const input: OpampInput = { circuit: form.circuit }
-  const integratorRf = form.rFInt ?? ""
-  const optional: Array<[keyof OpampInput, string]> = [
-    ["rIn", form.rIn],
-    ["rF", form.circuit === "integrator" ? integratorRf : form.rF],
-    ["c", form.c],
-    ["v1", form.v1],
-    ["v2", form.v2],
-    ["vRef", form.vRef],
-    ["vOH", form.vOH],
-    ["vOL", form.vOL],
-    ["gbw", form.gbw],
-    ["aOpen", form.aOpen],
-    ["tolerance", form.tolerance],
-  ]
-  for (const [key, raw] of optional) {
+  const rawByKey: Partial<Record<keyof OpampInput, string>> = {
+    rIn: form.rIn,
+    rF: form.circuit === "integrator" ? (form.rFInt ?? "") : form.rF,
+    c: form.c,
+    v1: form.v1,
+    v2: form.v2,
+    vRef: form.vRef,
+    vOH: form.vOH,
+    vOL: form.vOL,
+    gbw: form.gbw,
+    aOpen: form.aOpen,
+    tolerance: form.tolerance,
+  }
+  const fields = [
+    ...FIELDS_BY_CIRCUIT[form.circuit],
+    "gbw",
+    "aOpen",
+  ] as Array<keyof OpampInput>
+  for (const key of fields) {
+    const raw = rawByKey[key]
+    if (raw === undefined) continue
     const value = parseOptional(raw)
     if (value !== undefined) {
       ;(input as Record<string, unknown>)[key] = value

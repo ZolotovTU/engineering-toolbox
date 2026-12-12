@@ -23,11 +23,12 @@ Assumptions to align with front (recorded in STATUS-QA.md):
   regexes accept e.g. «-10», «0.0909», «159 Гц».
 """
 
+import os
 import re
 
 from playwright.sync_api import sync_playwright
 
-BASE = "http://localhost:3000"
+BASE = os.environ.get("BASE_URL", "http://localhost:3000")
 failed = 0
 
 
@@ -274,6 +275,27 @@ with sync_playwright() as p:
         alert_text,
     )
     check("no NaN in the panel", "NaN" not in panel_text(page))
+
+    # 8b. Regressions from the review: hidden fields, large gain, exponent.
+    select_circuit(page, "buffer")
+    check(
+        "hidden Rin=0 does not break buffer",
+        panel_alerts(page).count() == 0,
+    )
+
+    select_circuit(page, "inverting")
+    fill_fields(page, [("Rin", RIN, "1000"), ("Rf", RF, "1000000")])
+    check(
+        "large K = -1000 rendered",
+        re.search(r"[-−]1000(?![\d])", panel_text(page)) is not None,
+    )
+
+    select_circuit(page, "integrator")
+    fill_fields(page, [("Rin", RIN, "10000"), ("C", CAP, "1e-7")])
+    check(
+        "scientific C input gives fc = 159 Hz",
+        re.search(r"159", panel_text(page)) is not None,
+    )
 
     # 9. Mobile 375 px: no horizontal scroll, tab and picker still usable
     page.set_viewport_size({"width": 375, "height": 812})
