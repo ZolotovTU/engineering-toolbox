@@ -40,7 +40,7 @@
 - `npm run lint` — чисто.
 - `npm run typecheck` — чисто.
 - `npm run build` — успешно.
-- `python -X utf8 tests/ui/opamp.py` — **40/40 OK**, включая 375 px, обе темы,
+- `python -X utf8 tests/ui/opamp.py` — **44/44 OK**, включая 375 px, обе темы,
   ошибку `Rin = 0` и отсутствие ошибок консоли.
 
 ## 5. Открытые вопросы

@@ -190,6 +190,11 @@ export function OpampTab() {
     [form]
   )
 
+  // GBW only matters where noise gain exists; A only where beta exists.
+  const showsBandwidth =
+    form.circuit !== "integrator" && form.circuit !== "schmitt"
+  const showsLoopGain = form.circuit !== "integrator"
+
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap gap-1.5">
@@ -271,10 +276,16 @@ export function OpampTab() {
               </>
             )}
 
-            <div className="grid grid-cols-2 gap-3">
-              <Field id="opamp-gbw" label="GBW, Гц" value={form.gbw} onChange={(v) => set("gbw", v)} />
-              <Field id="opamp-aopen" label="A, раз" value={form.aOpen} onChange={(v) => set("aOpen", v)} />
-            </div>
+            {(showsBandwidth || showsLoopGain) && (
+              <div className="grid grid-cols-2 gap-3">
+                {showsBandwidth && (
+                  <Field id="opamp-gbw" label="GBW, Гц" value={form.gbw} onChange={(v) => set("gbw", v)} />
+                )}
+                {showsLoopGain && (
+                  <Field id="opamp-aopen" label="A, раз" value={form.aOpen} onChange={(v) => set("aOpen", v)} />
+                )}
+              </div>
+            )}
           </div>
 
           <div className="flex flex-col gap-1">
@@ -301,8 +312,14 @@ export function OpampTab() {
                 {outcome.result.realGain !== undefined && (
                   <Row label="Реальное K" value={fmt(outcome.result.realGain)} />
                 )}
+                {outcome.result.vout !== undefined && (
+                  <Row label="Vout" value={`${fmt(outcome.result.vout)} В`} primary />
+                )}
                 {outcome.result.cornerFrequency !== undefined && (
                   <Row label="fc" value={formatHz(outcome.result.cornerFrequency)} primary />
+                )}
+                {outcome.result.dcGain !== undefined && (
+                  <Row label="K на DC" value={fmt(outcome.result.dcGain)} />
                 )}
                 {outcome.result.thresholds && (
                   <>

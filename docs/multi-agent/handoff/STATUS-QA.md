@@ -5,8 +5,8 @@ branch `feat/opamp-qa` (по брифу/оркестратору; `git rev-parse
 заблокированы — shell разрешает только `npm run test:unit`. Косвенное подтверждение:
 `.git` — gitfile, указывающий на `engineering-toolbox/.git/worktrees/opamp-qa`).
 
-Контракт: `docs/multi-agent/handoff/OPAMP-CONTRACT.md` (единственный источник правды,
-не менялся). Файлы `lib/`, `components/`, `app/` не тронуты; коммитов и пушей нет;
+Контракт: `docs/multi-agent/handoff/OPAMP-CONTRACT.md` (единственный источник
+правды; уточнялся оркестратором, см. `INTEGRATION.md`). Файлы `lib/`, `components/`, `app/` не тронуты; коммитов и пушей нет;
 сеть и `.env` не использовались; `lib/opamp.ts` не создавался.
 
 ## 1. Записанные файлы

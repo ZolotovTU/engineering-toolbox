@@ -1,7 +1,8 @@
 # STATUS-CALC — вкладка «ОУ» (`calc-opamp`)
 
 Дата: 2026-12-12. Контракт: `docs/multi-agent/handoff/OPAMP-CONTRACT.md`
-(не менялся). Тесты QA: `tests/unit/opamp.test.mjs` (не менялись).
+(уточнялся оркестратором, см. `INTEGRATION.md`). Тесты QA:
+`tests/unit/opamp.test.mjs` (не менялись).
 
 ## 0. Важно: фактический worktree
 

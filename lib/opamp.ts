@@ -32,9 +32,11 @@ export type OpampResult = {
   beta?: number
   loopGain?: number
   realGain?: number
+  vout?: number
   noiseGain?: number
   bandwidth?: number
   cornerFrequency?: number
+  dcGain?: number
   thresholds?: { vth: number; vtl: number; hysteresis: number }
   cmrrDb?: number
   warnings: string[]
@@ -246,6 +248,9 @@ export function calculateOpamp(input: OpampInput): OpampOutcome {
       result.beta = beta
       result.noiseGain = 1 / beta
 
+      if (input.v1 !== undefined && input.v2 !== undefined) {
+        result.vout = gain * (input.v2 - input.v1)
+      }
       if (input.tolerance !== undefined) {
         result.cmrrDb = 20 * Math.log10(1 / (4 * input.tolerance))
         warnings.push("cmrrDb — грубая оценка по допуску резисторов")
@@ -264,6 +269,7 @@ export function calculateOpamp(input: OpampInput): OpampOutcome {
           : 1 / (2 * Math.PI * rIn * c)
 
       if (rF !== undefined) {
+        result.dcGain = -rF / rIn
         warnings.push(
           "Практический интегратор: частота сопряжения рассчитана по Rf·C"
         )

@@ -152,9 +152,7 @@ describe("difference", () => {
     close(result.gain, 10)
     close(result.beta, 0.0909)
     close(result.noiseGain, 11)
-    // NOTE: V6 also states Vout = 5 V, but OpampResult has no output-voltage
-    // field; QA asserts the gain the type exposes. Open question in
-    // docs/multi-agent/handoff/STATUS-QA.md — do not add fields here.
+    close(result.vout, 5)
   })
 
   it("V7: tolerance given → cmrrDb = 20·log10(1/(4·tolerance))", () => {
@@ -180,6 +178,7 @@ describe("integrator", () => {
     close(result.cornerFrequency, 159.1549)
     // Contract §3: without rF only the ideal case is computed, no K_dc.
     assert.equal(result.gain, undefined)
+    assert.equal(result.dcGain, undefined)
   })
 
   it("second vector: rF given → cornerFrequency = 1/(2π·Rf·C)", () => {
@@ -187,7 +186,7 @@ describe("integrator", () => {
       calculateOpamp({ circuit: "integrator", rIn: 10e3, rF: 1e6, c: 100e-9 })
     )
     close(result.cornerFrequency, 1.591549)
-    // K_dc has no field in OpampResult; see STATUS-QA.md open question.
+    close(result.dcGain, -100)
   })
 })
 

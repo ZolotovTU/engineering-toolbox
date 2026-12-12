@@ -1,5 +1,11 @@
 """UI acceptance test for the «ОУ» tab — docs/multi-agent/handoff/OPAMP-CONTRACT.md §5.
 
+Run against a dev server started from this worktree:
+    npm run dev
+    python -X utf8 tests/ui/opamp.py
+
+The historical note below describes the pre-implementation state only.
+
 Expected to FAIL until front-opamp lands: components/tool-hub.tsx has no «ОУ»
 tab yet (TABS = calc/protobuf/crc/modbus) and components/tabs/opamp-tab.tsx
 does not exist, so the picker, fields and result panels are missing. The
@@ -217,6 +223,10 @@ with sync_playwright() as p:
     check(
         "difference: K = 10 rendered",
         re.search(r"(?<![\d.,])10(?![\d.,])", text) is not None,
+    )
+    check(
+        "difference: Vout = 5 V rendered",
+        re.search(r"(?<![\d.,])5(?:[.,]0+)?\s*В", text) is not None,
     )
     check("difference: no error state", panel_alerts(page).count() == 0)
 

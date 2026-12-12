@@ -46,9 +46,11 @@ export type OpampResult = {
   beta?: number        // β
   loopGain?: number    // T = A·β, если задан aOpen
   realGain?: number    // K·T/(1+T), если задан aOpen
+  vout?: number        // В, для difference при заданных v1/v2
   noiseGain?: number   // 1/β
   bandwidth?: number   // Гц = gbw/noiseGain, если задан gbw
   cornerFrequency?: number // Гц, для integrator
+  dcGain?: number      // K_dc = −rF/rIn, для практического интегратора
   thresholds?: { vth: number; vtl: number; hysteresis: number } // для schmitt
   cmrrDb?: number      // для difference, если задан tolerance (оценка, см. §4)
   warnings: string[]
@@ -90,6 +92,7 @@ export function calculateOpamp(input: OpampInput): OpampOutcome
 ### difference
 
 - `K = rF / rIn` при `Vout = K·(v2 − v1)`
+- `vout = K·(v2 − v1)`, если заданы `v1` и `v2`
 - `β = rIn / (rIn + rF)`
 - `noiseGain = 1/β`
 - `cmrrDb` (только если задан `tolerance`): `cmrrDb = 20·log10(1 / (4·tolerance))`.
@@ -102,8 +105,8 @@ export function calculateOpamp(input: OpampInput): OpampOutcome
 - Практический вариант: `rF` в параллель с `c`, тогда низкочастотное усиление
   `K_dc = −rF / rIn`, частота сопряжения `fc = 1 / (2π·rF·c)`. Если `rF` не задан —
   считаем только идеальный случай, `cornerFrequency = fc` без `K_dc`.
-- Выход не считается численно, только `cornerFrequency`. `dcGain` в тип не
-  входит и не проверяется (см. `INTEGRATION.md`).
+- При заданном `rF` возвращается `dcGain = K_dc = −rF / rIn`; без `rF` поле
+  `dcGain` не задаётся.
 
 ### schmitt (неинвертирующий компаратор с ПОС)
 
@@ -130,7 +133,7 @@ export function calculateOpamp(input: OpampInput): OpampOutcome
 | V3 | inverting, rIn=10 кОм, rF=100 кОм, aOpen=1e5 | loopGain ≈ 9091, realGain ≈ −9.999 |
 | V4 | non-inverting, rG=1 кОм, rF=9 кОм | K = 10, β = 0.1, noiseGain = 10 |
 | V5 | buffer | K = 1, β = 1, noiseGain = 1 |
-| V6 | difference, rIn=10 кОм, rF=100 кОм, v1=1, v2=1.5 | K = 10; `vout` в тип не входит и не проверяется |
+| V6 | difference, rIn=10 кОм, rF=100 кОм, v1=1, v2=1.5 | K = 10, vout = 5 В |
 | V7 | difference, tolerance=0.01 | cmrrDb ≈ 20·log10(25) ≈ 27.96 дБ |
 | V8 | integrator, rIn=10 кОм, c=100 нФ | cornerFrequency ≈ 159.2 Гц |
 | V9 | schmitt, rIn=10 кОм, rF=90 кОм, vRef=0, vOH=5, vOL=−5 | β = 0.1, vth = 0.5, vtl = −0.5, hysteresis = 1.0 |
