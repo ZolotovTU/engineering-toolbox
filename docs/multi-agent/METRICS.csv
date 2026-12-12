@@ -11,4 +11,4 @@ rerun-single,single-agent,deepseek-v4.1-flash-1017,7.6,75425,26360,4997248,6.80,
 rerun-team,qa-opamp,qwen4-35b-a3b,,101800,10224,579520,2.84,23,29,"clean base 071ce38"
 rerun-team,calc-opamp,deepseek-v4.1-flash-1017,,39638,10060,1069312,3.20,89,0,"suite total"
 rerun-team,front-opamp,gemma-4-26b-a4b,,87898,11227,567168,4.79,0,0,"non-compiling UI twice; hotfix"
-rerun-team,total-specialists,-,9.1,229336,31511,2216000,10.82,89,29,"lower bound: UI restored from feat/opamp-calc"
+rerun-team,total-specialists,-,13.9,229336,31511,2216000,10.82,89,29,"includes UI re-run; UI restored from feat/opamp-calc"
