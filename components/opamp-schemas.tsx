@@ -172,6 +172,7 @@ export function OpampSchematic({ circuitId, className }: SchemaProps) {
       viewBox="0 0 260 150"
       role="img"
       aria-label={`Схема: ${CIRCUIT_TITLES[circuitId]}`}
+      fill="none"
       className={cn(
         "h-auto w-full max-w-[260px] rounded-lg border bg-muted/20 text-muted-foreground",
         className
