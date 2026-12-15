@@ -33,7 +33,7 @@ with sync_playwright() as p:
         page.locator(".hero-title").is_visible(),
     )
 
-    for text in ["Как устроен PROBE", "Бесплатно, без аккаунта"]:
+    for text in ["Как устроен PROBE", "Бесплатно: инструменты и проверка схем"]:
         loc = page.get_by_role("heading", name=text)
         loc.scroll_into_view_if_needed()
         page.wait_for_timeout(800)
