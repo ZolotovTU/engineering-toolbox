@@ -4,6 +4,9 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 AXE_URL = "https://cdn.jsdelivr.net/npm/axe-core@4.10.2/axe.min.js"
+LOCAL_AXE = (
+    Path(__file__).resolve().parents[2] / "node_modules" / "axe-core" / "axe.min.js"
+)
 PUBLIC_PAGES = [
     ("/", "landing"),
     ("/tools?tab=calc", "tools-calc"),
@@ -28,11 +31,20 @@ def env(name: str) -> str:
 
 
 def run_axe(page, label) -> int:
-    try:
-        page.add_script_tag(url=AXE_URL)
-    except Exception as error:  # noqa: BLE001
-        print(f"{label}: axe not loaded: {type(error).__name__}")
-        return 0
+    if LOCAL_AXE.exists():
+        try:
+            page.add_script_tag(path=str(LOCAL_AXE))
+        except Exception:  # noqa: BLE001 - fall through to CDN
+            pass
+    if page.evaluate("() => typeof axe === 'undefined'"):
+        try:
+            page.add_script_tag(url=AXE_URL)
+        except Exception as error:  # noqa: BLE001
+            raise RuntimeError(
+                f"{label}: axe not loaded ({type(error).__name__}); a11y gate cannot pass blind"
+            ) from error
+    if page.evaluate("() => typeof axe === 'undefined'"):
+        raise RuntimeError(f"{label}: axe not loaded; a11y gate cannot pass blind")
     result = page.evaluate(
         """async () => {
             const r = await axe.run(document, {
@@ -43,12 +55,15 @@ def run_axe(page, label) -> int:
                 impact: v.impact,
                 nodes: v.nodes.length,
                 help: v.help,
+                targets: v.nodes.slice(0, 5).map(n => n.target.join(' ')),
             }))
         }"""
     )
     print(f"{label}: violations={len(result)}")
     for item in result:
         print(f"   {item['id']} [{item['impact']}] x{item['nodes']}: {item['help']}")
+        for target in item.get("targets", []):
+            print(f"      target: {target}")
     return len(result)
 
 

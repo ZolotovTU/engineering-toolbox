@@ -21,6 +21,7 @@ SCRIPTS = [
     "modbus_response.py",
     "input_rules.py",
     "opamp.py",
+    "smd.py",
     "a11y.py",
 ]
 

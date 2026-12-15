@@ -9,6 +9,7 @@
 ## Phases
 
 - [x] **Phase 1: Production Ready** — QA, security, CI/CD, deploy и документация
+- [ ] **Phase 2: SMD passive decoder** — EIA-96, 3/4-значные, R/K, поворот, конденсаторы, обратный поиск в «Калькуляторах»
 
 ## Phase Details
 
@@ -33,11 +34,25 @@ Plans:
 - [x] 01-03: Security — OWASP, секреты, зависимости, headers, readyz
 - [x] 01-04: CI/CD и production — GitHub Actions, branch protection, deploy, мониторинг, README
 
+### Phase 2: SMD passive decoder
+**Goal**: инженер расшифровывает EIA-96, 3/4-значные коды, R/K-нотацию,
+повёрнутые коды и коды конденсаторов без AI и без сети.
+**Depends on**: Phase 1
+**Requirements**: см. `docs/smd-marking/CONTRACT.md` и
+`docs/research/PROBLEM-RESEARCH.md`.
+**Success Criteria**:
+  1. Все векторы контракта покрыты unit-тестами; ошибки с русским текстом.
+  2. UI встроен в «Калькуляторы» (без отдельной вкладки), 375 px, обе темы.
+  3. SOT-23/fuse-коды не декодируются, AI не используется.
+**Plans**: 1 plan (`PROBE-02-smd-decoder`)
+
 ## Progress
 
 **Execution Order:**
 Phase 1 plans execute in order: 01-01 → 01-02 → 01-03 → 01-04.
+Phase 2: PROBE-02-smd-decoder.
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Production Ready | 4/4 | Complete | 2026-12-06 |
+| 2. SMD passive decoder | 1/1 | PR #31 open, review fixes | 2026-12-15 |

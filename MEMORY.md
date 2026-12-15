@@ -5,6 +5,17 @@
 
 ## Статус
 
+- 2026-12-15: **PROBE-02 SMD-декодер реализован** — `lib/smd.ts` (EIA-96,
+  3/4-значные, R/K, поворот, конденсаторы, обратный поиск), панель
+  `SMD-маркировка` внутри вкладки «Калькуляторы» (не отдельная вкладка),
+  `tests/unit/smd.test.mjs` (118 unit всего) и `tests/ui/smd.py`; a11y —
+  0 нарушений на публичных страницах. Контракт — `docs/smd-marking/CONTRACT.md`.
+- 2026-12-15: **P0 документации выполнен** — README очищен до продуктового
+  описания; добавлены `docs/research/PROBLEM-RESEARCH.md`,
+  `docs/DEVELOPMENT.md`, `docs/OPERATIONS.md`, `docs/PROCESS.md`,
+  `docs/COURSE-REPORT.md`. Исследование зафиксировало выбор EIA-96/passive
+  SMD decoder; SOT-23/fuse lookup отложен (нужен курируемый справочник с
+  источниками). Следующий шаг — PROBE-02: контракт и красные тесты SMD-декодера.
 - 2026-11-03: каркас инициализирован — Next.js 16.4.3 + React 19.3.1 +
   TypeScript + Tailwind v4 + shadcn/ui в `engineering-toolbox/` (переименован
   из `next-app`); lint/typecheck чистые, dev-сервер проверен. Проект привязан

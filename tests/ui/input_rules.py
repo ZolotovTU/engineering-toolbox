@@ -57,7 +57,7 @@ with sync_playwright() as p:
     check(
         "tab order",
         [label.strip() for label in labels]
-        == ["Калькуляторы", "Protobuf", "CRC", "Modbus RTU"],
+        == ["Калькуляторы", "Protobuf", "CRC", "Modbus RTU", "ОУ"],
         labels,
     )
 

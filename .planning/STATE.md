@@ -1,11 +1,11 @@
 ---
 gsd_state_version: '1.0'
-status: complete
+status: in_progress
 progress:
-  total_phases: 1
+  total_phases: 2
   completed_phases: 1
-  total_plans: 4
-  completed_plans: 4
+  total_plans: 5
+  completed_plans: 5
   percent: 100
 ---
 
@@ -16,14 +16,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-06)
 
 **Core value:** Офлайн-инструменты работают без сервера; облачная библиотека и AI добавляют ценность поверх.
-**Current focus:** Milestone complete — production and monitoring verified
+**Current focus:** Phase 2 — SMD passive decoder (PR #31 open, AI review fixes)
 
 ## Current Position
 
-Phase: 1 of 1 (Production Ready)
-Plan: 4 of 4 in current phase
-Status: Complete — production deployed, auto-deploy and smoke verified
-Last activity: 2026-12-06 — CI 47643431060 green; deploy 47643548562; smoke 21/21; GLM-5.3 Flash verified
+Phase: 2 of 2 (SMD passive decoder)
+Plan: 1 of 1 in current phase
+Status: PR #31 open — CI green; правки по второму заходу AI-ревью внесены локально, нужен push
+Last activity: 2026-12-15 — `lib/smd.ts`, панель в «Калькуляторах», 118 unit, UI-тест, a11y 0 нарушений
 
 Progress: [██████████] 100%
 
