@@ -8,7 +8,7 @@
 - 2026-12-15: **PROBE-02 SMD-декодер реализован** — `lib/smd.ts` (EIA-96,
   3/4-значные, R/K, поворот, конденсаторы, обратный поиск), панель
   `SMD-маркировка` внутри вкладки «Калькуляторы» (не отдельная вкладка),
-  `tests/unit/smd.test.mjs` (110 unit всего) и `tests/ui/smd.py`; a11y —
+  `tests/unit/smd.test.mjs` (117 unit всего) и `tests/ui/smd.py`; a11y —
   0 нарушений на публичных страницах. Контракт — `docs/smd-marking/CONTRACT.md`.
 - 2026-12-15: **P0 документации выполнен** — README очищен до продуктового
   описания; добавлены `docs/research/PROBLEM-RESEARCH.md`,

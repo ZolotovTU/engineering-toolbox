@@ -21,17 +21,17 @@ def check(name, ok, extra=""):
     print(("OK   " if ok else "FAIL ") + name + (f" -> {extra}" if extra else ""))
 
 
+def smd_panel(page):
+    heading = page.get_by_role("heading", name="SMD-маркировка", exact=True)
+    return page.locator("section").filter(has=heading).first
+
+
 def panel_text(page):
-    panels = page.locator('[role="tabpanel"]:visible')
-    if panels.count():
-        return panels.first.inner_text()
-    return page.locator("body").inner_text()
+    return smd_panel(page).inner_text()
 
 
 def alerts(page):
-    panels = page.locator('[role="tabpanel"]:visible')
-    scope = panels.first if panels.count() else page.locator("body")
-    return scope.get_by_role("alert")
+    return smd_panel(page).get_by_role("alert")
 
 
 with sync_playwright() as p:
@@ -44,6 +44,14 @@ with sync_playwright() as p:
         lambda m: errors.append(m.text) if m.type == "error" else None,
     )
     page.on("pageerror", lambda e: errors.append(str(e)))
+    external_requests = []
+
+    def on_request(request):
+        url = request.url
+        if not url.startswith(BASE) and not url.startswith(("data:", "blob:")):
+            external_requests.append(url)
+
+    page.on("request", on_request)
 
     # 1. Embedded into the calculators tab: no separate SMD tab
     page.goto(f"{BASE}/tools?tab=calc")
@@ -94,9 +102,12 @@ with sync_playwright() as p:
     # 6. 4-digit capacitor warning
     text = fill_marking("1001")
     check("1001 capacitor → 1 нФ", "1 нФ" in text, text[:300])
+    warnings = smd_panel(page).get_by_role("status", name="Предупреждения")
+    warnings_text = warnings.inner_text() if warnings.count() else ""
     check(
-        "1001 → date-code warning",
-        re.search(r"дат|парти", text, re.IGNORECASE) is not None,
+        "1001 → date-code warning in warnings block",
+        re.search(r"дат|парти", warnings_text, re.IGNORECASE) is not None,
+        warnings_text,
     )
 
     # 7. Errors: 2-digit, fuse marking, empty
@@ -141,15 +152,23 @@ with sync_playwright() as p:
     check("0 → lookup alert", alerts(page).count() > 0)
     check("no NaN after invalid lookup", "NaN" not in panel_text(page))
 
-    # 9. Restore valid lookup before share-link checks; tab persists input
-    lookup.fill("10k")
+    lookup.fill("4к7")
     page.wait_for_timeout(350)
-    fill_marking("01C")
+    check("Cyrillic 4к7 → lookup alert (not silently 47 Ω)", alerts(page).count() > 0)
+
+    # 9. Non-default values persist after reload
+    lookup.fill("4k7")
+    fill_marking("331")
+    page.wait_for_timeout(350)
     page.reload()
     page.wait_for_timeout(1500)
     check(
         "marking persists after reload",
-        page.get_by_label("Маркировка", exact=True).input_value() == "01C",
+        page.get_by_label("Маркировка", exact=True).input_value() == "331",
+    )
+    check(
+        "lookup persists after reload",
+        page.get_by_label("Сопротивление", exact=True).input_value() == "4k7",
     )
 
     # 10. Mobile 375 px: no horizontal scroll
@@ -173,6 +192,7 @@ with sync_playwright() as p:
     page.set_viewport_size({"width": 1440, "height": 900})
     page.goto(f"{BASE}/tools?tab=calc")
     page.wait_for_timeout(1500)
+    fill_marking("01C")
     check("light: result rendered", "10 кОм" in panel_text(page))
     page.evaluate("() => document.documentElement.classList.add('dark')")
     check(
@@ -182,7 +202,12 @@ with sync_playwright() as p:
     check("dark: result still rendered", "10 кОм" in panel_text(page))
     page.evaluate("() => document.documentElement.classList.remove('dark')")
 
-    # 12. Console stays clean
+    # 12. Offline contract and clean console
+    check(
+        "no external network requests",
+        len(external_requests) == 0,
+        " | ".join(external_requests[:5]),
+    )
     relevant = [text for text in errors if "favicon" not in text]
     check("no console errors", len(relevant) == 0, " | ".join(relevant))
 

@@ -55,4 +55,4 @@ Phase 2: PROBE-02-smd-decoder.
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Production Ready | 4/4 | Complete | 2026-12-06 |
-| 2. SMD passive decoder | 1/1 | Implemented, PR pending | 2026-12-15 |
+| 2. SMD passive decoder | 1/1 | PR #31 open, review fixes | 2026-12-15 |

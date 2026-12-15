@@ -10,7 +10,7 @@
 - `components/tabs/smd-tab.tsx` — компонент `SmdMarking` (без ToolPanel-обёрток).
 - `components/tabs/calc-tab.tsx` — `ToolPanel 06 / SMD-маркировка` внутри
   вкладки «Калькуляторы»; отдельной вкладки нет.
-- `tests/unit/smd.test.mjs` — 34 теста (всего unit: 110).
+- `tests/unit/smd.test.mjs` — 41 тест (всего unit: 117).
 - `tests/ui/smd.py` — UI-сценарий; `tests/ui/run_all.py` обновлён.
 - `tests/ui/a11y.py` — локальный fallback `axe-core`, добавлен в `public pages`
   через `/tools?tab=calc`; исправлен контраст error-баннеров в library/maps.

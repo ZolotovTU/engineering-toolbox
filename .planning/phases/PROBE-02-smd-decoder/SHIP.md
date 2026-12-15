@@ -1,11 +1,14 @@
 # SHIP — PROBE-02: SMD passive decoder
 
-- Ветка/PR: не создавались (локальная работа в `main`).
-- Коммит: см. `git log -- .planning/phases/PROBE-02-smd-decoder`.
-- Чек-лист перед PR:
+- Ветка/PR: `feat/smd-decoder`, PR #31. Коммиты изначально сделаны в
+  локальный `main` и не пушились в `origin/main`; затем вынесены в ветку —
+  PR-гейт и branch protection пройдены штатно.
+- Коммиты: `d4f3827` (docs/исследование), `a755485` (SMD-декодер), далее —
+  правки по AI-ревью.
+- Чек-лист:
   - [x] `npm run check`
   - [x] `python -X utf8 tests/ui/smd.py`
-  - [x] `python -X utf8 tests/ui/a11y.py`
-  - [ ] AI review (CI `review.yml`) — после PR
-  - [ ] Security-проверка (сканеры CI) — после PR
-- После мержа: строка в README уже добавлена (фича реализована).
+  - [x] `python -X utf8 tests/ui/a11y.py` (fail-closed без axe, axe-core в devDependencies)
+  - [x] AI review (CI `review.yml`) — замечания разобраны, повторный прогон после push
+  - [ ] Security-проверка (сканеры CI) — после push
+- После мержа: обновить статус PROBE-02 в ROADMAP/STATE.

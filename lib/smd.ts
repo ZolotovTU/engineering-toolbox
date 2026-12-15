@@ -192,7 +192,13 @@ function directRkm(raw: string): SmdCandidate | null {
 
   const value = numeric * RKM_FACTORS[letter]
   if (!Number.isFinite(value) || value <= 0) return null
-  return makeResistorCandidate("rkm", "R/K/M-нотация", value)
+  const shortLeadingR = before === "" && after.length === 1
+  return makeResistorCandidate("rkm", "R/K/M-нотация", value, {
+    confidence: shortLeadingR ? "low" : "high",
+    note: shortLeadingR
+      ? "Короткий код вида R4 может совпадать с маркировкой SOT-23 (например, SI3404) — проверьте корпус и datasheet."
+      : undefined,
+  })
 }
 
 function digitCandidate(
@@ -248,10 +254,24 @@ export function decodeResistorMarking(input: string): SmdDecodeResult {
   const warnings: string[] = []
 
   const eia = directEia96(raw)
-  if (eia) candidates.push(eia)
+  if (eia) {
+    candidates.push(eia)
+    if (raw === "01B") {
+      warnings.push(
+        "Код 01B также встречается как маркировка SOT-23 (например, LP2301BLT1G) — проверьте корпус и datasheet."
+      )
+    }
+  }
 
   const rkm = directRkm(raw)
-  if (rkm) candidates.push(rkm)
+  if (rkm) {
+    candidates.push(rkm)
+    if (/^R\d$/.test(raw)) {
+      warnings.push(
+        "Короткая запись R4 может совпадать с маркировкой SOT-23 (например, SI3404) — проверьте корпус и datasheet."
+      )
+    }
+  }
 
   const d3 = digitCandidate(raw, 3)
   if (d3) candidates.push(d3)
@@ -260,7 +280,7 @@ export function decodeResistorMarking(input: string): SmdDecodeResult {
   if (d4) candidates.push(d4)
 
   const hasGlyphs = /[IEOSLBG]/.test(raw)
-  const shouldTryRotated = !eia && (hasGlyphs || d4 !== null)
+  const shouldTryRotated = hasGlyphs || d4 !== null
 
   if (shouldTryRotated) {
     const digits = rotatedDigits(raw)
@@ -278,6 +298,10 @@ export function decodeResistorMarking(input: string): SmdDecodeResult {
         } else if (/^\d{4}$/.test(raw)) {
           warnings.push(
             "Четырёхзначный код может читаться неоднозначно при повороте на 180°."
+          )
+        } else {
+          warnings.push(
+            "Маркировка также читается как повёрнутая на 180° — проверьте ориентацию детали."
           )
         }
         candidates.push(...rotated)
@@ -369,9 +393,31 @@ export function decodeCapacitorMarking(input: string): SmdDecodeResult {
  * Parses a resistance value: "10000", "4.7k", "4k7", "4R7", "R47", "1M5".
  * Returns null for invalid, zero or negative input.
  */
+function normalizeDecimalCommas(input: string): string | null {
+  if (!input.includes(",")) return input
+  // "1,000.5": commas are thousands separators before a dot decimal.
+  if (input.includes(".")) {
+    return /^\d{1,3}(,\d{3})+(\.\d+)?[A-Za-zµ]*$/.test(input)
+      ? input.replace(/,/g, "")
+      : null
+  }
+  // "10,000" / "1,000,000": grouped thousands.
+  if (/^\d{1,3}(,\d{3})+[A-Za-zµ]*$/.test(input)) {
+    return input.replace(/,/g, "")
+  }
+  // "4,7k": a single comma that is not followed by exactly three digits is a decimal comma.
+  if (/^\d+,\d+[A-Za-zµ]*$/.test(input) && !/,\d{3}[A-Za-zµ]*$/.test(input)) {
+    return input.replace(",", ".")
+  }
+  return null
+}
+
 export function parseResistanceInput(text: string): number | null {
-  const raw = text.trim().replace(/,/g, ".")
-  if (raw === "") return null
+  const trimmed = text.trim()
+  if (trimmed === "") return null
+  const normalized = normalizeDecimalCommas(trimmed)
+  if (normalized === null) return null
+  const raw = normalized
   const upper = raw.toUpperCase()
   let prepared = raw
   const rNotation = /^(\d*)R(\d*)$/.exec(upper)

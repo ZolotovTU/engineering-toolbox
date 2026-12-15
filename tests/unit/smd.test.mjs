@@ -91,6 +91,14 @@ describe("resistor EIA-96", () => {
     fail(decodeResistorMarking("00A"))
     fail(decodeResistorMarking("97A"))
   })
+
+  it("warns when an EIA-96 code can collide with a SOT-23 marking (01B)", () => {
+    const result = ok(decodeResistorMarking("01B"))
+    const eia = one(result, (c) => c.scheme === "eia96")
+    assert.equal(eia.value, 1000)
+    assert.equal(eia.confidence, "high")
+    assert.ok(result.warnings.some((w) => /SOT-23/.test(w)))
+  })
 })
 
 describe("resistor 3/4-digit codes", () => {
@@ -164,8 +172,19 @@ describe("resistor R/K/M notation", () => {
   it("R47 = 0.47 Ω and 47R = 47 Ω", () => {
     const leading = one(ok(decodeResistorMarking("R47")))
     assert.equal(leading.value, 0.47)
+    assert.equal(leading.confidence, "high")
     const trailing = one(ok(decodeResistorMarking("47R")))
     assert.equal(trailing.value, 47)
+  })
+
+  it("R4 is low confidence with a SOT-23 warning", () => {
+    const result = ok(decodeResistorMarking("R4"))
+    const candidate = one(result)
+    assert.equal(candidate.scheme, "rkm")
+    assert.equal(candidate.value, 0.4)
+    assert.equal(candidate.confidence, "low")
+    assert.match(candidate.note ?? "", /SOT-23/)
+    assert.ok(result.warnings.some((w) => /SOT-23/.test(w)))
   })
 })
 
@@ -185,6 +204,22 @@ describe("resistor rotated glyphs", () => {
     assert.equal(rotated.value, 33)
     assert.equal(rotated.confidence, "low")
   })
+
+  it("13E keeps the EIA-96 meaning and adds the rotated 330 Ω candidate", () => {
+    const result = ok(decodeResistorMarking("13E"))
+    const direct = one(result, (c) => c.scheme === "eia96")
+    assert.equal(direct.value, 1_330_000)
+    const rotated = one(result, (c) => c.scheme === "rotated")
+    assert.equal(rotated.value, 330)
+    assert.equal(rotated.confidence, "low")
+    assert.ok(result.warnings.some((w) => /повёрнут/i.test(w)))
+  })
+
+  it("maps rotated 6 and 9 glyphs", () => {
+    const rotated = one(ok(decodeResistorMarking("I69")), (c) => c.scheme === "rotated")
+    // I69 rotated 180° reads 691 = 69 × 10^1 Ω.
+    assert.equal(rotated.value, 690)
+  })
 })
 
 describe("resistor errors", () => {
@@ -202,6 +237,12 @@ describe("resistor errors", () => {
     fail(decodeResistorMarking("XX"))
     fail(decodeResistorMarking("12345"))
     fail(decodeResistorMarking("01CC"))
+  })
+
+  it("rejects non-latin letters and inputs longer than 8 characters", () => {
+    fail(decodeResistorMarking("01С"), /латинские/)
+    fail(decodeResistorMarking("01-C"), /латинские/)
+    fail(decodeResistorMarking("123456789"), /слишком/)
   })
 })
 
@@ -231,6 +272,13 @@ describe("capacitor codes", () => {
     assert.ok(result.warnings.some((w) => /дат|парт/i.test(w)))
   })
 
+  it("accepts boundary capacitor codes 100 and 999", () => {
+    const low = one(ok(decodeCapacitorMarking("100")))
+    assert.ok(Math.abs(low.value - 10e-12) < 1e-18)
+    const high = one(ok(decodeCapacitorMarking("999")))
+    assert.equal(high.confidence, "high")
+  })
+
   it("rejects non-capacitor and malformed codes", () => {
     fail(decodeCapacitorMarking("30"))
     fail(decodeCapacitorMarking("104H"))
@@ -254,9 +302,20 @@ describe("parseResistanceInput", () => {
 
   it("rejects invalid and non-positive values", () => {
     assert.equal(parseResistanceInput(""), null)
+    assert.equal(parseResistanceInput("   "), null)
     assert.equal(parseResistanceInput("abc"), null)
     assert.equal(parseResistanceInput("0"), null)
     assert.equal(parseResistanceInput("-5"), null)
+    assert.equal(parseResistanceInput("1,00,0"), null)
+    assert.equal(parseResistanceInput("Infinity"), null)
+  })
+
+  it("handles grouped thousands and decimal commas without silent mangling", () => {
+    assert.equal(parseResistanceInput("10,000"), 10_000)
+    assert.equal(parseResistanceInput("1,000,000"), 1_000_000)
+    assert.equal(parseResistanceInput("4,7k"), 4700)
+    assert.equal(parseResistanceInput("1,000.5"), 1000.5)
+    assert.equal(parseResistanceInput("1e3"), 1000)
   })
 })
 

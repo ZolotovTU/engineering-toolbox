@@ -100,7 +100,7 @@ git worktree add -b feat/opamp-ui   ../.worktrees/opamp-ui   <BASE>
 
 ### Гейт
 
-- `npm run check` — lint, typecheck, 76 unit, build.
+- `npm run check` — lint, typecheck, 117 unit, build.
 - `npm run test:unit:coverage` — 95.56 % строк / 86.04 % ветвей.
 - `python -m pytest backend -q` — 200 passed.
 - локально: `python -X utf8 tests/ui/opamp.py` — 44/44: 6 схем, ошибка

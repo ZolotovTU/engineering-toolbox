@@ -16,13 +16,13 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-06)
 
 **Core value:** Офлайн-инструменты работают без сервера; облачная библиотека и AI добавляют ценность поверх.
-**Current focus:** Phase 2 — SMD passive decoder (implemented locally, PR pending)
+**Current focus:** Phase 2 — SMD passive decoder (PR #31 open, AI review fixes)
 
 ## Current Position
 
 Phase: 2 of 2 (SMD passive decoder)
 Plan: 1 of 1 in current phase
-Status: Implemented locally — `npm run check`, `tests/ui/smd.py`, a11y green; PR и AI-ревью впереди
+Status: PR #31 open — CI green; AI-ревью REQUEST_CHANGES, правки внесены локально
 Last activity: 2026-12-15 — `lib/smd.ts`, панель в «Калькуляторах», 110 unit, UI-тест, a11y 0 нарушений
 
 Progress: [█████████░] 90%

@@ -20,7 +20,7 @@ function normalizeMarking(raw: string): string {
 }
 
 function normalizeLookup(raw: string): string {
-  return raw.replace(/[^0-9.,kKmMrR]/g, "").slice(0, 12)
+  return raw.slice(0, 24)
 }
 
 function kindLabel(kind: SmdCandidate["kind"]): string {
@@ -194,7 +194,11 @@ export function SmdMarking() {
         )}
 
         {warnings.length > 0 && (
-          <div className="flex flex-col gap-1 rounded-md border bg-muted/40 px-3 py-2 font-sans text-[0.7rem] text-muted-foreground">
+          <div
+            role="status"
+            aria-label="Предупреждения"
+            className="flex flex-col gap-1 rounded-md border bg-muted/40 px-3 py-2 font-sans text-[0.7rem] text-foreground"
+          >
             {warnings.map((warning) => (
               <p key={warning}>{warning}</p>
             ))}

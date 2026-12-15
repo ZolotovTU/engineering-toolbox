@@ -34,11 +34,16 @@ def run_axe(page, label) -> int:
     try:
         page.add_script_tag(url=AXE_URL)
     except Exception:  # noqa: BLE001 - CDN may be unavailable offline
+        pass
+    if page.evaluate("() => typeof axe === 'undefined'"):
         try:
             page.add_script_tag(path=str(LOCAL_AXE))
         except Exception as error:  # noqa: BLE001
-            print(f"{label}: axe not loaded: {type(error).__name__}")
-            return 0
+            raise RuntimeError(
+                f"{label}: axe not loaded ({type(error).__name__}); a11y gate cannot pass blind"
+            ) from error
+    if page.evaluate("() => typeof axe === 'undefined'"):
+        raise RuntimeError(f"{label}: axe not loaded; a11y gate cannot pass blind")
     result = page.evaluate(
         """async () => {
             const r = await axe.run(document, {

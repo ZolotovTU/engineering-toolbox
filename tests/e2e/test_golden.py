@@ -38,6 +38,28 @@ def test_tools_crc_and_share_link(page, context):
     restored.close()
 
 
+def test_tools_smd_decoder(page):
+    page.goto(f"{BASE_URL}/tools?tab=calc")
+
+    expect(page.get_by_role("tab", name="Калькуляторы")).to_have_attribute(
+        "aria-selected", "true"
+    )
+    panel = page.locator("section").filter(
+        has=page.get_by_role("heading", name="SMD-маркировка", exact=True)
+    )
+    marking = page.get_by_label("Маркировка", exact=True)
+    results = panel.get_by_role("list", name="Варианты расшифровки")
+    marking.fill("01C")
+    expect(results).to_contain_text("10 кОм")
+    expect(results).to_contain_text("±1 %")
+
+    marking.fill("104H")
+    expect(panel.get_by_role("alert")).to_contain_text("datasheet")
+
+    page.get_by_label("Сопротивление", exact=True).fill("10k")
+    expect(panel.get_by_text("103", exact=True)).to_be_visible()
+
+
 def test_feedback_validation_success_and_error(page, context):
     page.route(
         "https://api.web3forms.com/submit",

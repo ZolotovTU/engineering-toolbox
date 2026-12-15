@@ -28,7 +28,8 @@ python scripts/smoke_api.py                 # сквозной сценарий 
 ```
 
 Актуальные счётчики на 2026-12-15: **200** backend-тестов собрано (11
-integration deselected), **76** frontend unit-тестов. Порог покрытия backend —
+integration deselected), **117** frontend unit-тестов (включая SMD-декодер).
+Порог покрытия backend —
 не ниже 80 % (`--cov-fail-under=80`). RLS-тесты проверяют, что пользователь B
 не видит и не может менять private-карту A, не может вставлять регистры в чужой
 черновик, а обычный пользователь не может писать в `catalog_items`.
