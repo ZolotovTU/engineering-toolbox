@@ -1,0 +1,138 @@
+
+> probe@0.0.1 test:unit
+> node --import ./tests/unit/register.mjs --test
+
+✔ solveOhm rejects wrong field counts and negative values (6.7711ms)
+✔ solveOhm rejects degenerate zero combinations (1.6314ms)
+✔ divider rejects non-positive and impossible values (4.8201ms)
+✔ LED rejects Vf >= Vin and zero current (3.703ms)
+✔ RC helpers reject zero and negative inputs (1.6231ms)
+✔ nearestE24 keeps invalid values unchanged (2.4978ms)
+✔ resistor bands reject invalid counts and colors (2.6117ms)
+OK   Ohm 5V/250R → I=20mA
+OK   Ohm 5V/250R → P=100mW
+OK   Ohm I,P → U=5V
+OK   Ohm I,P → R=250R
+OK   Ohm three fields rejected
+OK   Divider 5V/10k/10k → 2.5V
+OK   LED 5V/2V/20mA → R=150
+OK   LED E24 → 150
+OK   LED P=60mW
+OK   RC 1k/100nF → 1.59kHz
+OK   4-band YV R gold → 4.7k
+OK   4-band tolerance 5%
+OK   5-band 100×100 = 10k ±1%
+OK   E24 nearest 148 → 150
+OK   E24 nearest 4700 → 4700
+OK   E24 nearest 900 → 910
+✔ tests\unit\calc.test.mjs (1601.0537ms)
+✔ reference vectors for 123456789 (53.9215ms)
+✔ empty input keeps checksum identities (3.0325ms)
+✔ modbus frame CRC matches the known LE bytes (2.4926ms)
+✔ self-test covers every algorithm (57.8696ms)
+✔ parseDirtyHex accepts separators, 0x and odd nibbles (4.8226ms)
+✔ parseDirtyHex ignores non-hex tokens (3.5372ms)
+✔ parseDirtyHex returns empty bytes for empty input (0.5605ms)
+✔ bytesToHex formats uppercase pairs (0.4337ms)
+✔ parses a valid read request (9.2435ms)
+✔ reports a bad CRC without throwing (0.7363ms)
+✔ rejects frames shorter than four bytes (1.4583ms)
+✔ parses an exception reply (2.1621ms)
+✔ parses an unknown function without crashing (2.203ms)
+✔ encodes the reference write frame (16.4765ms)
+✔ encodes the reference read frame (1.4298ms)
+✔ parses a register response (4.9818ms)
+✔ parses a bit response and rejects a bad byte count (3.59ms)
+✔ parses write echoes for functions 5 and 6 (3.2814ms)
+✔ validateRequest accepts the inclusive boundaries (1.2967ms)
+✔ validateRequest rejects out-of-range values (0.9366ms)
+✔ invalid input returns no frame (1.6991ms)
+▶ inverting
+  ✔ V1: K = −Rf/Rin, β = Rin/(Rin+Rf), noiseGain = 1/β (4.1471ms)
+  ✔ V2: gbw given → bandwidth = gbw/noiseGain ≈ 90.91 kHz (0.7122ms)
+  ✔ V3: aOpen given → loopGain = A·β, realGain = K·T/(1+T) (0.5039ms)
+✔ inverting (9.1296ms)
+▶ non-inverting
+  ✔ V4: K = 1 + Rf/Rg, β = Rg/(Rg+Rf), noiseGain = K (0.612ms)
+  ✔ second vector: Rf = Rg → K = 2, β = 0.5, noiseGain = 2 (0.429ms)
+✔ non-inverting (1.4568ms)
+▶ buffer
+  ✔ V5: unity gain without any inputs (0.6013ms)
+  ✔ second vector: gbw given → bandwidth = gbw (noiseGain = 1) (0.3135ms)
+✔ buffer (1.3533ms)
+▶ difference
+  ✔ V6: K = Rf/Rin for Vout = K·(V2 − V1) (0.568ms)
+  ✔ V7: tolerance given → cmrrDb = 20·log10(1/(4·tolerance)) (0.4566ms)
+  ✔ large tolerance gives a negative CMRR and a warning (0.5188ms)
+✔ difference (1.995ms)
+▶ integrator
+  ✔ V8: ideal case → cornerFrequency = 1/(2π·Rin·C), no gain (0.6256ms)
+  ✔ second vector: rF given → cornerFrequency = 1/(2π·Rf·C) (0.7645ms)
+✔ integrator (1.9849ms)
+▶ schmitt
+  ✔ V9: thresholds from vRef/vOH/vOL, β = R1/(R1+R2) (0.7476ms)
+  ✔ second vector: vRef ≠ 0, vOL = 0 (0.3338ms)
+✔ schmitt (1.4674ms)
+▶ invalid input and boundaries
+  ✔ V10: rIn = 0 → ok:false, error names the field (1.7932ms)
+  ✔ V11: rF = NaN → ok:false with a readable message, no NaN (0.7422ms)
+  ✔ V12: schmitt with vOH ≤ vOL → ok:false (0.5398ms)
+  ✔ V13: difference tolerance outside (0, 1) → ok:false (0.3843ms)
+  ✔ unknown circuit is rejected (0.1994ms)
+  ✔ missing required fields are rejected (0.7295ms)
+  ✔ overflow to Infinity is rejected (1.412ms)
+  ✔ non-finite voltages are rejected (1.7907ms)
+  ✔ vRef defaults to zero (1.7286ms)
+  ✔ zero resistances and capacitance → ok:false (1.1812ms)
+  ✔ gbw must be > 0 when given (zero, negative, NaN, Infinity) (0.8952ms)
+  ✔ negative resistances, capacitance and aOpen → ok:false (2.8612ms)
+  ✔ NaN and Infinity in the remaining fields → ok:false (5.7548ms)
+  ✔ missing gbw and aOpen → those quantities are not computed (1.6998ms)
+  ✔ V14: huge rIn stays finite (no Infinity in the result) (0.7351ms)
+✔ invalid input and boundaries (25.9884ms)
+✔ wire types 6 and 7 are rejected (18.4229ms)
+✔ truncated length-delimited field reports an error (3.9887ms)
+✔ truncated fixed32 and fixed64 report errors (1.9758ms)
+✔ invalid UTF-8 falls back to bytes without crashing (4.9898ms)
+✔ nested groups are parsed (2.5065ms)
+✔ flattenFields walks nested groups (1.449ms)
+✔ empty input is an error (0.2475ms)
+OK   V1 no error
+OK   V1 field 1 = 150
+OK   V2 nested field 3.1 = 150
+OK   V3 no error
+OK   V3 field1 varint 300
+OK   V3 field2 UTF-8 hello
+OK   V3 field4 float32 1.5
+OK   V3 field6 sint32 -2
+OK   V3 field7 float64 1.5
+OK   V4 no error
+OK   V4 uint64 = 18446744073709551615
+OK   V4 int32 = -1
+OK   truncated varint reports offset
+OK   truncated varint keeps field list
+OK   wire type 6 rejected
+OK   group closed
+OK   group has child 150
+OK   unclosed group reports error
+OK   empty input error
+OK   flatten keeps top-level count
+✔ tests\unit\protobuf.test.mjs (1746.6039ms)
+✔ parseSI handles plain, prefixed and R-notation values (13.1144ms)
+✔ parseSI rejects invalid input (1.6661ms)
+✔ formatSI picks a prefix and trims zeros (3.0828ms)
+✔ formatSIUnit uses Russian prefixes and a space (1.0438ms)
+✔ unitFactor returns the selected factor or one (1.2227ms)
+✔ readValue multiplies by the selected unit (1.5238ms)
+✔ readValue keeps legacy SI suffixes (0.7655ms)
+✔ readValue treats empty as empty and letters as invalid (0.2103ms)
+✔ sanitizeDecimal keeps one separator (0.3176ms)
+✔ sanitizeInteger keeps digits only (0.1577ms)
+ℹ tests 76
+ℹ suites 7
+ℹ pass 76
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2225.2289
