@@ -160,3 +160,11 @@
     will-change: auto;
   }
 }
+
+/* Without JavaScript the Motion initial state must not hide sections. */
+@media (scripting: none) {
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

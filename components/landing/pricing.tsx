@@ -3,11 +3,11 @@ import { Check, Minus } from "lucide-react"
 import { Reveal } from "@/components/landing/reveal"
 
 const INCLUDED = [
-  "Четыре модуля офлайн: Protobuf, CRC, Modbus RTU, калькуляторы",
+  "Пять модулей офлайн: Protobuf, CRC, Modbus RTU, калькуляторы, ОУ",
   "AI-проверка схем: 3 проверки в день, PNG/JPG/WebP до 3 МБ",
   "Ограничение изображения: ≤4096 px по стороне и ≤12 Мп",
   "Дневной бюджет 25 000 токенов на пользователя",
-  "Светлая и тёмная темы, мобильный layout, PWA-оболочка",
+  "Светлая и тёмная темы (следуют системной), мобильный layout, PWA-оболочка",
 ]
 
 const NOT_INCLUDED = [

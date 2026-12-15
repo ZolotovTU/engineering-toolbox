@@ -120,7 +120,7 @@ const FEATURES: Feature[] = [
     icon: Calculator,
     index: "04 / calc",
     title: "Электронные калькуляторы",
-    description: "Ом, делитель, светодиод + E24, RC и цветовая маркировка.",
+    description: "Ом, делитель, светодиод + E24, RC, цветовая маркировка, SMD-коды и схемы ОУ.",
     span: "",
     preview: (
       <div className="flex items-center justify-between gap-2 rounded-lg border bg-muted/30 px-3 py-2 font-mono text-[0.6rem]">
@@ -162,7 +162,7 @@ export function LandingFeatures() {
               02 / Инструменты
             </div>
             <h2 className="mt-3 font-mono text-2xl font-medium tracking-[-0.03em] sm:text-3xl">
-              Четыре инструмента и проверка схем
+              Пять инструментов и проверка схем
             </h2>
             <p className="mt-3 text-balance text-muted-foreground">
               Офлайн-расчёты остаются в браузере, а AI-проверка электрических
@@ -170,7 +170,7 @@ export function LandingFeatures() {
             </p>
           </div>
           <div className="font-mono text-[0.65rem] text-muted-foreground">
-            4 модуля офлайн · проверка схем по входу
+            5 модулей офлайн · проверка схем по входу
           </div>
         </div>
 

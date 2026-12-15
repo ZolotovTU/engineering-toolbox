@@ -98,7 +98,7 @@ export function LandingHero() {
           </Link>
           <Link
             href="/schematic"
-            className="rounded-full px-2 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className="inline-flex items-center rounded-full px-2 py-1 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             Проверка схем
           </Link>
@@ -120,7 +120,7 @@ export function LandingHero() {
         <div className="hero-copy text-center lg:text-left">
           <div className="inline-flex items-center gap-2 rounded-full border bg-card/60 px-3 py-1 font-mono text-[0.65rem] tracking-[0.18em] text-muted-foreground uppercase">
             <span className="size-1.5 rounded-full bg-success" />
-            Protobuf · CRC · Modbus RTU · Калькуляторы · Проверка схем
+            Protobuf · CRC · Modbus RTU · Калькуляторы · ОУ · Проверка схем
           </div>
 
           <h1 className="hero-title mt-6 max-w-xl font-mono text-4xl font-medium tracking-[-0.04em] text-balance sm:text-5xl lg:text-6xl">
