@@ -9,7 +9,8 @@
 - Frontend: Next.js 16 на Vercel.
 - API: FastAPI как Vercel Python-функция, `/api/*` → `api/index.py`.
 - Данные: Supabase Cloud (Auth, Postgres/RLS, pgvector).
-- AI: polza.ai (OpenAI-совместимый провайдер), fallback-модель.
+- AI: polza.ai (OpenAI-совместимый провайдер), primary + fallback; актуальная
+  функция — AI-проверка схем `/schematic` (`POST /schematic-check`).
 
 **Важно:** адреса вида `engineering-toolbox-<hash>-ztu-team.vercel.app` —
 immutable deployment URL; после передеплоя они отдают `DEPLOYMENT_NOT_FOUND`.
@@ -23,6 +24,8 @@ immutable deployment URL; после передеплоя они отдают `D
 | `GET /api/readyz` | readiness: `/auth/v1/settings` валидирует publishable-ключ, `/rest/v1/` проверяет PostgREST; таймаут 2 с, кэш 10 с | `200 {"status":"ok","checks":{"supabase":"ok","postgrest":"ok"}}` |
 | `GET /api/ai/health` | диагностика AI (нужен токен) | `200` |
 | `GET /api/me` без токена | auth guard | `401 unauthorized` |
+| `POST /api/schematic-check` | AI-проверка схемы (нужен токен), лимиты 3/день и 25k токенов | `200` / `422` / `429` / `503` |
+| `GET /api/schematic/quota` | остаток квоты и токенов на сегодня | `200` |
 
 - `401` PostgREST на publishable-ключ означает доступность сервиса; неверный
   ключ ловит Auth.
@@ -32,6 +35,8 @@ immutable deployment URL; после передеплоя они отдают `D
   падение видно в GitHub Actions и уведомлениях watchеров репозитория.
   UptimeRobot — опционально.
 - Smoke: `python scripts/smoke_prod.py --production` — 21 проверка.
+- Миграции: `0001`–`0005` (`0005_schematic_checks.sql` — журнал проверок схем,
+  только метаданные; применена в Supabase 2026-12-16).
 
 `/docs` и `/openapi.json` отключены при `VERCEL_ENV=production`.
 
@@ -64,7 +69,13 @@ Python-функцию `api/index.py`, поэтому в runner ставится 
      `NEXT_PUBLIC_API_URL=/api` (если не задать, production-сборка сама
      использует `/api`; локально в `.env.local` — `http://127.0.0.1:8000`);
    - API-функция: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`,
-     `POLZA_API_KEY`, `LLM_MODEL`, `LLM_FALLBACK_MODEL`, `LLM_MAX_TOKENS`,
+     `POLZA_API_KEY`, `SCHEMATIC_MODEL`, `SCHEMATIC_FALLBACK_MODEL`,
+     `SCHEMATIC_REASONING_EFFORT`, `SCHEMATIC_MAX_TOKENS`,
+     `SCHEMATIC_DAILY_CHECKS`, `SCHEMATIC_DAILY_TOKENS`,
+     `SCHEMATIC_GLOBAL_DAILY_TOKENS`, `SCHEMATIC_GLOBAL_DAILY_COST_RUB`,
+     `SCHEMATIC_TIMEOUT_SECONDS`, `SCHEMATIC_MAX_IMAGE_BYTES`,
+     `SCHEMATIC_MAX_SIDE`, `SCHEMATIC_MAX_PIXELS`; legacy:
+     `LLM_MODEL`, `LLM_FALLBACK_MODEL`, `LLM_MAX_TOKENS`,
      `AI_TOTAL_TIMEOUT_SECONDS`, `AI_MAX_ATTEMPTS`, `EMBEDDING_MODEL`,
      `EMBEDDING_DIMENSIONS`, `RAG_TOP_K`.
 3. API — одна Python-функция `api/index.py`: `vercel.json` переписывает

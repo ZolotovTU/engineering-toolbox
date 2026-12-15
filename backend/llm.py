@@ -178,6 +178,9 @@ class PolzaLlmClient:
                     "json_schema": {"name": name, "strict": True, "schema": schema},
                 },
             }
+            effort = self._settings.schematic_reasoning_effort.strip()
+            if effort:
+                body["reasoning_effort"] = effort
             try:
                 response = self._http.post(
                     "/chat/completions",

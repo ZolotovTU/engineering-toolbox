@@ -40,26 +40,32 @@
 
 | Модель | input ₽/1M | output ₽/1M | Контекст | Structured | Reasoning | Роль |
 |---|---|---|---|---|---|---|
-| `mistralai/mistral-small-3.2-24b-instruct` | 7.27 | 19.39 | 128k | да | нет | **primary после live-пробы**: ~11 с, валидный JSON, дёшево |
-| `qwen/qwen3-vl-30b-a3b-instruct` | 18.18 | 72.72 | 262k | да | нет | **fallback**: подробнее, но 23–44 с; склонна к галлюцинациям |
+| `deepseek/deepseek-v4.1-flash-1214` | 9.70 | 12.12 | 1M | да | да | **primary после live-пробы**: с `reasoning_effort=none` 5.3 с, 2211 токенов, валидный JSON, 0.023 ₽; лучший баланс качества/цены |
+| `qwen/qwen4-35b-a3b` | 2.91 | 17.45 | 1M | да | да | **fallback**: с `reasoning_effort=none` ~10 с, валидный JSON, 0.018–0.032 ₽, дешевле всех |
+| `google/gemma-4-26b-a4b-it` | 3.88 | 14.18 | 262k | да | да | с `effort=none` ~13 с, валидный JSON, ~0.038 ₽ |
+| `mistralai/mistral-small-3.2-24b-instruct` | 7.27 | 19.39 | 128k | да | нет | ~11 с, валидный JSON, но вывод общий (`unreadable`) |
+| `qwen/qwen3-vl-30b-a3b-instruct` | 18.18 | 72.72 | 262k | да | нет | подробнее, но 23–44 с; склонна к галлюцинациям |
+| `z-ai/glm-5.3-flash` | 4.54 | 15.15 | 1M | да | да | с `effort=none` ~18 с, но JSON обрезан на 1000 токенов |
+| `qwen/qwen3.5-flash-02-23` | 7.88 | 31.51 | 1M | да | да | ~7 с, но ответ не прошёл схему |
 | `qwen/qwen3-vl-235b-a22b-instruct` | 24.24 | 106.65 | 262k | да | нет | медленная на пробе (>50 с), не брать |
-| `qwen/qwen4-35b-a3b` | 2.91 | 17.45 | 1M | да | да | reasoning съедает весь `max_tokens` → пустой `content` |
-| `z-ai/glm-5.3-flash` | 4.54 | 15.15 | 1M | да | да | то же: пустой `content` при малом лимите |
 | `anthropic/claude-haiku-5.5` | 12.12 | 60.60 | 1M | да | да | reasoning съел 1000 токенов, пустой `content` |
 | `openai/gpt-4o-mini` | 18.18 | 72.72 | 128k | да | нет | быстро (~10 с), но 26k входных токенов на схему — дорого |
 | `z-ai/glm-4.6v` | 36.36 | 109.08 | 128k | да | нет | >25 с на пробе |
 
-Live-пробы на реальной схеме (1064×844 PNG): Mistral Small 3.2 — 10.7 с,
-2054–2135 токенов, валидный JSON, ~0.04 ₽; Qwen3-VL-30B — 23–44 с,
-1218–2818 токенов, 0.04–0.14 ₽, но при `max_tokens` 900–1600 обрывался по
-лимиту; GPT-4o-mini — 10 с и валидный JSON, но 26k входных токенов
-(0.53 ₽); Qwen3-VL-235B и GLM-4.6V не уложились в 25–50 с; reasoning-модели
-(qwen4-35b-a3b, glm-5.3-flash, claude-haiku-5.5) при малом `max_tokens`
-вернули пустой `content`. Итог: **primary**
-`mistralai/mistral-small-3.2-24b-instruct`, **fallback**
-`qwen/qwen3-vl-30b-a3b-instruct`; финальный выбор — по golden-set (10–15 схем):
-recall критичных ошибок → ложные срабатывания → `unreadable` →
-цена/латентность. Reasoning-модели в основной путь не ставим.
+Live-пробы на реальной схеме (1064×844 PNG): DeepSeek V4.1 Flash 1214 с
+`reasoning_effort=none` — 5.3 с, 2211 токенов, валидный JSON, 0.023 ₽; увидел
+C19/C20, VD10–VD12, J3/J5, осторожные формулировки и confidence. Qwen4-35B-A3B
+с `effort=none` — ~10 с, 1751–2338 токенов, валидный JSON, 0.018–0.032 ₽;
+Gemma-4-26B с `effort=none` — ~13 с, валидный JSON, ~0.038 ₽; Mistral Small
+3.2 — 10.7 с, валидный JSON, ~0.04 ₽, но вывод общий (`unreadable`);
+Qwen3-VL-30B — 23–44 с, 0.04–0.14 ₽, подробнее, но обрывался по `max_tokens`;
+GPT-4o-mini — 10 с, но 26k входных токенов (0.53 ₽); Qwen3-VL-235B и GLM-4.6V
+не уложились в 25–50 с; reasoning-модели без `reasoning_effort=none`
+(qwen4-35b-a3b, glm-5.3-flash, claude-haiku-5.5) вернули пустой `content`.
+Итог: **primary `deepseek/deepseek-v4.1-flash-1214`**, **fallback
+`qwen/qwen4-35b-a3b`**, обе с `reasoning_effort=none`; финальный выбор
+качества — по golden-set (10–15 схем): recall критичных ошибок → ложные
+срабатывания → `unreadable` → цена/латентность.
 
 Контроль токенов (обязательно к реализации):
 

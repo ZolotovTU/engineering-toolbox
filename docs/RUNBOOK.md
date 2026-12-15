@@ -43,9 +43,10 @@ Required GitHub Secrets:
 - `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`
 - `POLZA_API_KEY`
 
-Optional, only for the manual live library e2e (`scripts/run_live_e2e.py`):
+Optional, only for manual live e2e against the dedicated account:
 `E2E_USER_EMAIL`, `E2E_USER_PASSWORD`, `E2E_SERVICE_KEY`, `E2E_SUPABASE_URL`.
-PR CI does not use them.
+PR CI does not use them. The `/library` UI was removed on 2026-12-16; the
+current cloud feature is `/schematic` (AI schematic check).
 
 Required GitHub Variables:
 

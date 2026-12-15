@@ -149,6 +149,7 @@ def test_complete_vision_json_returns_parsed_dict_and_sends_image():
     body = http.calls[0][1]
     assert body["model"] == "vision-primary"
     assert body["max_tokens"] == 123
+    assert body["reasoning_effort"] == "none"
     content = body["messages"][1]["content"]
     assert content[1]["image_url"]["url"] == "data:image/png;base64,AAAA"
 

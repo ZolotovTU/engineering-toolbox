@@ -37,8 +37,9 @@ class Settings(BaseSettings):
     ai_rate_limit_per_hour: int = 20
 
     # Schematic check (vision): limits match docs/schematic-check/PLAN.md.
-    schematic_model: str = "mistralai/mistral-small-3.2-24b-instruct"
-    schematic_fallback_model: str = "qwen/qwen3-vl-30b-a3b-instruct"
+    schematic_model: str = "deepseek/deepseek-v4.1-flash-1214"
+    schematic_fallback_model: str = "qwen/qwen4-35b-a3b"
+    schematic_reasoning_effort: str = "none"
     schematic_max_tokens: int = 1000
     schematic_daily_checks: int = 3
     schematic_daily_tokens: int = 25_000
@@ -50,8 +51,8 @@ class Settings(BaseSettings):
     schematic_timeout_seconds: int = 50
     schematic_rate_limit_seconds: int = 20
     schematic_prompt_version: str = "schematic-v1"
-    schematic_price_input_per_m: float = 7.272
-    schematic_price_output_per_m: float = 19.391
+    schematic_price_input_per_m: float = 9.6956
+    schematic_price_output_per_m: float = 12.1195
 
     @property
     def api_url(self) -> str:

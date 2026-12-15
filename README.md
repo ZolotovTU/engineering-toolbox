@@ -134,8 +134,8 @@ npm run model:pcb:stl  # резервный путь из STL
 
 - Лимиты: 3 проверки в день, 25 000 токенов в день на пользователя,
   глобальный дневной бюджет токенов/стоимости; квота — `GET /schematic/quota`.
-- Модель по умолчанию: `mistralai/mistral-small-3.2-24b-instruct`
-  (primary) + `qwen/qwen3-vl-30b-a3b-instruct` (fallback); ключ провайдера
+- Модель по умолчанию: `deepseek/deepseek-v4.1-flash-1214` (primary,
+  `reasoning_effort=none`) + `qwen/qwen4-35b-a3b` (fallback); ключ провайдера
   хранится только на backend.
 - Настройки — в `backend/.env.example` (`SCHEMATIC_*`), план —
   [docs/schematic-check/PLAN.md](docs/schematic-check/PLAN.md).
