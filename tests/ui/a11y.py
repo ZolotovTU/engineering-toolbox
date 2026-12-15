@@ -31,13 +31,14 @@ def env(name: str) -> str:
 
 
 def run_axe(page, label) -> int:
-    try:
-        page.add_script_tag(url=AXE_URL)
-    except Exception:  # noqa: BLE001 - CDN may be unavailable offline
-        pass
-    if page.evaluate("() => typeof axe === 'undefined'"):
+    if LOCAL_AXE.exists():
         try:
             page.add_script_tag(path=str(LOCAL_AXE))
+        except Exception:  # noqa: BLE001 - fall through to CDN
+            pass
+    if page.evaluate("() => typeof axe === 'undefined'"):
+        try:
+            page.add_script_tag(url=AXE_URL)
         except Exception as error:  # noqa: BLE001
             raise RuntimeError(
                 f"{label}: axe not loaded ({type(error).__name__}); a11y gate cannot pass blind"

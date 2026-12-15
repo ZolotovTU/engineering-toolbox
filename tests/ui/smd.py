@@ -113,7 +113,8 @@ with sync_playwright() as p:
     # 7. Errors: 2-digit, fuse marking, empty
     text = fill_marking("30")
     check("30 → insufficient-data error", alerts(page).count() > 0)
-    check("30 → alert text", "Недостаточно данных" in alerts(page).first.inner_text())
+    alert_text = alerts(page).first.inner_text() if alerts(page).count() else ""
+    check("30 → alert text", "Недостаточно данных" in alert_text, alert_text)
 
     text = fill_marking("104H")
     alert_text = alerts(page).first.inner_text() if alerts(page).count() else ""
@@ -132,6 +133,14 @@ with sync_playwright() as p:
     text = fill_marking("")
     check("empty → alert", alerts(page).count() > 0)
     check("no NaN in the panel", "NaN" not in text)
+
+    fill_marking("01-C")
+    check("01-C → alert (no silent stripping)", alerts(page).count() > 0)
+    fill_marking("01С")
+    check("Cyrillic 01С → alert (no silent stripping)", alerts(page).count() > 0)
+    fill_marking("123456789")
+    too_long = alerts(page).first.inner_text() if alerts(page).count() else ""
+    check("9 chars → too-long alert", "слишком" in too_long, too_long)
 
     # 8. Reverse lookup
     lookup.fill("10k")

@@ -9,6 +9,6 @@
   - [x] `npm run check`
   - [x] `python -X utf8 tests/ui/smd.py`
   - [x] `python -X utf8 tests/ui/a11y.py` (fail-closed без axe, axe-core в devDependencies)
-  - [x] AI review (CI `review.yml`) — замечания разобраны, повторный прогон после push
-  - [ ] Security-проверка (сканеры CI) — после push
+  - [ ] AI review (CI `review.yml`) — второй заход REQUEST_CHANGES, правки внесены, нужен финальный push/прогон
+  - [x] Security-проверка (сканеры CI) — `security` pass на 305bc8a; повторить после финального push
 - После мержа: обновить статус PROBE-02 в ROADMAP/STATE.

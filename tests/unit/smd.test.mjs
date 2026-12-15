@@ -98,6 +98,9 @@ describe("resistor EIA-96", () => {
     assert.equal(eia.value, 1000)
     assert.equal(eia.confidence, "high")
     assert.ok(result.warnings.some((w) => /SOT-23/.test(w)))
+    const rotated = one(result, (c) => c.scheme === "rotated")
+    assert.equal(rotated.value, 81)
+    assert.equal(rotated.confidence, "low")
   })
 })
 
@@ -121,6 +124,11 @@ describe("resistor 3/4-digit codes", () => {
     const candidate = one(ok(decodeResistorMarking("104")))
     assert.equal(candidate.scheme, "digit3")
     assert.equal(candidate.value, 100_000)
+  })
+
+  it("331 has no rotated candidate (only glyph-bearing inputs rotate)", () => {
+    const result = ok(decodeResistorMarking("331"))
+    assert.equal(find(result, (c) => c.scheme === "rotated").length, 0)
   })
 
   it("1201 = 1.20 kΩ plus a low-confidence rotated 1.02 kΩ candidate", () => {
@@ -315,6 +323,10 @@ describe("parseResistanceInput", () => {
     assert.equal(parseResistanceInput("1,000,000"), 1_000_000)
     assert.equal(parseResistanceInput("4,7k"), 4700)
     assert.equal(parseResistanceInput("1,000.5"), 1000.5)
+    assert.equal(parseResistanceInput("1,500"), 1500)
+    assert.equal(parseResistanceInput("4,700"), 4700)
+    assert.equal(parseResistanceInput("1,5"), 1.5)
+    assert.equal(parseResistanceInput("1,500k"), 1_500_000)
     assert.equal(parseResistanceInput("1e3"), 1000)
   })
 })

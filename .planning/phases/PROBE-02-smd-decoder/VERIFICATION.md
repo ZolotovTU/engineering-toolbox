@@ -9,7 +9,7 @@ status: passed
 | Проверка | Результат |
 |---|---|
 | `npm run check` (lint, typecheck, unit, build) | green |
-| `npm run test:unit` | 117 passed, 0 failed |
+| `npm run test:unit` | 118 passed, 0 failed |
 | `python -X utf8 tests/ui/smd.py` (dev-сервер) | exit 0, все проверки OK |
 | `python -X utf8 tests/ui/a11y.py` | 0 violations (light/dark, публичные страницы) |
 | Контракт `docs/smd-marking/CONTRACT.md` | все векторы покрыты unit-тестами |
@@ -35,7 +35,7 @@ status: passed
 - UI-тест скоупится на секцию SMD, проверяет не-дефолтный persist, предупреждение
   о дате/партии в `role=status`, отсутствие внешних запросов.
 - SMD smoke добавлен в offline e2e (`tests/e2e/test_golden.py`).
-- Документы синхронизированы: 117 unit, статус PROBE-02.
+- Документы синхронизированы: 118 unit, статус PROBE-02.
 
 ## Осталось
 

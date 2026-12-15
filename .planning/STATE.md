@@ -5,8 +5,8 @@ progress:
   total_phases: 2
   completed_phases: 1
   total_plans: 5
-  completed_plans: 4
-  percent: 90
+  completed_plans: 5
+  percent: 100
 ---
 
 # Project State
@@ -22,10 +22,10 @@ See: .planning/PROJECT.md (updated 2026-12-06)
 
 Phase: 2 of 2 (SMD passive decoder)
 Plan: 1 of 1 in current phase
-Status: PR #31 open — CI green; AI-ревью REQUEST_CHANGES, правки внесены локально
-Last activity: 2026-12-15 — `lib/smd.ts`, панель в «Калькуляторах», 110 unit, UI-тест, a11y 0 нарушений
+Status: PR #31 open — CI green; правки по второму заходу AI-ревью внесены локально, нужен push
+Last activity: 2026-12-15 — `lib/smd.ts`, панель в «Калькуляторах», 118 unit, UI-тест, a11y 0 нарушений
 
-Progress: [█████████░] 90%
+Progress: [██████████] 100%
 
 ## Performance Metrics
 

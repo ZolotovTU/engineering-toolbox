@@ -22,13 +22,13 @@
 |---|---|---|
 | Review-агент: минимум 1 PR прошёл независимое AI-ревью | ✅ | [PR #1](https://github.com/ZolotovTU/engineering-toolbox/pull/1), [PR #20](https://github.com/ZolotovTU/engineering-toolbox/pull/20); история — [reviews/REVIEW-01.md](reviews/REVIEW-01.md) |
 | Security-аудит: OWASP + зависимости | ✅ | [security-audit.md](security-audit.md): gitleaks, pip-audit (OSV), npm audit, semgrep — 0 находок |
-| Тест-сьют: error paths и границы | ✅ | на 2026-12-06 — 184 backend + 47 unit; текущее состояние — 200 backend (11 integration deselected) + 117 unit (SMD-декодер) |
+| Тест-сьют: error paths и границы | ✅ | на 2026-12-06 — 184 backend + 47 unit; текущее состояние — 200 backend (11 integration deselected) + 118 unit (SMD-декодер) |
 | E2E: 2–3 сценария | ✅ | G1 tools/share-link + G2 feedback в PR CI; G3 library — live-прогон; [e2e-report.md](e2e-report.md) |
 | CI/CD: тесты на каждый PR, merge заблокирован | ✅ | `.github/workflows/ci.yml`, `ci-gate`; branch protection на `main` |
 | Деплой + health check + мониторинг | ✅ | `/api/health`, `/api/readyz`; `deploy.yml` + smoke + rollback; `uptime.yml` каждые 15 минут |
 | README: прод, скриншоты, отчётность | ✅ | README + docs; скриншоты в `docs/screenshots/` |
 
-GSD-цикл первого milestone: Verify — 200 backend, 117 unit, 3 e2e-сценария,
+GSD-цикл первого milestone: Verify — 200 backend, 118 unit, 3 e2e-сценария,
 security-сканеры, production smoke 21/21; Ship — серия PR, финальная
 верификация [01-VERIFICATION.md](../.planning/phases/PROBE-01-production-ready/01-VERIFICATION.md)
 (passed, 7/7).
