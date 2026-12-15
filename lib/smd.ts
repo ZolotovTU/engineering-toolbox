@@ -418,6 +418,7 @@ export function parseResistanceInput(text: string): number | null {
   const normalized = normalizeDecimalCommas(trimmed)
   if (normalized === null) return null
   const raw = normalized
+  if (raw.length > 24) return null
   const upper = raw.toUpperCase()
   let prepared = raw
   const rNotation = /^(\d*)R(\d*)$/.exec(upper)

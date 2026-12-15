@@ -12,10 +12,6 @@ import {
   type SmdCandidate,
 } from "@/lib/smd"
 
-function normalizeLookup(raw: string): string {
-  return raw.slice(0, 24)
-}
-
 function kindLabel(kind: SmdCandidate["kind"]): string {
   return kind === "resistance" ? "Резистор" : "Конденсатор"
 }
@@ -154,7 +150,7 @@ export function SmdMarking() {
             id="smd-marking"
             className="h-8 font-mono text-xs uppercase"
             value={marking}
-            onChange={(event) => setMarking(event.target.value.slice(0, 32))}
+            onChange={(event) => setMarking(event.target.value)}
             placeholder="01C, 30Y, 331, 1201, 4R7, IEE"
             spellCheck={false}
             autoComplete="off"
@@ -214,7 +210,7 @@ export function SmdMarking() {
             id="smd-lookup"
             className="h-8 font-mono text-xs"
             value={lookup}
-            onChange={(event) => setLookup(normalizeLookup(event.target.value))}
+            onChange={(event) => setLookup(event.target.value)}
             placeholder="например, 4.7k, 4k7, 10000"
             spellCheck={false}
             autoComplete="off"

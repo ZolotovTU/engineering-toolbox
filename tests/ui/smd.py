@@ -165,6 +165,10 @@ with sync_playwright() as p:
     page.wait_for_timeout(350)
     check("Cyrillic 4к7 → lookup alert (not silently 47 Ω)", alerts(page).count() > 0)
 
+    lookup.fill("1" * 30)
+    page.wait_for_timeout(350)
+    check("30-char lookup → alert (not silently truncated)", alerts(page).count() > 0)
+
     # 9. Non-default values persist after reload
     lookup.fill("4k7")
     fill_marking("331")

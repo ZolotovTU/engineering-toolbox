@@ -316,6 +316,7 @@ describe("parseResistanceInput", () => {
     assert.equal(parseResistanceInput("-5"), null)
     assert.equal(parseResistanceInput("1,00,0"), null)
     assert.equal(parseResistanceInput("Infinity"), null)
+    assert.equal(parseResistanceInput("1".repeat(30)), null)
   })
 
   it("handles grouped thousands and decimal commas without silent mangling", () => {
