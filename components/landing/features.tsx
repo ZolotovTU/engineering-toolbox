@@ -2,8 +2,8 @@ import type { ReactNode } from "react"
 import Link from "next/link"
 import {
   Binary,
-  BookOpen,
   Cable,
+  FileImage,
   Calculator,
   Hash,
   type LucideIcon,
@@ -130,22 +130,22 @@ const FEATURES: Feature[] = [
     ),
   },
   {
-    icon: BookOpen,
-    index: "05 / library",
-    title: "Справочник и AI",
+    icon: FileImage,
+    index: "05 / schematic",
+    title: "AI-проверка схем",
     description:
-      "Корпуса, номиналы, карты регистров Modbus и ответы по документации с цитатами.",
+      "Загрузите фрагмент схемы: типовые ошибки питания, обвязки ОУ и защиты — с пояснениями и уверенностью.",
     span: "sm:col-span-2 lg:col-span-4",
-    href: "/library",
+    href: "/schematic",
     preview: (
       <div className="grid gap-2 font-mono text-[0.6rem] sm:grid-cols-2">
         <div className="flex items-center justify-between gap-2 rounded-md border bg-card px-2 py-1.5">
-          <span>E24 · IEC 60063</span>
-          <span className="text-muted-foreground">номиналы</span>
+          <span>схема → PNG/JPG</span>
+          <span className="text-muted-foreground">1 изображение</span>
         </div>
         <div className="flex items-center justify-between gap-2 rounded-md border bg-card px-2 py-1.5">
-          <span>GPIO CRL → режим</span>
-          <span className="text-success">источник</span>
+          <span>питание · ОУ · защита</span>
+          <span className="text-success">отчёт AI</span>
         </div>
       </div>
     ),
@@ -162,15 +162,15 @@ export function LandingFeatures() {
               02 / Инструменты
             </div>
             <h2 className="mt-3 font-mono text-2xl font-medium tracking-[-0.03em] sm:text-3xl">
-              Четыре инструмента и библиотека
+              Четыре инструмента и проверка схем
             </h2>
             <p className="mt-3 text-balance text-muted-foreground">
-              Офлайн-расчёты остаются в браузере, а справочник, карты регистров
-              и ответы по документации живут в облаке и открываются после входа.
+              Офлайн-расчёты остаются в браузере, а AI-проверка электрических
+              схем работает в облаке и открывается после входа.
             </p>
           </div>
           <div className="font-mono text-[0.65rem] text-muted-foreground">
-            4 модуля офлайн · библиотека по входу
+            4 модуля офлайн · проверка схем по входу
           </div>
         </div>
 

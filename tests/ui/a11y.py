@@ -14,8 +14,7 @@ PUBLIC_PAGES = [
     ("/login", "login"),
 ]
 PRIVATE_PAGES = [
-    ("/library", "library"),
-    ("/library/assist", "assist"),
+    ("/schematic", "schematic"),
 ]
 BACKEND = Path(__file__).resolve().parents[2] / "backend"
 
@@ -89,7 +88,7 @@ def main() -> int:
                 page.get_by_label("Email").fill(email)
                 page.get_by_label("Пароль").fill(password)
                 page.get_by_role("button", name="Войти").click()
-                page.wait_for_url("**/library", timeout=20000)
+                page.wait_for_url("**/schematic", timeout=20000)
                 for path, name in PRIVATE_PAGES:
                     page.goto("http://localhost:3000" + path)
                     page.wait_for_timeout(2500)

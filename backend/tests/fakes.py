@@ -393,11 +393,21 @@ class FakeLlm:
             "needs_clarification": False,
             "insufficient_context": False,
         }
+        self.vision_answer: dict[str, Any] = {
+            "summary": "Схема выглядит корректной, явных ошибок не найдено.",
+            "verdict": "ok",
+            "findings": [],
+            "questions": [],
+            "unreadable": [],
+        }
         self.error: Exception | None = None
+        self.vision_error: Exception | None = None
         self.complete_calls = 0
+        self.vision_calls = 0
         self.embed_calls = 0
-        self.last_usage = {"input_tokens": 10, "output_tokens": 5}
-        self.last_model = "fake-model"
+        self.last_usage: dict[str, Any] | None = {"input_tokens": 10, "output_tokens": 5}
+        self.last_model: str | None = "fake-model"
+        self.last_vision_args: dict[str, Any] | None = None
 
     def complete_json(self, *, system, user, schema, name):
         self.complete_calls += 1
@@ -405,9 +415,61 @@ class FakeLlm:
             raise self.error
         return dict(self.answer)
 
+    def complete_vision_json(self, *, system, user, schema, name, image_base64, media_type):
+        self.vision_calls += 1
+        self.last_vision_args = {
+            "system": system,
+            "user": user,
+            "schema": schema,
+            "name": name,
+            "image_base64": image_base64,
+            "media_type": media_type,
+        }
+        if self.vision_error is not None:
+            raise self.vision_error
+        self.last_usage = {
+            "prompt_tokens": 120,
+            "completion_tokens": 60,
+            "total_tokens": 180,
+        }
+        self.last_model = "fake-vision"
+        return dict(self.vision_answer)
+
     def embed(self, texts):
         self.embed_calls += 1
         return [[0.01] * 1536 for _ in texts]
+
+
+class FakeSchematicStore:
+    def __init__(self) -> None:
+        self.rows: list[dict[str, Any]] = []
+        self.log_calls = 0
+
+    def usage_since(self, user_id: str | None, since: str) -> dict[str, Any]:
+        since_dt = datetime.fromisoformat(since.replace("Z", "+00:00"))
+        rows = []
+        for row in self.rows:
+            created = datetime.fromisoformat(str(row["created_at"]).replace("Z", "+00:00"))
+            if created < since_dt:
+                continue
+            if user_id is not None and row.get("user_id") != user_id:
+                continue
+            rows.append(row)
+        rows.sort(key=lambda row: str(row["created_at"]), reverse=True)
+        checks = sum(1 for row in rows if row.get("status") in {"ok", "invalid_output"})
+        return {
+            "checks": checks,
+            "tokens": sum(int(row.get("total_tokens") or 0) for row in rows),
+            "cost_rub": round(sum(float(row.get("cost_rub") or 0) for row in rows), 6),
+            "last_at": rows[0]["created_at"] if rows else None,
+        }
+
+    def log_check(self, payload: dict[str, Any]) -> None:
+        self.log_calls += 1
+        row = dict(payload)
+        row.setdefault("id", str(uuid.uuid4()))
+        row.setdefault("created_at", now())
+        self.rows.append(row)
 
 
 def find_bit_overlaps(registers: list[dict[str, Any]]) -> list[dict[str, Any]]:

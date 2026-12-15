@@ -56,7 +56,7 @@ jobs:
         run: |
           cd backend
           python -m pytest -q -m "not integration" \
-            --cov=main --cov=deps --cov=llm \
+            --cov=main --cov=deps --cov=llm --cov=schematic \
             --cov-report=term-missing \
             --cov-report=xml:coverage.xml \
             --cov-fail-under=80

@@ -16,8 +16,8 @@ export function LandingCta() {
         </h2>
         <p className="mx-auto mt-3 max-w-xl text-balance text-muted-foreground">
           Напишите, что не сработало и что ожидали увидеть. Сообщение уходит
-          напрямую владельцу продукта, без тикет-системы. Нужна запись в
-          справочнике или карта регистров — тоже пишите.
+          напрямую владельцу продукта, без тикет-системы. Нужна новая функция
+          или нашлась ошибка в проверке схем — тоже пишите.
         </p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <Button
@@ -44,7 +44,7 @@ export function LandingCta() {
             size="lg"
             variant="outline"
             className="h-10 px-5 text-sm"
-            render={<Link href="/library">Библиотека</Link>}
+            render={<Link href="/schematic">Проверка схем</Link>}
           />
         </div>
         <p className="mt-5 font-mono text-[0.65rem] text-muted-foreground">

@@ -5,14 +5,13 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { ArrowLeft, LogOut } from "lucide-react"
 
-import { CatalogPanel } from "@/components/library/catalog-panel"
-import { MapsPanel } from "@/components/library/maps-panel"
+import { SchematicCheck } from "@/components/schematic/schematic-check"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { useSession } from "@/hooks/use-session"
 import { api, type Profile } from "@/lib/api"
 import { getSupabase } from "@/lib/supabase"
 
-export default function LibraryPage() {
+export default function SchematicPage() {
   const router = useRouter()
   const { session, ready, configured } = useSession()
   const token = session?.access_token
@@ -34,7 +33,7 @@ export default function LibraryPage() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-5xl p-6">
+    <main className="mx-auto w-full max-w-3xl p-6">
       <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1">
         <Link
           href="/"
@@ -54,24 +53,17 @@ export default function LibraryPage() {
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="font-mono text-lg font-medium tracking-tight">
-            PROBE · Библиотека
+            PROBE · Проверка схем
           </h1>
           <p className="mt-1 font-mono text-[0.65rem] text-muted-foreground">
-            справочник и карты регистров · облако
+            AI-проверка электрических схем · облако
           </p>
         </div>
         {session ? (
           <div className="flex flex-wrap items-center justify-end gap-3">
             <span className="font-mono text-[0.6rem] text-muted-foreground">
               {profile?.display_name ?? session.user.email}
-              {profile ? ` · ${profile.role}` : ""}
             </span>
-            <Link
-              href="/library/assist"
-              className="rounded-md border px-2 py-1 font-mono text-[0.65rem] transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-            >
-              Спросить по документации
-            </Link>
             <Button variant="outline" size="sm" onClick={signOut}>
               <LogOut />
               Выйти
@@ -95,20 +87,14 @@ export default function LibraryPage() {
       ) : !session ? (
         <div className="flex flex-col items-start gap-3 rounded-xl border bg-card p-4">
           <p className="text-sm">
-            Справочник и карты регистров доступны после входа.
+            Проверка схем доступна после входа.
           </p>
           <Link href="/login" className={buttonVariants({ size: "sm" })}>
             Войти
           </Link>
         </div>
       ) : (
-        <div className="flex flex-col gap-4">
-          <CatalogPanel
-            token={session.access_token}
-            role={profile?.role ?? "user"}
-          />
-          <MapsPanel token={session.access_token} />
-        </div>
+        <SchematicCheck token={session.access_token} />
       )}
     </main>
   )

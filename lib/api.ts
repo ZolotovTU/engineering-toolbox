@@ -1,55 +1,3 @@
-export type CatalogKind = "nominal" | "package" | "wire" | "material" | "note"
-
-export type CatalogItem = {
-  id: string
-  kind: CatalogKind
-  code: string
-  title: string
-  summary: string
-  data: Record<string, unknown>
-  tags: string[]
-  source_url: string | null
-  version: number
-  published: boolean
-}
-
-export type Page<T> = {
-  items: T[]
-  total: number
-}
-
-export type MapVersion = {
-  version: number
-  status: "draft" | "published" | "superseded"
-  created_at: string
-  published_at: string | null
-  register_count: number
-}
-
-export type RegisterMap = {
-  id: string
-  owner_id: string
-  device: string
-  vendor: string | null
-  model: string | null
-  slave_id: number
-  description: string | null
-  visibility: "private" | "team" | "public"
-  published_version: number | null
-  created_at: string
-  updated_at: string
-  versions?: MapVersion[]
-}
-
-export type MapCreate = {
-  device: string
-  vendor?: string | null
-  model?: string | null
-  slave_id: number
-  description?: string | null
-  visibility: "private" | "team" | "public"
-}
-
 export type Profile = {
   id: string
   email: string
@@ -57,82 +5,58 @@ export type Profile = {
   role: "user" | "editor" | "admin"
 }
 
-export type RegisterType =
-  | "u16"
-  | "s16"
-  | "u32"
-  | "s32"
-  | "f32"
-  | "bit"
-  | "string"
+export type SchematicSeverity = "blocker" | "warning" | "info"
+export type SchematicCategory =
+  | "power"
+  | "analog"
+  | "digital"
+  | "protection"
+  | "labeling"
+  | "other"
+export type SchematicVerdict = "ok" | "needs_review" | "unreadable"
 
-export type RegisterAccess = "r" | "w" | "rw"
-
-export type RegisterRow = {
-  id?: string
-  function: number
-  address: number
-  data_type: RegisterType
-  scale: number
-  unit: string | null
-  access: RegisterAccess
-  name: string
-  description: string | null
-  bit_offset: number | null
-  bit_length: number | null
-}
-
-export type MapDetail = RegisterMap & { versions: MapVersion[] }
-
-export type VersionDetail = {
-  id: string
-  version: number
-  status: "draft" | "published" | "superseded"
-  notes: string | null
-  created_at: string
-  published_at: string | null
-  registers: RegisterRow[]
-}
-
-export type PublishResult = {
-  status: "published"
-  version: number
-  superseded_version: number | null
-}
-
-export type CatalogItemInput = {
-  kind: CatalogKind
-  code: string
+export type SchematicFinding = {
+  severity: SchematicSeverity
+  category: SchematicCategory
   title: string
+  detail: string
+  location: string | null
+  suggestion: string | null
+  confidence: number
+}
+
+export type SchematicAnswer = {
   summary: string
-  data?: Record<string, unknown>
-  tags?: string[]
-  source_url?: string | null
-  published?: boolean
+  verdict: SchematicVerdict
+  findings: SchematicFinding[]
+  questions: string[]
+  unreadable: string[]
 }
 
-export type AssistCitation = {
-  chunk_id: string
-  library_id: string
-  topic: string
-  source_url: string
+export type SchematicQuota = {
+  limit: number
+  used: number
+  remaining: number
+  tokens_limit: number
+  tokens_used: number
+  tokens_remaining: number
+  reset_at: string
 }
 
-export type AssistAnswer = {
-  answer: string
-  citations: AssistCitation[]
-  needs_clarification: boolean
-  insufficient_context: boolean
+export type SchematicCheckInput = {
+  image_base64: string
+  media_type: "image/png" | "image/jpeg" | "image/webp"
+  focus?: string
 }
 
-export type AssistResponse = {
-  data: AssistAnswer
+export type SchematicCheckResponse = {
+  data: SchematicAnswer
   meta: {
     request_id: string
     model: string
-    origin: "snapshot" | "live"
     latency_ms: number
     usage: Record<string, unknown> | null
+    quota: SchematicQuota
   }
 }
 
@@ -215,28 +139,35 @@ async function request<T>(path: string, options: RequestOptions): Promise<T> {
   return payload as T
 }
 
-function catalogParams(kind?: CatalogKind, query?: string): string {
-  const params = new URLSearchParams()
-  if (kind) params.set("kind", kind)
-  if (query?.trim()) params.set("query", query.trim())
-  const qs = params.toString()
-  return qs ? `?${qs}` : ""
-}
-
 export function describeApiError(error: unknown): string {
   if (error instanceof ApiError) {
     if (error.status === 401) return "Сессия истекла — войдите заново."
     if (error.status === 403) return "Недостаточно прав для этого действия."
     if (error.status === 404) return "Запись не найдена."
-    if (error.status === 422) return "Проверьте значения полей."
-    if (error.status === 429)
-      return "Лимит 20 вопросов в час исчерпан — попробуйте позже."
+    if (error.status === 422) {
+      if (error.code === "invalid_image")
+        return "Не удалось прочитать изображение. Загрузите PNG, JPG или WebP."
+      if (error.code === "unsupported_type")
+        return "Формат не поддерживается: нужны PNG, JPG или WebP."
+      if (error.code === "too_large")
+        return "Изображение больше лимита: ≤4096 px по стороне, ≤12 Мп и ≤3 МБ."
+      return "Проверьте значения полей."
+    }
+    if (error.status === 429) {
+      if (error.code === "quota_exceeded")
+        return "Лимит 3 проверки в день исчерпан — попробуйте завтра."
+      if (error.code === "rate_limited")
+        return "Слишком частый запрос — подождите 20 секунд."
+      if (error.code === "budget_exceeded")
+        return "Дневной бюджет токенов исчерпан — попробуйте завтра."
+      return "Лимит запросов исчерпан — попробуйте позже."
+    }
     if (error.status === 503) {
       switch (error.code) {
         case "ai_unavailable":
-          return "AI-провайдер недоступен. Проверьте POLZA_API_KEY и LLM_MODEL на сервере."
+          return "AI-провайдер недоступен. Повторите попытку позже."
         case "ai_invalid_output":
-          return "Ответ модели не прошёл проверку — повторите вопрос."
+          return "Ответ модели не прошёл проверку — повторите попытку."
         case "auth_unavailable":
           return "Сервис входа недоступен. Повторите позже."
         case "store_unavailable":
@@ -252,6 +183,7 @@ export function describeApiError(error: unknown): string {
       ? "Сервис API недоступен. Повторите запрос позже."
       : "Сеть недоступна. Проверьте, что backend запущен на 127.0.0.1:8000."
   }
+  if (error instanceof Error) return error.message
   return "Не удалось выполнить запрос."
 }
 
@@ -260,164 +192,26 @@ export const api = {
     return request<Profile>("/me", { token, signal })
   },
 
-  catalog: {
-    list(
-      token: string,
-      options: { kind?: CatalogKind; query?: string; signal?: AbortSignal } = {}
-    ): Promise<Page<CatalogItem>> {
-      const qs = catalogParams(options.kind, options.query)
-      return request<Page<CatalogItem>>(`/catalog${qs}`, {
-        token,
-        signal: options.signal,
-      })
-    },
-    create(token: string, body: CatalogItemInput): Promise<CatalogItem> {
-      return request<CatalogItem>("/catalog", {
-        token,
-        method: "POST",
-        body,
-      })
-    },
-    patch(
-      token: string,
-      itemId: string,
-      body: Omit<CatalogItemInput, "kind" | "code">
-    ): Promise<CatalogItem> {
-      return request<CatalogItem>(`/catalog/${itemId}`, {
-        token,
-        method: "PATCH",
-        body,
-      })
-    },
-    remove(token: string, itemId: string): Promise<void> {
-      return request<void>(`/catalog/${itemId}`, {
-        token,
-        method: "DELETE",
-      })
-    },
-  },
-
-  assist(
+  schematicQuota(
     token: string,
-    question: string,
     signal?: AbortSignal
-  ): Promise<AssistResponse> {
-    return request<AssistResponse>("/assist", {
+  ): Promise<{ quota: SchematicQuota }> {
+    return request<{ quota: SchematicQuota }>("/schematic/quota", {
       token,
-      method: "POST",
-      body: { question },
       signal,
     })
   },
 
-  maps: {
-    list(token: string, signal?: AbortSignal): Promise<Page<RegisterMap>> {
-      return request<Page<RegisterMap>>("/register-maps?limit=50", {
-        token,
-        signal,
-      })
-    },
-    create(token: string, body: MapCreate): Promise<RegisterMap> {
-      return request<RegisterMap>("/register-maps", {
-        token,
-        method: "POST",
-        body,
-      })
-    },
-    get(token: string, mapId: string, signal?: AbortSignal): Promise<MapDetail> {
-      return request<MapDetail>(`/register-maps/${mapId}`, { token, signal })
-    },
-    createVersion(token: string, mapId: string): Promise<{
-      version: number
-      status: string
-      based_on: number | null
-    }> {
-      return request<{
-        version: number
-        status: string
-        based_on: number | null
-      }>(`/register-maps/${mapId}/versions`, {
-        token,
-        method: "POST",
-      })
-    },
-    version(
-      token: string,
-      mapId: string,
-      version: number,
-      signal?: AbortSignal
-    ): Promise<VersionDetail> {
-      return request<VersionDetail>(
-        `/register-maps/${mapId}/versions/${version}`,
-        { token, signal }
-      )
-    },
-    saveRegisters(
-      token: string,
-      mapId: string,
-      version: number,
-      registers: RegisterRow[]
-    ): Promise<{
-      version: number
-      status: string
-      registers: RegisterRow[]
-    }> {
-      // The API rejects unknown fields: an edit of an existing row carries
-      // `id` from the server, but PUT expects only register fields.
-      const payload = registers.map((row) => ({
-        function: row.function,
-        address: row.address,
-        data_type: row.data_type,
-        scale: row.scale,
-        unit: row.unit,
-        access: row.access,
-        name: row.name,
-        description: row.description,
-        bit_offset: row.bit_offset,
-        bit_length: row.bit_length,
-      }))
-      return request<{
-        version: number
-        status: string
-        registers: RegisterRow[]
-      }>(`/register-maps/${mapId}/versions/${version}/registers`, {
-        token,
-        method: "PUT",
-        body: { registers: payload },
-      })
-    },
-    publish(
-      token: string,
-      mapId: string,
-      version: number
-    ): Promise<PublishResult> {
-      return request<PublishResult>(
-        `/register-maps/${mapId}/versions/${version}/publish`,
-        { token, method: "POST" }
-      )
-    },
-    async exportHeader(
-      token: string,
-      mapId: string,
-      version: number
-    ): Promise<Blob> {
-      const response = await fetch(
-        `${BASE_URL}/register-maps/${mapId}/versions/${version}/export/c-header`,
-        { headers: { Authorization: `Bearer ${token}` } }
-      )
-      if (!response.ok) {
-        const payload = await response.json().catch(() => null)
-        const detail =
-          payload && typeof payload === "object" && "detail" in payload
-            ? (payload as { detail?: { code?: string } }).detail
-            : undefined
-        throw new ApiError(
-          response.status,
-          detail?.code ?? "request_failed",
-          detail
-        )
-      }
-      return response.blob()
-    },
+  schematicCheck(
+    token: string,
+    body: SchematicCheckInput,
+    signal?: AbortSignal
+  ): Promise<SchematicCheckResponse> {
+    return request<SchematicCheckResponse>("/schematic-check", {
+      token,
+      method: "POST",
+      body,
+      signal,
+    })
   },
 }

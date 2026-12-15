@@ -639,6 +639,54 @@ class SupabaseDocStore(_HttpClient):
         }
 
 
+class SupabaseSchematicStore(_HttpClient):
+    def usage_since(self, user_id: str | None, since: str) -> dict[str, Any]:
+        params: dict[str, Any] = {
+            "select": "id,user_id,status,total_tokens,cost_rub,created_at",
+            "created_at": f"gte.{since}",
+            "order": "created_at.desc",
+            "limit": "1000",
+        }
+        if user_id is not None:
+            params["user_id"] = f"eq.{user_id}"
+        response = self.request("GET", "/rest/v1/schematic_checks", params=params)
+        payload = self.check(response, "schematic usage")
+        rows = payload if isinstance(payload, list) else []
+        checks = sum(1 for row in rows if row.get("status") in {"ok", "invalid_output"})
+        tokens = 0
+        cost = 0.0
+        for row in rows:
+            try:
+                tokens += int(row.get("total_tokens") or 0)
+            except (TypeError, ValueError):
+                pass
+            try:
+                cost += float(row.get("cost_rub") or 0)
+            except (TypeError, ValueError):
+                pass
+        last_at = rows[0].get("created_at") if rows else None
+        return {
+            "checks": checks,
+            "tokens": tokens,
+            "cost_rub": round(cost, 6),
+            "last_at": last_at,
+        }
+
+    def log_check(self, payload: dict[str, Any]) -> None:
+        self.check(
+            self.request(
+                "POST",
+                "/rest/v1/schematic_checks",
+                json=payload,
+                headers={
+                    "Content-Type": "application/json",
+                    "Prefer": "return=minimal",
+                },
+            ),
+            "schematic log",
+        )
+
+
 def _safe_json(response: httpx.Response) -> Any:
     if not response.content:
         return None

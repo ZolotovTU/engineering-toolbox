@@ -41,7 +41,7 @@ export default function LoginPage() {
       return
     }
 
-    router.replace("/library")
+    router.replace("/schematic")
   }
 
   return (
@@ -55,10 +55,10 @@ export default function LoginPage() {
       </Link>
 
       <h1 className="font-mono text-lg font-medium tracking-tight">
-        Вход в библиотеку
+        Вход в PROBE
       </h1>
       <p className="mt-1 mb-4 font-mono text-[0.65rem] text-muted-foreground">
-        справочник и карты регистров · облако
+        проверка электрических схем · облако
       </p>
 
       {!configured ? (

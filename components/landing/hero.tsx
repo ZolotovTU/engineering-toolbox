@@ -97,10 +97,10 @@ export function LandingHero() {
             </span>
           </Link>
           <Link
-            href="/library"
+            href="/schematic"
             className="rounded-full px-2 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
-            Библиотека
+            Проверка схем
           </Link>
           <Button
             nativeButton={false}
@@ -120,7 +120,7 @@ export function LandingHero() {
         <div className="hero-copy text-center lg:text-left">
           <div className="inline-flex items-center gap-2 rounded-full border bg-card/60 px-3 py-1 font-mono text-[0.65rem] tracking-[0.18em] text-muted-foreground uppercase">
             <span className="size-1.5 rounded-full bg-success" />
-            Protobuf · CRC · Modbus RTU · Калькуляторы · Библиотека
+            Protobuf · CRC · Modbus RTU · Калькуляторы · Проверка схем
           </div>
 
           <h1 className="hero-title mt-6 max-w-xl font-mono text-4xl font-medium tracking-[-0.04em] text-balance sm:text-5xl lg:text-6xl">
@@ -129,8 +129,8 @@ export function LandingHero() {
 
           <p className="mt-5 max-w-xl text-base text-balance text-muted-foreground sm:text-lg">
             Hex, контрольные суммы, кадры Modbus RTU и электронные расчёты —
-            локально в браузере. Справочник, карты регистров и ответы по
-            документации — в облаке после входа.
+            локально в браузере. AI-проверка электрических схем — в облаке
+            после входа.
           </p>
 
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
@@ -157,7 +157,7 @@ export function LandingHero() {
               size="lg"
               variant="outline"
               className="h-10 px-5 text-sm"
-              render={<Link href="/library">Библиотека</Link>}
+              render={<Link href="/schematic">Проверка схем</Link>}
             />
           </div>
 

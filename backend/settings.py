@@ -36,6 +36,23 @@ class Settings(BaseSettings):
     rag_top_k: int = 5
     ai_rate_limit_per_hour: int = 20
 
+    # Schematic check (vision): limits match docs/schematic-check/PLAN.md.
+    schematic_model: str = "mistralai/mistral-small-3.2-24b-instruct"
+    schematic_fallback_model: str = "qwen/qwen3-vl-30b-a3b-instruct"
+    schematic_max_tokens: int = 1000
+    schematic_daily_checks: int = 3
+    schematic_daily_tokens: int = 25_000
+    schematic_global_daily_tokens: int = 1_000_000
+    schematic_global_daily_cost_rub: float = 500.0
+    schematic_max_image_bytes: int = 3 * 1024 * 1024
+    schematic_max_side: int = 4096
+    schematic_max_pixels: int = 12_000_000
+    schematic_timeout_seconds: int = 50
+    schematic_rate_limit_seconds: int = 20
+    schematic_prompt_version: str = "schematic-v1"
+    schematic_price_input_per_m: float = 7.272
+    schematic_price_output_per_m: float = 19.391
+
     @property
     def api_url(self) -> str:
         return self.supabase_url.rstrip("/")

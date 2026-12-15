@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import math
@@ -10,6 +11,7 @@ import re
 import threading
 import time
 import uuid
+from datetime import UTC, datetime, timedelta
 from typing import Annotated, Any, Literal, NoReturn
 from uuid import UUID
 
@@ -30,6 +32,7 @@ from deps import (
     ProfileStore,
     RagStore,
     RegisterStore,
+    SchematicStore,
 )
 from fastapi import (
     Depends,
@@ -46,6 +49,17 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, PlainTextResponse
 from llm import LlmClient, PolzaLlmClient
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+from schematic import (
+    SCHEMATIC_JSON_SCHEMA,
+    SCHEMATIC_SYSTEM,
+    ImageValidationError,
+    build_user_prompt,
+    estimate_cost_rub,
+    estimate_input_tokens,
+    token_usage,
+    validate_image,
+    validate_schematic_answer,
+)
 from settings import Settings
 from supabase_clients import (
     SupabaseAuthClient,
@@ -54,6 +68,7 @@ from supabase_clients import (
     SupabaseProfileStore,
     SupabaseRagStore,
     SupabaseRegisterStore,
+    SupabaseSchematicStore,
 )
 
 
@@ -240,6 +255,13 @@ def get_rag(
     settings: Annotated[Settings, Depends(get_settings)] = ...,
 ) -> RagStore:
     return SupabaseRagStore(settings, access_token=extract_bearer(authorization))
+
+
+def get_schematic_store(
+    authorization: Annotated[str | None, Header()] = None,
+    settings: Annotated[Settings, Depends(get_settings)] = ...,
+) -> SchematicStore:
+    return SupabaseSchematicStore(settings, access_token=extract_bearer(authorization))
 
 
 # ---------------------------------------------------------------------------
@@ -1171,5 +1193,232 @@ def assist(
             "origin": "snapshot",
             "latency_ms": latency_ms,
             "usage": getattr(llm, "last_usage", None),
+        },
+    }
+
+
+# ---------------------------------------------------------------------------
+# Schematic check (vision AI)
+# ---------------------------------------------------------------------------
+
+
+class SchematicCheckRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    image_base64: str = Field(min_length=16, max_length=4_600_000)
+    media_type: Literal["image/png", "image/jpeg", "image/webp"]
+    focus: str | None = Field(default=None, max_length=500)
+
+
+def _day_bounds(now: datetime | None = None) -> tuple[datetime, datetime]:
+    current = now or datetime.now(UTC)
+    start = current.replace(hour=0, minute=0, second=0, microsecond=0)
+    return start, start + timedelta(days=1)
+
+
+def _quota_payload(
+    settings: Settings, checks: int, tokens: int, reset_at: datetime
+) -> dict[str, Any]:
+    return {
+        "limit": settings.schematic_daily_checks,
+        "used": checks,
+        "remaining": max(0, settings.schematic_daily_checks - checks),
+        "tokens_limit": settings.schematic_daily_tokens,
+        "tokens_used": tokens,
+        "tokens_remaining": max(0, settings.schematic_daily_tokens - tokens),
+        "reset_at": reset_at.isoformat(),
+    }
+
+
+def _schematic_log(store: SchematicStore, payload: dict[str, Any]) -> None:
+    try:
+        store.log_check(payload)
+    except Exception as exc:  # noqa: BLE001 - journal must not hide AI result
+        logger.warning("schematic journal failed: %s", type(exc).__name__)
+
+
+def _check_rate(last_at: Any, now: datetime, min_seconds: int) -> bool:
+    if not isinstance(last_at, str) or not last_at.strip():
+        return True
+    try:
+        parsed = datetime.fromisoformat(last_at.replace("Z", "+00:00"))
+    except ValueError:
+        return True
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=UTC)
+    return (now - parsed).total_seconds() >= min_seconds
+
+
+@app.get("/schematic/quota")
+def schematic_quota(
+    user: Annotated[CurrentUser, Depends(get_current_user)],
+    store: Annotated[SchematicStore, Depends(get_schematic_store)],
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> dict[str, Any]:
+    day_start, reset_at = _day_bounds()
+    try:
+        usage = store.usage_since(user.id, day_start.isoformat())
+    except Exception as exc:  # noqa: BLE001
+        map_store_errors(exc)
+    return {
+        "quota": _quota_payload(
+            settings,
+            int(usage.get("checks") or 0),
+            int(usage.get("tokens") or 0),
+            reset_at,
+        )
+    }
+
+
+@app.post("/schematic-check")
+def schematic_check(
+    body: SchematicCheckRequest,
+    user: Annotated[CurrentUser, Depends(get_current_user)],
+    store: Annotated[SchematicStore, Depends(get_schematic_store)],
+    llm: Annotated[LlmClient, Depends(get_llm)],
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> dict[str, Any]:
+    started = time.perf_counter()
+    now = datetime.now(UTC)
+    day_start, reset_at = _day_bounds(now)
+
+    try:
+        image_bytes, info = validate_image(body.image_base64, body.media_type, settings)
+    except ImageValidationError as exc:
+        error(status.HTTP_422_UNPROCESSABLE_CONTENT, exc.code)
+
+    compact_b64 = "".join(body.image_base64.split())
+
+    try:
+        usage = store.usage_since(user.id, day_start.isoformat())
+        global_usage = store.usage_since(None, day_start.isoformat())
+    except Exception as exc:  # noqa: BLE001
+        map_store_errors(exc)
+
+    checks = int(usage.get("checks") or 0)
+    tokens_used = int(usage.get("tokens") or 0)
+    if checks >= settings.schematic_daily_checks:
+        error(
+            status.HTTP_429_TOO_MANY_REQUESTS,
+            "quota_exceeded",
+            quota=_quota_payload(settings, checks, tokens_used, reset_at),
+        )
+    if not _check_rate(usage.get("last_at"), now, settings.schematic_rate_limit_seconds):
+        error(status.HTTP_429_TOO_MANY_REQUESTS, "rate_limited")
+    if int(global_usage.get("tokens") or 0) >= settings.schematic_global_daily_tokens:
+        error(status.HTTP_429_TOO_MANY_REQUESTS, "budget_exceeded")
+    if float(global_usage.get("cost_rub") or 0) >= settings.schematic_global_daily_cost_rub:
+        error(status.HTTP_429_TOO_MANY_REQUESTS, "budget_exceeded")
+
+    estimated_input = estimate_input_tokens(info.width, info.height)
+    reservation = estimated_input + settings.schematic_max_tokens
+    if tokens_used + reservation > settings.schematic_daily_tokens:
+        error(
+            status.HTTP_429_TOO_MANY_REQUESTS,
+            "budget_exceeded",
+            quota=_quota_payload(settings, checks, tokens_used, reset_at),
+        )
+    if int(global_usage.get("tokens") or 0) + reservation > settings.schematic_global_daily_tokens:
+        error(status.HTTP_429_TOO_MANY_REQUESTS, "budget_exceeded")
+
+    image_sha = hashlib.sha256(image_bytes).hexdigest()
+    base_log: dict[str, Any] = {
+        "user_id": user.id,
+        "prompt_version": settings.schematic_prompt_version,
+        "image_sha256": image_sha,
+        "image_bytes": info.bytes,
+        "width": info.width,
+        "height": info.height,
+        "media_type": info.media_type,
+        "focus": (body.focus or "").strip() or None,
+    }
+
+    def finish_log(
+        status_code: str,
+        *,
+        model: str | None = None,
+        prompt_tokens: int = 0,
+        completion_tokens: int = 0,
+        total_tokens: int = 0,
+        findings_count: int = 0,
+        usage_json: dict[str, Any] | None = None,
+    ) -> None:
+        latency = int((time.perf_counter() - started) * 1000)
+        _schematic_log(
+            store,
+            {
+                **base_log,
+                "status": status_code,
+                "model": model,
+                "usage": usage_json,
+                "prompt_tokens": prompt_tokens,
+                "completion_tokens": completion_tokens,
+                "total_tokens": total_tokens,
+                "cost_rub": estimate_cost_rub(prompt_tokens, completion_tokens, settings),
+                "findings_count": findings_count,
+                "latency_ms": latency,
+            },
+        )
+
+    try:
+        raw = llm.complete_vision_json(
+            system=SCHEMATIC_SYSTEM,
+            user=build_user_prompt(body.focus),
+            schema=SCHEMATIC_JSON_SCHEMA,
+            name="SchematicReview",
+            image_base64=compact_b64,
+            media_type=body.media_type,
+        )
+    except LlmInvalidOutput as exc:
+        logger.warning("schematic invalid output: %s", exc)
+        finish_log("invalid_output", model=settings.schematic_model)
+        error(status.HTTP_503_SERVICE_UNAVAILABLE, "ai_invalid_output")
+    except LlmUnavailable as exc:
+        logger.warning("schematic provider unavailable: %s", exc)
+        finish_log("unavailable", model=settings.schematic_model)
+        error(status.HTTP_503_SERVICE_UNAVAILABLE, "ai_unavailable")
+
+    try:
+        data = validate_schematic_answer(raw)
+    except LlmInvalidOutput as exc:
+        logger.warning("schematic schema validation failed: %s", exc)
+        finish_log(
+            "invalid_output",
+            model=getattr(llm, "last_model", None) or settings.schematic_model,
+        )
+        error(status.HTTP_503_SERVICE_UNAVAILABLE, "ai_invalid_output")
+
+    raw_usage = getattr(llm, "last_usage", None)
+    prompt_tokens, completion_tokens, total_tokens = token_usage(raw_usage)
+    if total_tokens == 0:
+        prompt_tokens = estimated_input
+        completion_tokens = min(
+            settings.schematic_max_tokens,
+            max(1, len(json.dumps(data, ensure_ascii=False)) // 4),
+        )
+        total_tokens = prompt_tokens + completion_tokens
+    model = getattr(llm, "last_model", None) or settings.schematic_model
+    findings_count = len(data.get("findings") or [])
+    finish_log(
+        "ok",
+        model=model,
+        prompt_tokens=prompt_tokens,
+        completion_tokens=completion_tokens,
+        total_tokens=total_tokens,
+        findings_count=findings_count,
+        usage_json=raw_usage if isinstance(raw_usage, dict) else None,
+    )
+
+    latency_ms = int((time.perf_counter() - started) * 1000)
+    next_checks = checks + 1
+    next_tokens = tokens_used + total_tokens
+    return {
+        "data": data,
+        "meta": {
+            "request_id": str(uuid.uuid4()),
+            "model": model,
+            "latency_ms": latency_ms,
+            "usage": raw_usage if isinstance(raw_usage, dict) else None,
+            "quota": _quota_payload(settings, next_checks, next_tokens, reset_at),
         },
     }

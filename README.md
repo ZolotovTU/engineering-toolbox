@@ -1,17 +1,13 @@
 # PROBE: веб-помощник для embedded-разработчиков и электронщиков
 
-PROBE — веб-приложение для ежедневной работы с протоколами, расчётами и
-справочными данными: офлайн-инструменты для protobuf, CRC и Modbus RTU,
-электронные калькуляторы, расчёт цепей на операционных усилителях, облачный
-справочник с картами регистров Modbus и AI-помощник по документации.
+PROBE — веб-приложение для ежедневной работы с протоколами и расчётами:
+офлайн-инструменты для protobuf, CRC и Modbus RTU, электронные калькуляторы,
+расчёт цепей на операционных усилителях и AI-проверка электрических схем
+после входа.
 
 **Production:** <https://engineering-toolbox-livid.vercel.app>
 
 ![Лендинг PROBE](docs/screenshots/landing.png)
-
-![Карта регистров: версии и публикация](docs/screenshots/register-map.png)
-
-![Ответ AI-помощника со ссылкой на источник](docs/screenshots/assist.png)
 
 ## Возможности
 
@@ -34,16 +30,18 @@ PROBE — веб-приложение для ежедневной работы �
 - `/feedback` — форма обратной связи (баг / идея / вопрос) через Web3Forms:
   состояния отправки, ошибка с сохранением текста, honeypot против ботов.
 
-### Облачная библиотека `/library`
+### AI-проверка схем `/schematic`
 
 - `/login` — вход через Supabase Auth.
-- `/library` — справочник электронщика (номиналы, корпуса, провода, материалы)
-  и карты регистров Modbus.
-- `/library/[mapId]` — версии карты, редактор регистров, публикация,
-  экспорт C-заголовка `.h`.
-- `/library/assist` — AI-помощник по выжимкам документации и справочнику.
-- Роли: `editor` создаёт и редактирует записи справочника (включая черновики),
-  `admin` удаляет записи. Доступ к данным ограничен RLS.
+- `/schematic` — загрузка одной схемы PNG/JPG/WebP (≤3 МБ, ≤4096 px,
+  ≤12 Мп), необязательный фокус проверки и структурированный отчёт:
+  summary, замечания (severity/category/confidence), вопросы и нечитаемые
+  области.
+- Лимиты: 3 проверки в день и дневной бюджет 25 000 токенов на пользователя;
+  изображения не сохраняются — в журнале `schematic_checks` только метаданные.
+- Модель: vision-модель через polza.ai (strict JSON schema, primary + fallback);
+  ключ провайдера хранится только на сервере.
+- План и ограничения: [docs/schematic-check/PLAN.md](docs/schematic-check/PLAN.md).
 
 ### Интерфейс
 
@@ -65,7 +63,7 @@ PROBE — веб-приложение для ежедневной работы �
 ## Быстрый старт
 
 Требования: Node.js ≥ 22.18, Python 3.12+ (для backend), проект Supabase
-(для `/library` и AI-помощника). Инструменты `/tools` работают без backend.
+(для `/schematic` и AI-проверки). Инструменты `/tools` работают без backend.
 
 ### Frontend
 
@@ -86,7 +84,7 @@ cp .env.example .env            # заполнить SUPABASE_URL, publishable k
 uvicorn main:app --reload --port 8000
 ```
 
-Миграции Supabase (`supabase/migrations/0001_init.sql` … `0004_security_hardening.sql`)
+Миграции Supabase (`supabase/migrations/0001_init.sql` … `0005_schematic_checks.sql`)
 применяются по порядку в SQL Editor; подробности — [backend/README.md](backend/README.md).
 
 ### Команды
@@ -125,25 +123,22 @@ npm run model:pcb:stl  # резервный путь из STL
 
 Секреты не коммитятся; `.env*` в `.gitignore`.
 
-## AI-помощник
+## AI-проверка схем
 
-`/library/assist` отвечает только по выжимкам из `docs/knowledge/` и записям
-справочника, всегда показывая цитаты и источники. Ответ модели формируется по
-strict JSON schema (`answer`, `citations`, `needs_clarification`,
-`insufficient_context`) и проверяется на сервере: чужая цитата, число не из
-источника или пустой ответ не показываются как успех.
+`/schematic` принимает одно изображение PNG/JPG/WebP (≤3 МБ, ≤4096 px,
+≤12 Мп) и возвращает структурированный отчёт по strict JSON schema
+(`summary`, `verdict`, `findings`, `questions`, `unreadable`). Сервер
+валидирует ответ и пишет в журнал `schematic_checks` только метаданные:
+хэш, размеры, модель, токены, стоимость и latency; само изображение не
+сохраняется.
 
-- Лимит: 20 вопросов в час на пользователя; журнал запросов — `qa_runs`.
-- Ключ провайдера хранится только на backend.
-- Подготовка корпуса и проверка качества:
-
-```bash
-cd backend
-python cli.py ingest-docs          # выжимки -> chunks -> embeddings
-python cli.py search-docs "GPIO"   # поиск без LLM
-python cli.py embed-one "GPIO"     # один эмбеддинг: модель, длина, usage
-python cli.py evals --base http://127.0.0.1:8000   # 10 кейсов в CSV
-```
+- Лимиты: 3 проверки в день, 25 000 токенов в день на пользователя,
+  глобальный дневной бюджет токенов/стоимости; квота — `GET /schematic/quota`.
+- Модель по умолчанию: `mistralai/mistral-small-3.2-24b-instruct`
+  (primary) + `qwen/qwen3-vl-30b-a3b-instruct` (fallback); ключ провайдера
+  хранится только на backend.
+- Настройки — в `backend/.env.example` (`SCHEMATIC_*`), план —
+  [docs/schematic-check/PLAN.md](docs/schematic-check/PLAN.md).
 
 ## Отправка формы
 
