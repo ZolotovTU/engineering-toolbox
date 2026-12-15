@@ -11,6 +11,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { ToolPanel } from "@/components/tool-panel"
+import { SmdMarking } from "@/components/tabs/smd-tab"
 import {
   DividerSchema,
   LedSchema,
@@ -778,6 +779,10 @@ export function CalcTab() {
         ) : (
           <Alert text={bandResult.error} />
         )}
+      </ToolPanel>
+
+      <ToolPanel index="06" title="SMD-маркировка">
+        <SmdMarking />
       </ToolPanel>
     </div>
   )

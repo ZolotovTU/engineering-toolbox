@@ -83,7 +83,7 @@ export default function LibraryPage() {
       {!configured ? (
         <p
           role="alert"
-          className="rounded-xl border border-destructive/40 bg-destructive/10 p-3 font-mono text-xs text-destructive"
+          className="rounded-xl border border-destructive/40 bg-destructive/10 p-3 font-mono text-xs text-foreground"
         >
           Не заданы NEXT_PUBLIC_SUPABASE_URL и NEXT_PUBLIC_SUPABASE_ANON_KEY.
           Скопируйте их из backend/.env в .env.local и перезапустите dev-сервер.

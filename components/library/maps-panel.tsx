@@ -236,7 +236,7 @@ export function MapsPanel({ token }: { token: string }) {
           {formError ? (
             <p
               role="alert"
-              className="rounded-md border border-destructive/40 bg-destructive/10 px-2 py-1.5 font-mono text-xs text-destructive sm:col-span-2"
+              className="rounded-md border border-destructive/40 bg-destructive/10 px-2 py-1.5 font-mono text-xs text-foreground sm:col-span-2"
             >
               {formError}
             </p>
@@ -253,7 +253,7 @@ export function MapsPanel({ token }: { token: string }) {
       {error ? (
         <p
           role="alert"
-          className="rounded-md border border-destructive/40 bg-destructive/10 px-2 py-1.5 font-mono text-xs text-destructive"
+          className="rounded-md border border-destructive/40 bg-destructive/10 px-2 py-1.5 font-mono text-xs text-foreground"
         >
           {error}
         </p>
