@@ -2,7 +2,7 @@
 
 import { useRef } from "react"
 import Link from "next/link"
-import { ArrowRight, Check, Wrench } from "lucide-react"
+import { Check, FileImage, Wrench } from "lucide-react"
 import { gsap } from "gsap"
 import { SplitText } from "gsap/SplitText"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
@@ -96,20 +96,27 @@ export function LandingHero() {
               PROBE
             </span>
           </Link>
-          <Link
-            href="/schematic"
-            className="inline-flex items-center rounded-full px-2 py-1 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-          >
-            Проверка схем
-          </Link>
           <Button
             nativeButton={false}
             size="sm"
+            variant="outline"
+            className="font-mono"
+            render={
+              <Link href="/schematic">
+                <FileImage />
+                Проверка схем
+              </Link>
+            }
+          />
+          <Button
+            nativeButton={false}
+            size="sm"
+            variant="outline"
             className="font-mono"
             render={
               <Link href="/tools">
+                <Wrench />
                 Инструменты
-                <ArrowRight />
               </Link>
             }
           />
