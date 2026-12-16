@@ -196,7 +196,7 @@ export function SmdMarking() {
       </div>
 
       <div className="flex flex-col gap-3 border-t border-border/50 pt-4">
-        <h3 className="font-mono text-[0.65rem] tracking-wide text-muted-foreground uppercase">
+        <h3 className="font-mono text-[0.65rem] text-muted-foreground uppercase">
           Номинал → код
         </h3>
         <div className="flex flex-col gap-1">
@@ -282,7 +282,7 @@ export function SmdMarking() {
       </div>
 
       <div className="flex flex-col gap-2 border-t border-border/50 pt-4 font-sans text-xs text-muted-foreground">
-        <h3 className="font-mono text-[0.65rem] tracking-wide text-muted-foreground uppercase">
+        <h3 className="font-mono text-[0.65rem] text-muted-foreground uppercase">
           Подсказки
         </h3>
         <p>

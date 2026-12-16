@@ -44,10 +44,10 @@ export function LandingPricing() {
     <section className="border-t">
       <Reveal className="mx-auto w-full max-w-5xl px-6 py-20">
         <div className="max-w-2xl">
-          <div className="font-mono text-[0.65rem] tracking-[0.18em] text-muted-foreground uppercase">
+          <div className="font-mono text-[0.65rem] text-muted-foreground uppercase">
             04 / Цены и вопросы
           </div>
-          <h2 className="mt-3 font-mono text-2xl font-medium tracking-[-0.03em] sm:text-3xl">
+          <h2 className="mt-3 font-mono text-2xl font-medium sm:text-3xl">
             Бесплатно: инструменты и проверка схем
           </h2>
           <p className="mt-3 text-balance text-muted-foreground">
@@ -59,14 +59,14 @@ export function LandingPricing() {
         <div className="mt-10 grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
           <div className="rounded-xl border bg-card p-5">
             <div className="flex items-baseline justify-between gap-3">
-              <span className="font-mono text-[0.65rem] tracking-[0.12em] text-muted-foreground uppercase">
+              <span className="font-mono text-[0.65rem] text-muted-foreground uppercase">
                 тариф
               </span>
               <span className="font-mono text-[0.65rem] text-muted-foreground">
                 0 ₽ · без подписки
               </span>
             </div>
-            <p className="mt-3 font-mono text-3xl font-medium tracking-tight">
+            <p className="mt-3 font-mono text-3xl font-medium">
               Бесплатно
             </p>
             <ul className="mt-4 flex flex-col gap-2">
@@ -78,7 +78,7 @@ export function LandingPricing() {
               ))}
             </ul>
             <div className="mt-5 border-t pt-4">
-              <span className="font-mono text-[0.6rem] tracking-[0.12em] text-muted-foreground uppercase">
+              <span className="font-mono text-[0.6rem] text-muted-foreground uppercase">
                 нет
               </span>
               <ul className="mt-2 flex flex-col gap-1.5">
@@ -96,7 +96,7 @@ export function LandingPricing() {
           </div>
 
           <div className="rounded-xl border bg-card p-5">
-            <span className="font-mono text-[0.65rem] tracking-[0.12em] text-muted-foreground uppercase">
+            <span className="font-mono text-[0.65rem] text-muted-foreground uppercase">
               вопросы
             </span>
             <div className="mt-2">

@@ -25,10 +25,10 @@ export function LandingTrust() {
     <section className="border-t">
       <Reveal className="mx-auto w-full max-w-5xl px-6 py-20">
         <div className="max-w-2xl">
-          <div className="font-mono text-[0.65rem] tracking-[0.18em] text-muted-foreground uppercase">
+          <div className="font-mono text-[0.65rem] text-muted-foreground uppercase">
             03 / Доверие
           </div>
-          <h2 className="mt-3 font-mono text-2xl font-medium tracking-[-0.03em] sm:text-3xl">
+          <h2 className="mt-3 font-mono text-2xl font-medium sm:text-3xl">
             Как устроен PROBE
           </h2>
           <p className="mt-3 text-balance text-muted-foreground">
@@ -45,7 +45,7 @@ export function LandingTrust() {
                 <span className="flex size-8 items-center justify-center rounded-md bg-muted text-foreground">
                   <Icon className="size-4" />
                 </span>
-                <span className="font-mono text-[0.65rem] tracking-[0.12em] uppercase">
+                <span className="font-mono text-[0.65rem] uppercase">
                   {label}
                 </span>
               </div>

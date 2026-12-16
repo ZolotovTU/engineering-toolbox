@@ -92,7 +92,7 @@ export function LandingHero() {
             <span className="flex size-6 items-center justify-center rounded-full bg-foreground text-background">
               <Wrench className="size-3.5" />
             </span>
-            <span className="font-mono text-xs font-medium tracking-tight">
+            <span className="font-mono text-xs font-medium">
               PROBE
             </span>
           </Link>
@@ -108,7 +108,7 @@ export function LandingHero() {
             className="font-mono"
             render={
               <Link href="/tools">
-                Открыть
+                Инструменты
                 <ArrowRight />
               </Link>
             }
@@ -118,12 +118,12 @@ export function LandingHero() {
 
       <div className="mx-auto grid w-full max-w-5xl gap-10 px-6 pt-32 pb-12 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
         <div className="hero-copy text-center lg:text-left">
-          <div className="inline-flex items-center gap-2 rounded-full border bg-card/60 px-3 py-1 font-mono text-[0.65rem] tracking-[0.18em] text-muted-foreground uppercase">
+          <div className="inline-flex items-center gap-2 rounded-full border bg-card/60 px-3 py-1 font-mono text-[0.65rem] text-muted-foreground uppercase">
             <span className="size-1.5 rounded-full bg-success" />
             Protobuf · CRC · Modbus RTU · Калькуляторы · ОУ · Проверка схем
           </div>
 
-          <h1 className="hero-title mt-6 max-w-xl font-mono text-4xl font-medium tracking-[-0.04em] text-balance sm:text-5xl lg:text-6xl">
+          <h1 className="hero-title mt-6 max-w-xl font-mono text-4xl font-medium text-balance sm:text-5xl lg:text-6xl">
             PROBE
           </h1>
 
@@ -137,27 +137,9 @@ export function LandingHero() {
             <Button
               nativeButton={false}
               size="lg"
-              className="h-10 px-5 text-sm"
-              render={
-                <Link href="/tools">
-                  Открыть инструменты
-                  <ArrowRight />
-                </Link>
-              }
-            />
-            <Button
-              nativeButton={false}
-              size="lg"
               variant="outline"
               className="h-10 px-5 text-sm"
               render={<Link href="#features">Что внутри</Link>}
-            />
-            <Button
-              nativeButton={false}
-              size="lg"
-              variant="outline"
-              className="h-10 px-5 text-sm"
-              render={<Link href="/schematic">Проверка схем</Link>}
             />
           </div>
 

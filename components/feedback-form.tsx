@@ -134,7 +134,7 @@ export function FeedbackForm() {
           <h2
             ref={thanksRef}
             tabIndex={-1}
-            className="font-mono text-base font-medium tracking-tight outline-none"
+            className="font-mono text-base font-medium outline-none"
           >
             Спасибо, сообщение отправлено
           </h2>

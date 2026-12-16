@@ -52,7 +52,7 @@ export default function SchematicPage() {
 
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="font-mono text-lg font-medium tracking-tight">
+          <h1 className="font-mono text-lg font-medium">
             PROBE · Проверка схем
           </h1>
           <p className="mt-1 font-mono text-[0.65rem] text-muted-foreground">

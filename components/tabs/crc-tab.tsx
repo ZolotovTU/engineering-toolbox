@@ -45,19 +45,19 @@ export function CrcTab() {
     <div className="flex flex-col gap-4">
       <ToolPanel index="01" title="Входные данные">
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="font-mono text-[0.65rem] tracking-[0.16em] text-muted-foreground uppercase">
+          <span className="font-mono text-[0.65rem] text-muted-foreground uppercase">
             Режим
           </span>
           <Button
             size="xs"
-            variant={mode === "hex" ? "default" : "outline"}
+            variant={mode === "hex" ? "active" : "outline"}
             onClick={() => setMode("hex")}
           >
             hex
           </Button>
           <Button
             size="xs"
-            variant={mode === "text" ? "default" : "outline"}
+            variant={mode === "text" ? "active" : "outline"}
             onClick={() => setMode("text")}
           >
             ASCII
@@ -82,7 +82,7 @@ export function CrcTab() {
         <div className="overflow-x-auto">
           <table className="w-full border-collapse font-mono text-xs">
             <thead>
-              <tr className="text-left font-mono text-[0.6rem] tracking-[0.12em] text-muted-foreground uppercase">
+              <tr className="text-left font-mono text-[0.6rem] text-muted-foreground uppercase">
                 <th className="border-b border-border/60 py-1 pr-2 font-normal">
                   Алгоритм
                 </th>

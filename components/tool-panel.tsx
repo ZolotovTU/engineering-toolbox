@@ -28,10 +28,10 @@ export function ToolPanel({
       )}
     >
       <div className="flex items-baseline gap-2">
-        <span className="font-mono text-[0.6rem] tracking-[0.18em] text-muted-foreground uppercase">
+        <span className="font-mono text-[0.6rem] text-muted-foreground uppercase">
           {index}
         </span>
-        <h2 className="font-mono text-[0.7rem] font-medium tracking-wide">
+        <h2 className="font-mono text-[0.7rem] font-medium">
           {title}
         </h2>
       </div>

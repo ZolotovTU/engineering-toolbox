@@ -92,7 +92,7 @@ const FEATURES: Feature[] = [
           ["CRC-32", "FA 69 30 D3"],
         ].map(([label, value]) => (
           <div key={label} className="rounded-md border bg-card px-2 py-1.5">
-            <div className="text-[0.55rem] tracking-[0.12em] text-muted-foreground uppercase">
+            <div className="text-[0.55rem] text-muted-foreground uppercase">
               {label}
             </div>
             <div className="mt-0.5 truncate">{value}</div>
@@ -158,10 +158,10 @@ export function LandingFeatures() {
       <Reveal className="mx-auto w-full max-w-5xl px-6 py-20">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-2xl">
-            <div className="font-mono text-[0.65rem] tracking-[0.18em] text-muted-foreground uppercase">
+            <div className="font-mono text-[0.65rem] text-muted-foreground uppercase">
               02 / Инструменты
             </div>
-            <h2 className="mt-3 font-mono text-2xl font-medium tracking-[-0.03em] sm:text-3xl">
+            <h2 className="mt-3 font-mono text-2xl font-medium sm:text-3xl">
               Пять инструментов и проверка схем
             </h2>
             <p className="mt-3 text-balance text-muted-foreground">
@@ -195,7 +195,7 @@ export function LandingFeatures() {
                 )}
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-[0.6rem] tracking-[0.18em] text-muted-foreground uppercase">
+                  <span className="font-mono text-[0.6rem] text-muted-foreground uppercase">
                     {index}
                   </span>
                   <div className="flex size-8 items-center justify-center rounded-md bg-muted text-foreground">

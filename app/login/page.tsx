@@ -84,7 +84,7 @@ export default function LoginPage() {
         На главную
       </Link>
 
-      <h1 className="font-mono text-lg font-medium tracking-tight">
+      <h1 className="font-mono text-lg font-medium">
         Вход в PROBE
       </h1>
       <p className="mt-1 mb-4 font-mono text-[0.65rem] text-foreground/80">

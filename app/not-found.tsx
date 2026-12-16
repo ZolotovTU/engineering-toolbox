@@ -8,10 +8,10 @@ export const metadata: Metadata = {
 export default function NotFound() {
   return (
     <main className="mx-auto w-full max-w-xl p-6">
-      <p className="font-mono text-[0.65rem] tracking-[0.18em] text-muted-foreground uppercase">
+      <p className="font-mono text-[0.65rem] text-muted-foreground uppercase">
         404
       </p>
-      <h1 className="mt-2 font-mono text-lg font-medium tracking-tight">
+      <h1 className="mt-2 font-mono text-lg font-medium">
         Страница не найдена
       </h1>
       <p className="mt-2 text-sm text-muted-foreground">

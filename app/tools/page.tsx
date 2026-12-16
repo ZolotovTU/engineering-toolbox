@@ -19,7 +19,7 @@ export default function ToolsPage() {
       </Link>
       <div className="mb-4 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="font-mono text-lg font-medium tracking-tight">
+          <h1 className="font-mono text-lg font-medium">
             PROBE
           </h1>
           <p className="mt-1 font-mono text-[0.65rem] text-muted-foreground">
@@ -33,7 +33,7 @@ export default function ToolsPage() {
           >
             Проверка схем
           </Link>
-          <span className="mt-0.5 inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[0.6rem] tracking-[0.16em] text-muted-foreground uppercase">
+          <span className="mt-0.5 inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[0.6rem] text-muted-foreground uppercase">
             <span className="size-1.5 rounded-full bg-success" />
             local · no server
           </span>

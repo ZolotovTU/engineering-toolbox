@@ -477,14 +477,14 @@ export function CalcTab() {
             <div className="flex flex-wrap items-center gap-1.5">
               <Button
                 size="xs"
-                variant={divMode === "forward" ? "default" : "outline"}
+                variant={divMode === "forward" ? "active" : "outline"}
                 onClick={() => setDivMode("forward")}
               >
                 Vout из R1, R2
               </Button>
               <Button
                 size="xs"
-                variant={divMode === "reverse" ? "default" : "outline"}
+                variant={divMode === "reverse" ? "active" : "outline"}
                 onClick={() => setDivMode("reverse")}
               >
                 R2 из Vout
@@ -634,7 +634,7 @@ export function CalcTab() {
                 <Button
                   key={m.value}
                   size="xs"
-                  variant={rcMode === m.value ? "default" : "outline"}
+                  variant={rcMode === m.value ? "active" : "outline"}
                   onClick={() => setRcMode(m.value)}
                 >
                   {m.label}
@@ -716,14 +716,14 @@ export function CalcTab() {
         <div className="flex items-center gap-1.5">
           <Button
             size="xs"
-            variant={bandCount === 4 ? "default" : "outline"}
+            variant={bandCount === 4 ? "active" : "outline"}
             onClick={() => setBandCount(4)}
           >
             4 полосы
           </Button>
           <Button
             size="xs"
-            variant={bandCount === 5 ? "default" : "outline"}
+            variant={bandCount === 5 ? "active" : "outline"}
             onClick={() => setBandCount(5)}
           >
             5 полос

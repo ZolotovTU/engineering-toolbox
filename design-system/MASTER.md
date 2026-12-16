@@ -118,17 +118,19 @@ primitive  →  semantic  →  component
 
 | Роль        | Шрифт                  | Классы                                                          | Размер (rem до масштаба) |
 | ----------- | ---------------------- | --------------------------------------------------------------- | ------------------------ |
-| Display     | JetBrains Mono 500     | `font-mono text-4xl sm:text-5xl lg:text-6xl tracking-[-0.04em]` | 2.25 / 3 / 3.75          |
-| H2          | JetBrains Mono 500     | `font-mono text-2xl sm:text-3xl tracking-[-0.03em]`             | 1.5 / 1.875              |
-| Panel title | JetBrains Mono 500     | `font-mono text-[0.7rem] tracking-wide`                         | 0.7                      |
-| Micro label | JetBrains Mono 400/500 | `font-mono text-[0.6rem] uppercase tracking-[0.18em]`           | 0.6                      |
-| Table head  | JetBrains Mono 400     | `font-mono text-[0.6rem] uppercase tracking-[0.12em]`           | 0.6                      |
+| Display     | JetBrains Mono 500     | `font-mono text-4xl sm:text-5xl lg:text-6xl`                    | 2.25 / 3 / 3.75          |
+| H2          | JetBrains Mono 500     | `font-mono text-2xl sm:text-3xl`                                | 1.5 / 1.875              |
+| Panel title | JetBrains Mono 500     | `font-mono text-[0.7rem]`                                       | 0.7                      |
+| Micro label | JetBrains Mono 400/500 | `font-mono text-[0.6rem] uppercase`                             | 0.6                      |
+| Table head  | JetBrains Mono 400     | `font-mono text-[0.6rem] uppercase`                             | 0.6                      |
 | Body        | Roboto 400             | `text-sm` / `text-base`                                         | 0.875 / 1                |
 | Data        | JetBrains Mono 400     | `font-mono text-xs`                                             | 0.75                     |
 | Button      | JetBrains Mono 500     | база `Button`                                                   | 0.75                     |
 | CTA         | JetBrains Mono 500     | `text-sm` + `h-10 px-5`                                         | 0.875                    |
 
 - `html { font-size: 120% }` — эффективный размер = rem × 1.2.
+- Дополнительный `letter-spacing`/`tracking-*` не используется: буквы не
+  растягиваются ни в метках, ни в заголовках.
 - Длинные абзацы — только Roboto.
 - Hex — uppercase, байты через пробел: `01 03 00 00 00 02`.
 - Единицы — с пробелом: `20 мА`, `5 В`, `250 Ом`.

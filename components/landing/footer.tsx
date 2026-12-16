@@ -23,7 +23,7 @@ export function LandingFooter() {
             href="/tools"
             className="inline-flex items-center gap-1 rounded-sm py-1 transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
-            Открыть инструменты
+            Инструменты
             <ArrowRight className="size-3.5" />
           </Link>
         </div>

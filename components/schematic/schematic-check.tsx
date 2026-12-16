@@ -343,7 +343,7 @@ export function SchematicCheck({ token }: { token: string }) {
 
           {answer.unreadable.length > 0 ? (
             <div className="flex flex-col gap-1">
-              <span className="font-mono text-[0.55rem] tracking-[0.16em] text-muted-foreground uppercase">
+              <span className="font-mono text-[0.55rem] text-muted-foreground uppercase">
                 не удалось прочитать
               </span>
               <ul className="list-inside list-disc font-sans text-[0.75rem] text-muted-foreground">
@@ -356,7 +356,7 @@ export function SchematicCheck({ token }: { token: string }) {
 
           {answer.questions.length > 0 ? (
             <div className="flex flex-col gap-1">
-              <span className="font-mono text-[0.55rem] tracking-[0.16em] text-muted-foreground uppercase">
+              <span className="font-mono text-[0.55rem] text-muted-foreground uppercase">
                 уточните
               </span>
               <ul className="list-inside list-disc font-sans text-[0.75rem] text-muted-foreground">
