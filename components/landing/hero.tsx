@@ -2,7 +2,7 @@
 
 import { useRef } from "react"
 import Link from "next/link"
-import { Check, FileImage, Wrench } from "lucide-react"
+import { Check, CircuitBoard, FileImage, Wrench } from "lucide-react"
 import { gsap } from "gsap"
 import { SplitText } from "gsap/SplitText"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
@@ -90,7 +90,7 @@ export function LandingHero() {
             className="flex items-center gap-2 rounded-full px-2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             <span className="flex size-6 items-center justify-center rounded-full bg-foreground text-background">
-              <Wrench className="size-3.5" />
+              <CircuitBoard className="size-3.5" />
             </span>
             <span className="font-mono text-xs font-medium">
               PROBE
