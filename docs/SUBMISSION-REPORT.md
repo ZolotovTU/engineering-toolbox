@@ -74,8 +74,10 @@ CRC, Modbus RTU, калькуляторы) + облачная библиотек
 - `docs/screenshots/checks.png` — 7/7 зелёных проверок PR.
 - `docs/screenshots/e2e-tools.png`, `e2e-feedback.png`, `e2e-library*.png` —
   e2e-сценарии.
-- `docs/screenshots/landing.png`, `register-map.png`, `assist.png`,
-  `catalog-editor.png` — живой продукт.
+- `docs/screenshots/landing.png`, `tools.png`, `schematic.png`,
+  `feedback.png`, `login.png` — актуальный продукт (обновлены 2026-12-16).
+- `docs/screenshots/register-map.png`, `assist.png`, `catalog-editor.png` —
+  исторические скриншоты удалённой библиотеки `/library`.
 
 ## Ограничения и принятые риски
 

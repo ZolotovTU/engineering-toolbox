@@ -34,13 +34,17 @@ PROBE — веб-приложение для ежедневной работы �
 
 - `/login` — вход через Supabase Auth.
 - `/schematic` — загрузка одной схемы PNG/JPG/WebP (≤3 МБ, ≤4096 px,
-  ≤12 Мп), необязательный фокус проверки и структурированный отчёт:
-  summary, замечания (severity/category/confidence), вопросы и нечитаемые
-  области.
-- Лимиты: 3 проверки в день и дневной бюджет 25 000 токенов на пользователя;
-  изображения не сохраняются — в журнале `schematic_checks` только метаданные.
-- Модель: vision-модель через polza.ai (strict JSON schema, primary + fallback);
-  ключ провайдера хранится только на сервере.
+  ≤12 Мп), необязательный фокус проверки и структурированный отчёт по strict
+  JSON schema: `summary`, `verdict`, `findings` (severity/category/confidence),
+  `questions`, `unreadable`.
+- Лимиты: 3 проверки в день, 25 000 токенов в день на пользователя и
+  глобальный дневной бюджет токенов/стоимости; квота — `GET /schematic/quota`.
+- Сервер валидирует ответ и пишет в журнал `schematic_checks` только метаданные
+  (хэш, размеры, модель, токены, стоимость, latency); изображение не сохраняется.
+- Модель по умолчанию: `deepseek/deepseek-v4.1-flash-1214` (primary,
+  `reasoning_effort=none`) + `qwen/qwen4-35b-a3b` (fallback) через polza.ai;
+  ключ провайдера хранится только на сервере, настройки — `SCHEMATIC_*`
+  в `backend/.env.example`.
 - План и ограничения: [docs/schematic-check/PLAN.md](docs/schematic-check/PLAN.md).
 
 ### Интерфейс
@@ -123,23 +127,6 @@ npm run model:pcb:stl  # резервный путь из STL
 
 Секреты не коммитятся; `.env*` в `.gitignore`.
 
-## AI-проверка схем
-
-`/schematic` принимает одно изображение PNG/JPG/WebP (≤3 МБ, ≤4096 px,
-≤12 Мп) и возвращает структурированный отчёт по strict JSON schema
-(`summary`, `verdict`, `findings`, `questions`, `unreadable`). Сервер
-валидирует ответ и пишет в журнал `schematic_checks` только метаданные:
-хэш, размеры, модель, токены, стоимость и latency; само изображение не
-сохраняется.
-
-- Лимиты: 3 проверки в день, 25 000 токенов в день на пользователя,
-  глобальный дневной бюджет токенов/стоимости; квота — `GET /schematic/quota`.
-- Модель по умолчанию: `deepseek/deepseek-v4.1-flash-1214` (primary,
-  `reasoning_effort=none`) + `qwen/qwen4-35b-a3b` (fallback); ключ провайдера
-  хранится только на backend.
-- Настройки — в `backend/.env.example` (`SCHEMATIC_*`), план —
-  [docs/schematic-check/PLAN.md](docs/schematic-check/PLAN.md).
-
 ## Отправка формы
 
 Форма `/feedback` отправляет сообщения через [Web3Forms](https://web3forms.com)
@@ -151,6 +138,14 @@ npm run model:pcb:stl  # резервный путь из STL
 - Запрос идёт с клиента напрямую на `https://api.web3forms.com/submit`.
 - При недоступности сервиса форма показывает ошибку и сохраняет введённый
   текст; honeypot (`botcheck`) отсекает ботов.
+
+## Скриншоты
+
+![Калькуляторы на /tools](docs/screenshots/tools.png)
+
+| AI-проверка схем (вход) | Обратная связь |
+|---|---|
+| ![Проверка схем](docs/screenshots/schematic.png) | ![Обратная связь](docs/screenshots/feedback.png) |
 
 ## Production
 

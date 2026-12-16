@@ -1,12 +1,15 @@
 # Security audit — PROBE
 
-**Date:** 2026-12-05
-**Scope:** Next.js frontend, FastAPI backend, Supabase schema/RLS, CI and
-deployment configuration.
+**Date:** 2026-12-05; обновлено 2026-12-16 (добавлен раздел по AI-проверке схем)
+**Scope:** Next.js frontend, FastAPI backend, Supabase schema/RLS, CI и deploy;
+AI-проверка схем `/schematic` (backend, миграции `0005–0006`, UI, hook
+`probe-guard`).
 **Method:** manual review against OWASP Top 10, secret scan, dependency audit,
-SAST and targeted contract tests.
+SAST и targeted contract tests. Полный ручной прогон сканеров ниже выполнен
+2026-12-05; изменения 2026-12-15/16 проверяются CI-job `security` на каждом
+PR (последние прогоны PR #32 и `main` — зелёные).
 
-## Tool results
+## Tool results (2026-12-05)
 
 | Tool | Version | Scope | Result |
 |---|---|---|---|
@@ -42,6 +45,35 @@ npm run test:unit:coverage
 | A08 | Software/Data Integrity | `npm ci`, pinned GitHub Actions by SHA, pinned Vercel/OpenCode CLI, no `pull_request_target`, trusted reviewer workspace, tests-guard + CODEOWNERS | Mitigated |
 | A09 | Logging/Monitoring | `X-Request-ID`, JSON request logs without query/body, `/health`, `/readyz`, uptime workflow + UptimeRobot | Mitigated |
 | A10 | SSRF | LLM base URL is fixed by config, not user input; no server-side fetch of user URLs; catalog `source_url` limited to http(s) | Mitigated |
+
+## AI-проверка схем `/schematic` (обновление 2026-12-16)
+
+**Scope:** `POST /schematic-check`, `GET /schematic/quota`, `backend/schematic.py`,
+`backend/llm.py`, `backend/main.py`, миграции `0005`/`0006`, UI
+`components/schematic/schematic-check.tsx`, `lib/schematic-image.ts`,
+`.opencode/plugins/probe-guard/index.ts`.
+
+| Область | Угроза | Мера | Доказательство |
+|---|---|---|---|
+| Доступ | Чужой пользователь читает журнал/квоту или вызывает AI без входа | `get_current_user` (Bearer JWT) на обоих маршрутах; RLS `schematic_checks_select_own`; запись только `service_role` | `0005`, `0006`, `test_schematic_requires_auth`, `test_schematic_quota_endpoint` |
+| Квоты и расход | Гонка TOCTOU на квоту, rate-limit или бюджет | Атомарные RPC `reserve_schematic_check` / `finalize_schematic_check` с `pg_advisory_xact_lock` на пользователя и глобально; резерв worst-case до вызова, фиксация факта после; лимиты 3/день, 25k токенов/день, 20 с, глобально 1 млн токенов и 500 ₽/день | `0006`, `test_schematic_daily_quota_is_three`, `test_schematic_rate_limited`, `test_schematic_daily_token_budget`, `test_schematic_global_budget` |
+| Вход | Битый base64, подмена MIME/magic bytes, огромные изображения, лишние поля | Pydantic `extra=forbid`, `image_base64` ≤ 4.6 млн символов (≤ 3 МБ бинарно), `focus` ≤ 500; проверка сигнатур PNG/JPEG/WebP, размеров (≤ 4096 px, ≤ 12 Мп) и совпадения MIME | `schematic.py` (`validate_image`, `parse_image_info`), `test_schematic_rejects_*`, `test_schematic_accepts_jpeg_and_webp_dimensions` |
+| Prompt injection | Текст/надписи на схеме как инструкции модели | System-промпт трактует текст на изображении как данные и требует отметить подозрительные инструкции; модель не имеет инструментов; ответ валидируется схемой | `SCHEMATIC_SYSTEM`, `validate_schematic_answer` |
+| Выход модели | Невалидный/пустой/не-JSON ответ или лишние поля | `response_format: json_schema` со `strict: true`; повторная валидация Pydantic (`extra=forbid`, длины, ≤ 5 findings); невалидный ответ → `503 ai_invalid_output` | `llm.py` (`complete_vision_json`), `test_schematic_validates_model_answer`, `test_schematic_handles_invalid_json_and_provider_error` |
+| Секреты и приватность | Утечка `POLZA_API_KEY`, `SUPABASE_SERVICE_KEY`, изображения или base64 в БД/логи | Ключи только в env backend; в журнале только SHA-256, размеры, MIME, модель, токены, стоимость, latency, `findings_count`, `focus`; изображение не сохраняется; запросы логируются без тел | `main.py` (`finish_log`, middleware), `0005`, `0006`, `docs/OPERATIONS.md` |
+| Отказоустойчивость | Зависший провайдер или исключение оставляет `reserved`-строку и съедает квоту | ≤ 2 вызовов (primary + fallback), общий дедлайн ≤ 50 с, таймаут попытки 35 с; неожиданное исключение → финализация `unavailable` → `503 ai_unavailable` | `llm.py`, `main.py`, `test_schematic_unexpected_llm_error_finalizes_reservation` |
+| Контекст агентов | Агент читает `.env` и выводит секреты в контекст | Hook `.opencode/plugins/probe-guard/index.ts` (`permission.evaluate`) запрещает доступ к `.env*` кроме `.env.example`; права агентов deny-first и гард в CI | `probe-guard/index.ts`, `scripts/check_reviewer_permissions.py` |
+| CI | Регрессия безопасности не проходит гейт | Job `security`: gitleaks, pip-audit, npm audit --omit=dev, semgrep, trusted-guard прав ревьюеров | `.github/workflows/ci.yml` |
+
+**Остаточные риски / следующие шаги:**
+
+- Golden-set evals для качества и ложных срабатываний AI-проверки ещё не
+  собраны (`docs/schematic-check/PLAN.md`).
+- Legacy backend-эндпоинты и таблицы библиотеки остаются до отдельной
+  миграции; их контракт и RLS покрыты прежними тестами.
+- Prompt injection полностью не устраняется на уровне LLM: ответ модели
+  считается предварительным, проходит серверную валидацию и не вызывает
+  инструменты.
 
 ## Findings and fixes
 
@@ -94,10 +126,11 @@ npm run test:unit:coverage
 - Secret scan: 61 commits, 1.28 MB, no leaks.
 - Semgrep: 262 rules (including GitHub Actions), 0 findings.
 - Dependency audit: 0 known vulnerabilities.
-- Contract tests: 184 passed; RLS integration suite: 8 tests (live project);
+- Contract tests: 225 passed, 11 integration deselected (прогон 2026-12-16);
+  frontend unit: 124 passed. RLS integration suite: 8 tests (live project);
   concurrency publish test: 1 passed (live project).
 - Blind spots: boundaries for addresses, lengths, paging, bit fields, catalog
-  payloads, AI input, CORS and auth headers.
+  payloads, schematic image validation, quotas and auth headers.
 
 ### CI scope vs local scope
 

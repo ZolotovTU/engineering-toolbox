@@ -15,15 +15,15 @@ progress:
 
 See: .planning/PROJECT.md (updated 2026-12-06)
 
-**Core value:** Офлайн-инструменты работают без сервера; облачная библиотека и AI добавляют ценность поверх.
-**Current focus:** Phase 2 — SMD passive decoder (PR #31 open, AI review fixes)
+**Core value:** Офлайн-инструменты работают без сервера; AI-проверка схем добавляет ценность поверх.
+**Current focus:** Phase 2 (SMD passive decoder, PR #31) merged; AI-проверка схем (PR #32) реализована вне GSD-фаз по `docs/schematic-check/PLAN.md`
 
 ## Current Position
 
-Phase: 2 of 2 (SMD passive decoder)
+Phase: 2 of 2 (SMD passive decoder) — merged (PR #31)
 Plan: 1 of 1 in current phase
-Status: PR #31 open — CI green; правки по второму заходу AI-ревью внесены локально, нужен push
-Last activity: 2026-12-15 — `lib/smd.ts`, панель в «Калькуляторах», 118 unit, UI-тест, a11y 0 нарушений
+Status: PR #31 и PR #32 merged в `main`; production задеплоен 2026-12-16
+Last activity: 2026-12-16 — AI-проверка схем `/schematic` (PR #32), 225 backend + 124 frontend unit, CI/AI review/prod smoke зелёные. Фича велась по `docs/schematic-check/PLAN.md`, отдельной GSD-фазы нет.
 
 Progress: [██████████] 100%
 

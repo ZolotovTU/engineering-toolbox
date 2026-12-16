@@ -1,5 +1,14 @@
 # E2E report — PROBE
 
+> **Историческая заметка (2026-12-16):** UI `/library` удалён и заменён
+> AI-проверкой схем `/schematic`; сценарий G3 и скриншоты `e2e-library*.png`,
+> `e2e-assist.png`, `assist.png`, `catalog-editor.png`, `register-map.png`
+> относятся к удалённой библиотеке и сохранены как исторические. Актуальный
+> offline e2e — `tests/e2e/test_golden.py`: tools + share-link, SMD-декодер,
+> feedback (success/error), удаление `/library` + гейт `/schematic`, ссылки
+> лендинга на проверку схем. Скриншоты `e2e-tools.png` и `e2e-feedback.png`
+> обновлены 2026-12-16.
+
 **Date:** 2026-12-05
 **Environment:** local Next.js 16 dev server (`localhost:3000`), FastAPI
 (`127.0.0.1:8000`), live Supabase project, Chromium 153 via Playwright 1.63.
