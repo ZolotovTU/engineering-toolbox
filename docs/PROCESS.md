@@ -9,9 +9,23 @@
 - `MEMORY.md` — решения, проверенные факты, открытые вопросы.
 - `opencode.json` — модели, провайдер polza.ai, read-only MCP `supabase`.
 - `.opencode/agents/*` — агенты-ревьюеры и специалисты; права deny-first.
+- `.opencode/plugins/probe-guard/index.ts` — hook `permission.evaluate`:
+  запрещает агенту читать/редактировать `.env` и упоминать секретные
+  env-файлы в shell-командах (`.env.example` разрешён).
 - `scripts/check_reviewer_permissions.py` — гард прав ревьюеров в CI.
 - Секреты — только в GitHub Secrets и локальных `.env` (вне git и контекста
   агентов). Модели и лимиты описаны в `docs/multi-agent/PLAN.md`.
+
+### Handoff-пакет
+
+| Артефакт | Файл |
+|---|---|
+| PRD | [PRD.md](PRD.md) |
+| User Stories + Acceptance Criteria | [USER-STORIES.md](USER-STORIES.md) |
+| Дизайн-система (`design.md`-контур) | [DESIGN.md](../DESIGN.md), `design-system/MASTER.md` |
+| Требования и чек-лист приёмки | [TZ.md](../TZ.md) |
+| План AI-проверки схем | [schematic-check/PLAN.md](schematic-check/PLAN.md) |
+| Контракт SMD-декодера | [smd-marking/CONTRACT.md](smd-marking/CONTRACT.md) |
 
 ## GSD-цикл
 
@@ -30,6 +44,14 @@
 
 Новый milestone `PROBE-02` (SMD passive decoder) ведётся тем же циклом:
 исследование → контракт → красные тесты → реализация → верификация → PR.
+
+**AI-проверка схем (PR #32) велась по `docs/schematic-check/PLAN.md`, а не
+отдельной GSD-фазой.** Этот документ заменяет фазу: решения и границы
+зафиксированы 2026-12-15 (обновлён 2026-12-16), реализация шла по его
+разделам «Модель и контроль токенов», «Поток», «API и ошибки», «Evals и
+тесты»; приёмка — CI (node, python, e2e, security), независимое AI-ревью
+PR #32 и production smoke после деплоя. Отдельная фаза
+`.planning/phases/PROBE-03-*` не создавалась.
 
 ## Независимое AI-ревью и security
 
@@ -167,6 +189,47 @@ Cron `opamp-nightly-audit` (`aut_26af38b16001LhLTIrormx6EfS`), 03:07 MSK:
 - `front-opamp` упёрся в лимит вывода, UI доделал оркестратор
   (`STATUS-FRONT.md`).
 - Локальное жюри Gemini не дало валидного `VERDICT`; приёмка — CI review.
+
+## Показательные кейсы «проблема → решение»
+
+### 1. Review-workflow исполнял конфиг из PR с ключом провайдера
+
+- **Проблема:** первый проход AI-ревью нашёл blocker — workflow запускал
+  `opencode.json` и агента из проверяемого PR с `POLZA_API_KEY` в окружении;
+  PR мог подменить конфиг и получить ключ или выполнить свой код.
+- **Решение:** ревьюеры работают в `/tmp/review` с доверенным конфигом из
+  workflow; из PR доступны только `pr.diff` и `stat.txt`; права агентов
+  deny-first, CLI ставится из доверенного каталога, а
+  `scripts/check_reviewer_permissions.py` проверяет это в CI.
+- **Итог:** blocker закрыт, гард покрыт 46 тестами и усилен trusted-запуском
+  из `main` (PR #17–#20). Источник: [reviews/REVIEW-01.md](reviews/REVIEW-01.md).
+
+### 2. E2E-тесты были зелёными при сломанной функциональности
+
+- **Проблема:** второй проход ревью выявил, что share-link тест читал
+  `page.url`, а не скопированную ссылку; live e2e выходил с кодом 0 без
+  credentials; тест формы проверял только `503`.
+- **Решение:** share-link проверяет `navigator.clipboard` и разбирает
+  `tab`/`input`; `E2E_REQUIRED=1` валит прогон без окружения; форма
+  проверяет `success:false` при HTTP 200 и `route.abort("timedout")` с
+  сохранением текста; `smoke_prod.py` считает transport error и неожиданный
+  статус провалом.
+- **Итог:** тесты стали проверять поведение, а не факт запуска (PR #16–#17,
+  `tests/e2e/test_golden.py`).
+
+### 3. Гонка квот AI-проверки схем (TOCTOU)
+
+- **Проблема:** первый проход ревью PR #32 показал, что проверка остатка
+  квоты и резервирование строки журнала были раздельными операциями: два
+  параллельных запроса могли превысить лимит 3/день, rate-limit или общий
+  бюджет; запись журнала шла с publishable-ключом.
+- **Решение:** миграция `0006` ввела атомарные RPC
+  `reserve_schematic_check` / `finalize_schematic_check` с
+  `pg_advisory_xact_lock` на пользователя и глобально; authenticated оставлен
+  только `SELECT` своих строк, запись — только `service_role`; при
+  неожиданном исключении резерв закрывается статусом `unavailable`.
+- **Итог:** гонка закрыта, добавлены тесты квот, rate-limit, бюджетов и
+  финализации резерва (PR #32, коммит `571b043`).
 
 ## Исследование проблем
 
