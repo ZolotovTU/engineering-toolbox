@@ -640,19 +640,33 @@ class SupabaseDocStore(_HttpClient):
 
 
 class SupabaseSchematicStore(_HttpClient):
+    """Schematic journal/quota over a server-only service role key.
+
+    The browser never receives this key. Table RLS stays closed for direct
+    client writes; atomic quota reservation is a security-definer RPC.
+    """
+
+    def __init__(self, settings: Settings) -> None:
+        service_key = settings.supabase_service_key.strip()
+        if not service_key:
+            raise StoreError("SUPABASE_SERVICE_KEY is not configured")
+        super().__init__(settings, access_token=service_key)
+        self._api_key = service_key
+
     def usage_since(self, user_id: str | None, since: str) -> dict[str, Any]:
         params: dict[str, Any] = {
             "select": "id,user_id,status,total_tokens,cost_rub,created_at",
             "created_at": f"gte.{since}",
             "order": "created_at.desc",
-            "limit": "1000",
+            "limit": "10000",
         }
         if user_id is not None:
             params["user_id"] = f"eq.{user_id}"
         response = self.request("GET", "/rest/v1/schematic_checks", params=params)
         payload = self.check(response, "schematic usage")
         rows = payload if isinstance(payload, list) else []
-        checks = sum(1 for row in rows if row.get("status") in {"ok", "invalid_output"})
+        counted = {"ok", "invalid_output", "reserved"}
+        checks = sum(1 for row in rows if row.get("status") in counted)
         tokens = 0
         cost = 0.0
         for row in rows:
@@ -672,18 +686,25 @@ class SupabaseSchematicStore(_HttpClient):
             "last_at": last_at,
         }
 
-    def log_check(self, payload: dict[str, Any]) -> None:
+    def reserve_check(self, payload: dict[str, Any]) -> dict[str, Any]:
+        response = self.request(
+            "POST",
+            "/rest/v1/rpc/reserve_schematic_check",
+            json=payload,
+            headers={"Content-Type": "application/json"},
+        )
+        result = self.check(response, "schematic reserve")
+        return result if isinstance(result, dict) else {}
+
+    def finalize_check(self, check_id: str, payload: dict[str, Any]) -> None:
         self.check(
             self.request(
                 "POST",
-                "/rest/v1/schematic_checks",
-                json=payload,
-                headers={
-                    "Content-Type": "application/json",
-                    "Prefer": "return=minimal",
-                },
+                "/rest/v1/rpc/finalize_schematic_check",
+                json={"p_id": check_id, **payload},
+                headers={"Content-Type": "application/json"},
             ),
-            "schematic log",
+            "schematic finalize",
         )
 
 

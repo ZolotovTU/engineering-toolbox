@@ -49,7 +49,8 @@ Swagger: <http://127.0.0.1:8000/docs>.
 1. Создать проект Supabase Cloud.
 2. SQL Editor → выполнить по порядку `supabase/migrations/0001_init.sql`,
    `0002_harden_grants.sql`, `0003_catalog_editor_read.sql`,
-   `0004_security_hardening.sql`, `0005_schematic_checks.sql`.
+   `0004_security_hardening.sql`, `0005_schematic_checks.sql`,
+   `0006_schematic_checks_hardening.sql`.
    Функции `private.is_editor()` / `private.is_admin()` живут в схеме
    `private` — PostgREST её не отдаёт, RLS-политики продолжают работать.
 3. Проверить: `Database → Extensions → vector` включено, таблицы в `public`.

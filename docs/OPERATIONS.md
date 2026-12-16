@@ -35,8 +35,10 @@ immutable deployment URL; после передеплоя они отдают `D
   падение видно в GitHub Actions и уведомлениях watchеров репозитория.
   UptimeRobot — опционально.
 - Smoke: `python scripts/smoke_prod.py --production` — 21 проверка.
-- Миграции: `0001`–`0005` (`0005_schematic_checks.sql` — журнал проверок схем,
-  только метаданные; применена в Supabase 2026-12-16).
+- Миграции: `0001`–`0006` (`0005_schematic_checks.sql` — журнал проверок схем,
+  только метаданные; `0006_schematic_checks_hardening.sql` — запись только
+  service-role и атомарные RPC `reserve_schematic_check` /
+  `finalize_schematic_check`; применены в Supabase 2026-12-16).
 
 `/docs` и `/openapi.json` отключены при `VERCEL_ENV=production`.
 
@@ -69,7 +71,9 @@ Python-функцию `api/index.py`, поэтому в runner ставится 
      `NEXT_PUBLIC_API_URL=/api` (если не задать, production-сборка сама
      использует `/api`; локально в `.env.local` — `http://127.0.0.1:8000`);
    - API-функция: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`,
-     `POLZA_API_KEY`, `SCHEMATIC_MODEL`, `SCHEMATIC_FALLBACK_MODEL`,
+     `SUPABASE_SERVICE_KEY` (только сервер: журнал/квоты `schematic_checks`,
+     никогда не `NEXT_PUBLIC_*`), `POLZA_API_KEY`, `SCHEMATIC_MODEL`,
+     `SCHEMATIC_FALLBACK_MODEL`,
      `SCHEMATIC_REASONING_EFFORT`, `SCHEMATIC_MAX_TOKENS`,
      `SCHEMATIC_DAILY_CHECKS`, `SCHEMATIC_DAILY_TOKENS`,
      `SCHEMATIC_GLOBAL_DAILY_TOKENS`, `SCHEMATIC_GLOBAL_DAILY_COST_RUB`,

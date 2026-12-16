@@ -91,6 +91,16 @@ function canvasToBlob(
   return new Promise((resolve) => canvas.toBlob(resolve, type, quality))
 }
 
+function actualMediaType(
+  blob: Blob | null,
+  fallback: SchematicMediaType
+): SchematicMediaType {
+  const type = blob?.type
+  return SCHEMATIC_MEDIA_TYPES.includes(type as SchematicMediaType)
+    ? (type as SchematicMediaType)
+    : fallback
+}
+
 export async function prepareSchematicImage(
   file: File
 ): Promise<PreparedSchematicImage> {
@@ -111,14 +121,14 @@ export async function prepareSchematicImage(
     context.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
 
     let blob = await canvasToBlob(canvas, "image/png")
-    let mediaType: SchematicMediaType = "image/png"
+    let mediaType = actualMediaType(blob, "image/png")
     if (!blob || blob.size > SCHEMATIC_MAX_BYTES) {
       blob = await canvasToBlob(canvas, "image/jpeg", 0.9)
-      mediaType = "image/jpeg"
+      mediaType = actualMediaType(blob, "image/jpeg")
     }
     if (!blob || blob.size > SCHEMATIC_MAX_BYTES) {
       blob = await canvasToBlob(canvas, "image/webp", 0.9)
-      mediaType = "image/webp"
+      mediaType = actualMediaType(blob, "image/webp")
     }
     if (!blob || blob.size > SCHEMATIC_MAX_BYTES) {
       throw new Error(

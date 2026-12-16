@@ -39,11 +39,13 @@ describe("fitImageSize", () => {
   })
 
   it("downscales by total pixel budget and keeps aspect ratio", () => {
-    const size = fitImageSize(6000, 4000)
+    const size = fitImageSize(5000, 5000)
     assert.ok(size)
     assert.ok(size.width <= SCHEMATIC_MAX_SIDE)
     assert.ok(size.width * size.height <= SCHEMATIC_MAX_PIXELS)
-    assert.ok(Math.abs(size.width / size.height - 1.5) < 0.01)
+    // Both sides would fit 4096 px individually, so the pixel budget must cap it.
+    assert.ok(size.width < SCHEMATIC_MAX_SIDE)
+    assert.ok(Math.abs(size.width / size.height - 1) < 0.01)
   })
 
   it("rejects non-positive and non-finite dimensions", () => {

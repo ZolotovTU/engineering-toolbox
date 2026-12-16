@@ -445,31 +445,107 @@ class FakeSchematicStore:
         self.rows: list[dict[str, Any]] = []
         self.log_calls = 0
 
-    def usage_since(self, user_id: str | None, since: str) -> dict[str, Any]:
-        since_dt = datetime.fromisoformat(since.replace("Z", "+00:00"))
+    @staticmethod
+    def _parse_dt(value: Any) -> datetime:
+        return datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+
+    def _rows_since(
+        self, since: str, user_id: str | None = None, *, include_reserved: bool = True
+    ) -> list[dict[str, Any]]:
+        since_dt = self._parse_dt(since)
+        counted = {"ok", "invalid_output"}
+        if include_reserved:
+            counted.add("reserved")
         rows = []
         for row in self.rows:
-            created = datetime.fromisoformat(str(row["created_at"]).replace("Z", "+00:00"))
-            if created < since_dt:
+            if row.get("status") not in counted:
+                continue
+            if self._parse_dt(row["created_at"]) < since_dt:
                 continue
             if user_id is not None and row.get("user_id") != user_id:
                 continue
             rows.append(row)
         rows.sort(key=lambda row: str(row["created_at"]), reverse=True)
-        checks = sum(1 for row in rows if row.get("status") in {"ok", "invalid_output"})
+        return rows
+
+    def usage_since(self, user_id: str | None, since: str) -> dict[str, Any]:
+        rows = self._rows_since(since, user_id)
         return {
-            "checks": checks,
+            "checks": len(rows),
             "tokens": sum(int(row.get("total_tokens") or 0) for row in rows),
             "cost_rub": round(sum(float(row.get("cost_rub") or 0) for row in rows), 6),
             "last_at": rows[0]["created_at"] if rows else None,
         }
 
-    def log_check(self, payload: dict[str, Any]) -> None:
-        self.log_calls += 1
-        row = dict(payload)
-        row.setdefault("id", str(uuid.uuid4()))
-        row.setdefault("created_at", now())
+    def reserve_check(self, payload: dict[str, Any]) -> dict[str, Any]:
+        current = datetime.now(UTC)
+        day_start = current.replace(hour=0, minute=0, second=0, microsecond=0)
+        since = day_start.isoformat()
+        user_rows = self._rows_since(since, payload["p_user_id"])
+        global_rows = self._rows_since(since)
+        checks = len(user_rows)
+        tokens = sum(int(row.get("total_tokens") or 0) for row in user_rows)
+        global_tokens = sum(int(row.get("total_tokens") or 0) for row in global_rows)
+        global_cost = sum(float(row.get("cost_rub") or 0) for row in global_rows)
+        usage = {
+            "checks": checks,
+            "tokens": tokens,
+            "last_at": user_rows[0]["created_at"] if user_rows else None,
+        }
+        reserved = int(payload.get("p_reserved_tokens") or 0)
+        reserved_cost = float(payload.get("p_reserved_cost") or 0)
+        if checks >= int(payload.get("p_max_checks") or 3):
+            return {"allowed": False, "reason": "quota_exceeded", "usage": usage}
+        last_at = usage["last_at"]
+        if last_at:
+            elapsed = (current - self._parse_dt(last_at)).total_seconds()
+            if elapsed < int(payload.get("p_rate_seconds") or 20):
+                return {"allowed": False, "reason": "rate_limited", "usage": usage}
+        if tokens + reserved > int(payload.get("p_daily_tokens") or 25000):
+            return {"allowed": False, "reason": "budget_exceeded", "usage": usage}
+        if global_tokens + reserved > int(payload.get("p_global_tokens") or 1_000_000):
+            return {"allowed": False, "reason": "budget_exceeded", "usage": usage}
+        if global_cost + reserved_cost > float(payload.get("p_global_cost") or 500):
+            return {"allowed": False, "reason": "budget_exceeded", "usage": usage}
+        row = {
+            "id": str(uuid.uuid4()),
+            "created_at": current.isoformat(),
+            "status": "reserved",
+            "user_id": payload["p_user_id"],
+            "prompt_version": payload["p_prompt_version"],
+            "image_sha256": payload["p_image_sha256"],
+            "image_bytes": payload["p_image_bytes"],
+            "width": payload["p_width"],
+            "height": payload["p_height"],
+            "media_type": payload["p_media_type"],
+            "focus": payload["p_focus"],
+            "total_tokens": reserved,
+            "cost_rub": reserved_cost,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "findings_count": 0,
+        }
         self.rows.append(row)
+        self.log_calls += 1
+        return {"allowed": True, "check_id": row["id"], "usage": usage}
+
+    def finalize_check(self, check_id: str, payload: dict[str, Any]) -> None:
+        for row in self.rows:
+            if row["id"] == check_id:
+                row.update(
+                    {
+                        "status": payload["p_status"],
+                        "model": payload["p_model"],
+                        "usage": payload["p_usage"],
+                        "prompt_tokens": payload["p_prompt_tokens"],
+                        "completion_tokens": payload["p_completion_tokens"],
+                        "total_tokens": payload["p_total_tokens"],
+                        "cost_rub": payload["p_cost_rub"],
+                        "findings_count": payload["p_findings_count"],
+                        "latency_ms": payload["p_latency_ms"],
+                    }
+                )
+                return
 
 
 def find_bit_overlaps(registers: list[dict[str, Any]]) -> list[dict[str, Any]]:

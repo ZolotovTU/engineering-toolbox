@@ -231,6 +231,43 @@ def test_complete_vision_json_requires_model_and_handles_provider_errors():
         )
 
 
+def test_complete_vision_json_reports_invalid_output_for_bad_json():
+    client = PolzaLlmClient(
+        make_settings(schematic_fallback_model=""),
+        http=FakeHttp([chat_response("not json")]),
+    )
+    with pytest.raises(LlmInvalidOutput):
+        client.complete_vision_json(
+            system="s",
+            user="u",
+            schema={},
+            name="n",
+            image_base64="AAAA",
+            media_type="image/png",
+        )
+
+
+class BadJsonResponse(FakeResponse):
+    def json(self):
+        raise ValueError("not json")
+
+
+def test_complete_vision_json_handles_non_json_provider_body():
+    client = PolzaLlmClient(
+        make_settings(schematic_fallback_model=""),
+        http=FakeHttp([BadJsonResponse(200)]),
+    )
+    with pytest.raises(LlmInvalidOutput):
+        client.complete_vision_json(
+            system="s",
+            user="u",
+            schema={},
+            name="n",
+            image_base64="AAAA",
+            media_type="image/png",
+        )
+
+
 def test_embed_returns_vectors_and_usage():
     http = FakeHttp(
         [

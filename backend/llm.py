@@ -201,10 +201,17 @@ class PolzaLlmClient:
                 last_error = LlmUnavailable(f"provider HTTP {response.status_code}")
                 continue
 
-            payload = response.json()
+            try:
+                payload = response.json()
+            except ValueError:
+                last_error = LlmInvalidOutput("provider returned non-JSON body")
+                continue
+            if not isinstance(payload, dict):
+                last_error = LlmInvalidOutput("provider returned non-object body")
+                continue
             choice = (payload.get("choices") or [{}])[0]
-            content = (choice.get("message") or {}).get("content") or ""
-            if not content.strip():
+            content = (choice.get("message") or {}).get("content")
+            if not isinstance(content, str) or not content.strip():
                 last_error = LlmInvalidOutput("model returned empty content")
                 continue
             try:
@@ -219,6 +226,8 @@ class PolzaLlmClient:
             self.last_model = model
             return parsed
 
+        if isinstance(last_error, LlmInvalidOutput):
+            raise last_error
         raise LlmUnavailable(str(last_error) if last_error else "all attempts failed")
 
     @staticmethod

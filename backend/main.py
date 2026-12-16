@@ -33,6 +33,7 @@ from deps import (
     RagStore,
     RegisterStore,
     SchematicStore,
+    StoreError,
 )
 from fastapi import (
     Depends,
@@ -258,10 +259,15 @@ def get_rag(
 
 
 def get_schematic_store(
-    authorization: Annotated[str | None, Header()] = None,
-    settings: Annotated[Settings, Depends(get_settings)] = ...,
+    settings: Annotated[Settings, Depends(get_settings)],
 ) -> SchematicStore:
-    return SupabaseSchematicStore(settings, access_token=extract_bearer(authorization))
+    try:
+        return SupabaseSchematicStore(settings)
+    except StoreError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail={"code": "store_unavailable"},
+        ) from exc
 
 
 # ---------------------------------------------------------------------------
@@ -1230,25 +1236,6 @@ def _quota_payload(
     }
 
 
-def _schematic_log(store: SchematicStore, payload: dict[str, Any]) -> None:
-    try:
-        store.log_check(payload)
-    except Exception as exc:  # noqa: BLE001 - journal must not hide AI result
-        logger.warning("schematic journal failed: %s", type(exc).__name__)
-
-
-def _check_rate(last_at: Any, now: datetime, min_seconds: int) -> bool:
-    if not isinstance(last_at, str) or not last_at.strip():
-        return True
-    try:
-        parsed = datetime.fromisoformat(last_at.replace("Z", "+00:00"))
-    except ValueError:
-        return True
-    if parsed.tzinfo is None:
-        parsed = parsed.replace(tzinfo=UTC)
-    return (now - parsed).total_seconds() >= min_seconds
-
-
 @app.get("/schematic/quota")
 def schematic_quota(
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -1289,49 +1276,51 @@ def schematic_check(
 
     compact_b64 = "".join(body.image_base64.split())
 
+    estimated_input = estimate_input_tokens(info.width, info.height)
+    reservation = estimated_input + settings.schematic_max_tokens
+    reservation_cost = estimate_cost_rub(estimated_input, settings.schematic_max_tokens, settings)
+    image_sha = hashlib.sha256(image_bytes).hexdigest()
+
     try:
-        usage = store.usage_since(user.id, day_start.isoformat())
-        global_usage = store.usage_since(None, day_start.isoformat())
+        reserved = store.reserve_check(
+            {
+                "p_user_id": user.id,
+                "p_prompt_version": settings.schematic_prompt_version,
+                "p_image_sha256": image_sha,
+                "p_image_bytes": info.bytes,
+                "p_width": info.width,
+                "p_height": info.height,
+                "p_media_type": info.media_type,
+                "p_focus": (body.focus or "").strip() or None,
+                "p_reserved_tokens": reservation,
+                "p_reserved_cost": reservation_cost,
+                "p_max_checks": settings.schematic_daily_checks,
+                "p_daily_tokens": settings.schematic_daily_tokens,
+                "p_global_tokens": settings.schematic_global_daily_tokens,
+                "p_global_cost": settings.schematic_global_daily_cost_rub,
+                "p_rate_seconds": settings.schematic_rate_limit_seconds,
+            }
+        )
     except Exception as exc:  # noqa: BLE001
         map_store_errors(exc)
 
+    if not reserved.get("allowed"):
+        reason = str(reserved.get("reason") or "budget_exceeded")
+        usage = reserved.get("usage") or {}
+        extra: dict[str, Any] = {}
+        if reason == "quota_exceeded":
+            extra["quota"] = _quota_payload(
+                settings,
+                int(usage.get("checks") or 0),
+                int(usage.get("tokens") or 0),
+                reset_at,
+            )
+        error(status.HTTP_429_TOO_MANY_REQUESTS, reason, **extra)
+
+    check_id = str(reserved.get("check_id") or "")
+    usage = reserved.get("usage") or {}
     checks = int(usage.get("checks") or 0)
     tokens_used = int(usage.get("tokens") or 0)
-    if checks >= settings.schematic_daily_checks:
-        error(
-            status.HTTP_429_TOO_MANY_REQUESTS,
-            "quota_exceeded",
-            quota=_quota_payload(settings, checks, tokens_used, reset_at),
-        )
-    if not _check_rate(usage.get("last_at"), now, settings.schematic_rate_limit_seconds):
-        error(status.HTTP_429_TOO_MANY_REQUESTS, "rate_limited")
-    if int(global_usage.get("tokens") or 0) >= settings.schematic_global_daily_tokens:
-        error(status.HTTP_429_TOO_MANY_REQUESTS, "budget_exceeded")
-    if float(global_usage.get("cost_rub") or 0) >= settings.schematic_global_daily_cost_rub:
-        error(status.HTTP_429_TOO_MANY_REQUESTS, "budget_exceeded")
-
-    estimated_input = estimate_input_tokens(info.width, info.height)
-    reservation = estimated_input + settings.schematic_max_tokens
-    if tokens_used + reservation > settings.schematic_daily_tokens:
-        error(
-            status.HTTP_429_TOO_MANY_REQUESTS,
-            "budget_exceeded",
-            quota=_quota_payload(settings, checks, tokens_used, reset_at),
-        )
-    if int(global_usage.get("tokens") or 0) + reservation > settings.schematic_global_daily_tokens:
-        error(status.HTTP_429_TOO_MANY_REQUESTS, "budget_exceeded")
-
-    image_sha = hashlib.sha256(image_bytes).hexdigest()
-    base_log: dict[str, Any] = {
-        "user_id": user.id,
-        "prompt_version": settings.schematic_prompt_version,
-        "image_sha256": image_sha,
-        "image_bytes": info.bytes,
-        "width": info.width,
-        "height": info.height,
-        "media_type": info.media_type,
-        "focus": (body.focus or "").strip() or None,
-    }
 
     def finish_log(
         status_code: str,
@@ -1344,21 +1333,23 @@ def schematic_check(
         usage_json: dict[str, Any] | None = None,
     ) -> None:
         latency = int((time.perf_counter() - started) * 1000)
-        _schematic_log(
-            store,
-            {
-                **base_log,
-                "status": status_code,
-                "model": model,
-                "usage": usage_json,
-                "prompt_tokens": prompt_tokens,
-                "completion_tokens": completion_tokens,
-                "total_tokens": total_tokens,
-                "cost_rub": estimate_cost_rub(prompt_tokens, completion_tokens, settings),
-                "findings_count": findings_count,
-                "latency_ms": latency,
-            },
-        )
+        try:
+            store.finalize_check(
+                check_id,
+                {
+                    "p_status": status_code,
+                    "p_model": model,
+                    "p_usage": usage_json,
+                    "p_prompt_tokens": prompt_tokens,
+                    "p_completion_tokens": completion_tokens,
+                    "p_total_tokens": total_tokens,
+                    "p_cost_rub": estimate_cost_rub(prompt_tokens, completion_tokens, settings),
+                    "p_findings_count": findings_count,
+                    "p_latency_ms": latency,
+                },
+            )
+        except Exception as exc:  # noqa: BLE001 - reservation stays charged
+            logger.warning("schematic finalize failed: %s", type(exc).__name__)
 
     try:
         raw = llm.complete_vision_json(
