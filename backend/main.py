@@ -1368,6 +1368,10 @@ def schematic_check(
         logger.warning("schematic provider unavailable: %s", exc)
         finish_log("unavailable", model=settings.schematic_model)
         error(status.HTTP_503_SERVICE_UNAVAILABLE, "ai_unavailable")
+    except Exception as exc:  # noqa: BLE001 - never leave a reserved row behind
+        logger.warning("schematic provider unexpected error: %s", type(exc).__name__)
+        finish_log("unavailable", model=settings.schematic_model)
+        error(status.HTTP_503_SERVICE_UNAVAILABLE, "ai_unavailable")
 
     try:
         data = validate_schematic_answer(raw)

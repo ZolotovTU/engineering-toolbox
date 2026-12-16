@@ -31,7 +31,7 @@ with sync_playwright() as p:
     ]:
         check(f"landing section: {text}", page.get_by_text(text, exact=False).count() > 0)
 
-    check("FAQ details rendered", page.locator("details").count() >= 4)
+    check("FAQ details rendered", page.locator("details").count() == 5)
     page.locator("summary").first.click()
     check(
         "FAQ opens",

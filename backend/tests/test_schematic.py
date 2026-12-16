@@ -115,10 +115,7 @@ def test_schematic_rejects_mismatched_magic(api, user_headers):
         headers=user_headers,
     )
     assert response.status_code == 422
-    assert response.json()["detail"]["code"] in {
-        "invalid_image",
-        "unsupported_type",
-    }
+    assert response.json()["detail"]["code"] == "unsupported_type"
 
 
 def test_schematic_rejects_too_many_pixels(api, user_headers):
@@ -170,6 +167,28 @@ def test_schematic_handles_invalid_json_and_provider_error(api, user_headers, ot
     assert response.status_code == 503
     assert response.json()["detail"]["code"] == "ai_unavailable"
     assert api.schematic.rows[-1]["status"] == "unavailable"
+
+
+def test_schematic_unexpected_llm_error_finalizes_reservation(api, user_headers):
+    class BoomLlm:
+        model = "fake-model"
+        last_usage = None
+        last_model = None
+
+        def complete_vision_json(self, **_kwargs):
+            raise RuntimeError("boom")
+
+    api.client_app.app.dependency_overrides[api.client_app.get_llm] = lambda: BoomLlm()
+    try:
+        response = api.client.post("/schematic-check", json=payload(), headers=user_headers)
+        assert response.status_code == 503
+        assert response.json()["detail"]["code"] == "ai_unavailable"
+        assert api.schematic.rows[-1]["status"] == "unavailable"
+        quota = api.client.get("/schematic/quota", headers=user_headers).json()["quota"]
+        assert quota["used"] == 0
+        assert quota["tokens_used"] == 0
+    finally:
+        api.client_app.app.dependency_overrides[api.client_app.get_llm] = lambda: api.llm
 
 
 def test_schematic_daily_quota_is_three(api, user_headers):
@@ -239,8 +258,12 @@ def test_schematic_rejects_webp_invalid_headers_and_accepts_vp8():
     import pytest
     from schematic import ImageValidationError, parse_image_info
 
+    bad_chunk = bytearray(30)
+    bad_chunk[0:4] = b"RIFF"
+    bad_chunk[8:12] = b"WEBP"
+    bad_chunk[12:16] = b"XXXX"
     with pytest.raises(ImageValidationError) as error:
-        parse_image_info(b"RIFF0000WEBPxxxx", "image/webp")
+        parse_image_info(bytes(bad_chunk), "image/webp")
     assert error.value.code == "invalid_image"
 
     # VP8 lossy key frame header with start code and 320x240 dimensions.

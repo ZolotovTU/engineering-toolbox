@@ -82,8 +82,8 @@ python scripts/smoke_api.py                          # сквозной сцен
 ≤4096 px, ≤12 Мп) и возвращает strict-JSON отчёт. Лимиты: 3 проверки/день,
 25 000 токенов/день, глобальный бюджет; журнал `schematic_checks` без
 изображений. Модели задаются `SCHEMATIC_MODEL` / `SCHEMATIC_FALLBACK_MODEL`
-(по умолчанию `qwen/qwen4-35b-a3b` с `reasoning_effort=none` и
-`google/gemma-4-26b-a4b-it`), см. `.env.example`.
+(по умолчанию `deepseek/deepseek-v4.1-flash-1214` с `reasoning_effort=none` и
+`qwen/qwen4-35b-a3b`), см. `.env.example`.
 
 ## Legacy: AI-помощник по документации
 

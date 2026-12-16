@@ -209,8 +209,10 @@ class PolzaLlmClient:
             if not isinstance(payload, dict):
                 last_error = LlmInvalidOutput("provider returned non-object body")
                 continue
-            choice = (payload.get("choices") or [{}])[0]
-            content = (choice.get("message") or {}).get("content")
+            choices = payload.get("choices")
+            choice = choices[0] if isinstance(choices, list) and choices else None
+            message = choice.get("message") if isinstance(choice, dict) else None
+            content = message.get("content") if isinstance(message, dict) else None
             if not isinstance(content, str) or not content.strip():
                 last_error = LlmInvalidOutput("model returned empty content")
                 continue
