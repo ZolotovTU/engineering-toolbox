@@ -137,7 +137,7 @@ export function ModbusTab() {
           <div className="overflow-x-auto">
             <table className="w-full border-collapse font-mono text-xs">
               <thead>
-                <tr className="text-left font-mono text-[0.6rem] tracking-[0.12em] text-muted-foreground uppercase">
+                <tr className="text-left font-mono text-[0.6rem] text-muted-foreground uppercase">
                   <th className="border-b border-border/60 py-1 pr-3 font-normal">
                     Смещ.
                   </th>

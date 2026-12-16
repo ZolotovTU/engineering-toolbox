@@ -18,7 +18,7 @@ export function AppPreview() {
           <span className="size-2 rounded-full bg-foreground/15" />
           <span className="size-2 rounded-full bg-foreground/25" />
           <span className="size-2 rounded-full bg-foreground/35" />
-          <span className="ml-2 font-mono text-[0.65rem] tracking-wide text-foreground/70">
+          <span className="ml-2 font-mono text-[0.65rem] text-foreground/70">
             engineering-toolbox / CRC
           </span>
         </div>
@@ -40,7 +40,7 @@ export function AppPreview() {
           </div>
 
           <div className="min-w-0 p-4">
-            <div className="font-mono text-[0.6rem] tracking-[0.16em] text-muted-foreground uppercase">
+            <div className="font-mono text-[0.6rem] text-muted-foreground uppercase">
               Входные байты
             </div>
             <div className="mt-1 rounded-md border bg-muted/40 px-3 py-2 font-mono text-xs">
@@ -56,7 +56,7 @@ export function AppPreview() {
 
             <div className="mt-3 overflow-x-auto">
               <table className="w-full text-[0.7rem] whitespace-nowrap">
-                <thead className="font-mono text-[0.6rem] tracking-[0.12em] text-muted-foreground uppercase">
+                <thead className="font-mono text-[0.6rem] text-muted-foreground uppercase">
                   <tr>
                     <th className="text-left font-medium">Алгоритм</th>
                     <th className="hidden text-right font-medium sm:table-cell">

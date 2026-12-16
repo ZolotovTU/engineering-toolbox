@@ -1,4 +1,4 @@
-"""Create the two test accounts and grant the editor role (idempotent).
+"""Create the four test accounts and grant the editor role (idempotent).
 
 Requires SUPABASE_SERVICE_KEY in backend/.env. Passwords are generated locally
 and written to .env; they are never printed.
@@ -29,6 +29,18 @@ USERS = [
         "email_env": "SUPABASE_TEST_BORIS_EMAIL",
         "password_env": "SUPABASE_TEST_BORIS_PASSWORD",
         "email": "boris@example.test",
+        "role": "user",
+    },
+    {
+        "email_env": "SUPABASE_TEST_PAVEL_EMAIL",
+        "password_env": "SUPABASE_TEST_PAVEL_PASSWORD",
+        "email": "pavel@example.test",
+        "role": "user",
+    },
+    {
+        "email_env": "SUPABASE_TEST_ELENA_EMAIL",
+        "password_env": "SUPABASE_TEST_ELENA_PASSWORD",
+        "email": "elena@example.test",
         "role": "user",
     },
 ]

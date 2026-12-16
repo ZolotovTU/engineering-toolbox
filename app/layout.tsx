@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     template: "%s · PROBE",
   },
   description:
-    "Офлайн-инструменты для embedded: protobuf, CRC, Modbus RTU, калькуляторы. Плюс облачный справочник, карты регистров и ответы по документации с источниками.",
+    "Офлайн-инструменты для embedded: protobuf, CRC, Modbus RTU, калькуляторы. Плюс AI-проверка электрических схем после входа.",
 }
 
 export const viewport: Viewport = {

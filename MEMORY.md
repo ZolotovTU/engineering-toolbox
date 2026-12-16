@@ -5,6 +5,22 @@
 
 ## Статус
 
+- 2026-12-16: **AI-проверка схем реализована** — `/library` удалён из
+  фронтенда, добавлена `/schematic` (auth gate, drag-and-drop/вставка,
+  клиентское сжатие до ≤4096 px / ≤12 Мп / ≤3 МБ, отчёт с findings и
+  confidence). Backend: `POST /schematic-check`, `GET /schematic/quota`,
+  `backend/schematic.py` (валидация PNG/JPEG/WebP, strict JSON schema),
+  vision-адаптер polza.ai, квоты 3/день + 25 000 токенов/день + глобальный
+  бюджет, журнал `schematic_checks` без изображений (миграция `0005`
+  применена через Supabase MCP). Live-пробы на реальной схеме: primary
+  `deepseek/deepseek-v4.1-flash-1214` с `reasoning_effort=none` (5.3 с,
+  2211 токенов, валидный JSON, 0.023 ₽, увидел C19/C20, VD10–VD12, J3/J5),
+  fallback `qwen/qwen4-35b-a3b` (~10 с, валидный JSON, 0.018–0.032 ₽);
+  `gemma-4-26b-a4b-it` (~13 с, ~0.038 ₽); `mistral-small-3.2` быстрый, но
+  вывод общий (`unreadable`); `qwen3-vl-30b` подробнее, но 23–44 с;
+  reasoning-модели без `reasoning_effort=none` (`qwen4`, `glm-5.3-flash`,
+  `claude-haiku-5.5`) вернули пустой `content`. Тесты: 124 frontend unit,
+  222 backend, e2e 5/5, a11y 0 нарушений.
 - 2026-12-15: **PROBE-02 SMD-декодер реализован** — `lib/smd.ts` (EIA-96,
   3/4-значные, R/K, поворот, конденсаторы, обратный поиск), панель
   `SMD-маркировка` внутри вкладки «Калькуляторы» (не отдельная вкладка),

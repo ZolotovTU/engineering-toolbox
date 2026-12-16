@@ -11,7 +11,7 @@ GitHub Actions `ci.yml` — обязательный гейт:
 - `tests-guard`: PR не должен удалять/ослаблять тесты;
 - `ci-gate`: единая required-проверка branch protection.
 
-Live-сценарий библиотеки требует Supabase-пользователя и запускается вручную
+Live-сценарий проверки схем требует Supabase-пользователя и запускается вручную
 или post-deploy: `python scripts/run_live_e2e.py` (см. `docs/RUNBOOK.md`).
 GitLab остаётся зеркалом; пайплайны там не запускаются.
 

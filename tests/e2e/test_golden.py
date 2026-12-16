@@ -2,9 +2,7 @@
 
 from __future__ import annotations
 
-import os
 import re
-import uuid
 from urllib.parse import parse_qs, quote, urlparse
 
 import pytest
@@ -129,69 +127,21 @@ def test_feedback_validation_success_and_error(page, context):
     offline.close()
 
 
-@pytest.mark.live
-def test_library_login_catalog_map_publish_export(page, live_ready):
-    device = f"E2E {uuid.uuid4().hex[:8]}"
+def test_library_removed_and_schematic_gate(page):
+    response = page.goto(f"{BASE_URL}/library")
+    assert response is not None and response.status == 404
 
-    page.goto(f"{BASE_URL}/login")
-    page.get_by_label("Email").fill(LIVE_EMAIL)
-    page.get_by_label("Пароль").fill(LIVE_PASSWORD)
-    page.get_by_role("button", name="Войти").click()
-    page.wait_for_url("**/library", timeout=30_000)
+    page.goto(f"{BASE_URL}/schematic")
+    expect(
+        page.get_by_role("heading", name="PROBE · Проверка схем")
+    ).to_be_visible()
+    expect(page.get_by_text("Проверка схем доступна после входа.")).to_be_visible()
+    expect(page.get_by_role("link", name="Войти")).to_be_visible()
+    expect(page.get_by_role("heading", name="PROBE · Библиотека")).to_have_count(0)
 
-    expect(page.get_by_role("heading", name="PROBE · Библиотека")).to_be_visible()
-    expect(page.get_by_text(re.compile(r"найдено: \d+"))).to_be_visible(timeout=30_000)
 
-    page.get_by_label("Поиск по справочнику").fill("E24")
-    expect(page.get_by_text("Ряд E24 (IEC 60063)")).to_be_visible(timeout=30_000)
-
-    page.get_by_label("Поиск по справочнику").fill("")
-    page.get_by_role("button", name="Новая карта").click()
-    page.get_by_label("Устройство").fill(device)
-    page.get_by_label("Slave ID").fill("1")
-    page.get_by_role("button", name="Создать карту").click()
-    expect(page.get_by_text(re.compile(device))).to_be_visible(timeout=30_000)
-
-    page.get_by_role("link", name=re.compile(device)).click()
-    page.wait_for_url(re.compile(r"/library/[0-9a-f-]{36}"), timeout=30_000)
-
-    page.get_by_role("button", name="Добавить регистр").click()
-    page.get_by_label("Имя регистра 1").fill("Температура")
-    page.get_by_label("Единица регистра 1").fill("C")
-    page.get_by_role("button", name="Сохранить").click()
-    expect(page.get_by_text("Сохранено: 1 регистр.")).to_be_visible(timeout=30_000)
-
-    page.get_by_role("button", name="Опубликовать").click()
-    expect(page.get_by_text("Опубликована версия 1.")).to_be_visible(timeout=30_000)
-    expect(page.get_by_text("pub v1")).to_be_visible(timeout=30_000)
-
-    with page.expect_download() as download_info:
-        page.get_by_role("button", name="Экспорт .h").click()
-    download = download_info.value
-    assert download.suggested_filename.endswith(".h")
-
-    page.get_by_role("button", name="Новая версия").click()
-    expect(page.get_by_text("Создан черновик версии 2.")).to_be_visible(timeout=30_000)
-    page.get_by_label("Имя регистра 1").fill("Температура 2")
-    page.get_by_role("button", name="Сохранить").click()
-    expect(page.get_by_text("Сохранено: 1 регистр.")).to_be_visible(timeout=30_000)
-    page.get_by_role("button", name="Опубликовать").click()
-    expect(page.get_by_text(re.compile("Опубликована версия 2"))).to_be_visible(timeout=30_000)
-    expect(page.get_by_text("pub v2")).to_be_visible(timeout=30_000)
-
-    # Optional cleanup: the live test account is dedicated, published maps are
-    # immutable by design. Set E2E_SERVICE_KEY to remove the probe map.
-    service_key = os.environ.get("E2E_SERVICE_KEY", "")
-    supabase_url = os.environ.get("E2E_SUPABASE_URL", "")
-    if service_key and supabase_url:
-        import httpx
-
-        httpx.delete(
-            f"{supabase_url.rstrip('/')}/rest/v1/register_maps",
-            params={"device": f"eq.{device}"},
-            headers={
-                "apikey": service_key,
-                "Authorization": f"Bearer {service_key}",
-            },
-            timeout=20,
-        )
+def test_landing_links_to_schematic(page):
+    page.goto(f"{BASE_URL}/")
+    link = page.get_by_role("link", name="Проверка схем").first
+    expect(link).to_be_visible()
+    expect(link).to_have_attribute("href", "/schematic")

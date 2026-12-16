@@ -3,6 +3,11 @@
 Черновик контракта: код пишется после согласования. Схема данных —
 `architecture.md`, бизнес-сценарий — раздел 5 там же.
 
+> **Статус на 2026-12-16:** актуальная AI-функция — проверка схем
+> (`POST /schematic-check`, `GET /schematic/quota`, раздел ниже). Разделы
+> `/library`, `/catalog`, `/register-maps`, `/doc-sources`, `/assist` —
+> legacy backend-этапа: UI удалён, backend остаётся до отдельной миграции.
+
 - Базовый URL локально: `http://127.0.0.1:8000`
 - Все маршруты, кроме `GET /health` и `GET /readyz`, требуют сессию Supabase Auth:
 
@@ -309,7 +314,40 @@ Middleware добавляет `X-Request-ID` к обычным ответам и
 
 ---
 
-## AI-функция
+## AI-проверка схем (актуально)
+
+### `GET /schematic/quota`
+
+`200` — остаток на сегодня (UTC):
+
+```json
+{"quota": {"limit": 3, "used": 1, "remaining": 2,
+  "tokens_limit": 25000, "tokens_used": 1751, "tokens_remaining": 23249,
+  "reset_at": "2026-12-17T00:00:00+00:00"}}
+```
+
+### `POST /schematic-check`
+
+Принимает одно изображение PNG/JPG/WebP: base64, `media_type` (по magic
+bytes), необязательный `focus` ≤500 символов. Лимиты: файл ≤3 МБ, сторона
+≤4096 px, сумма ≤12 Мп; 3 проверки и 25 000 токенов в день на пользователя,
+антифлуд 20 с, глобальный дневной бюджет токенов/стоимости.
+
+```json
+{"image_base64": "...", "media_type": "image/png", "focus": "питание и обвязка ОУ"}
+```
+
+`200`: `{data: {summary, verdict, findings[], questions[], unreadable[]},
+meta: {request_id, model, latency_ms, usage, quota}}`, где `verdict` —
+`ok|needs_review|unreadable`, finding — `{severity, category, title, detail,
+location, suggestion, confidence}`.
+
+Ошибки: `401 unauthorized`; `422 invalid_image | unsupported_type | too_large`;
+`429 quota_exceeded | rate_limited | budget_exceeded`;
+`503 ai_unavailable | ai_invalid_output`. Журнал `schematic_checks` хранит
+только метаданные (хэш, размеры, модель, токены, стоимость), без изображения.
+
+## AI-функция (legacy backend, UI удалён)
 
 ### `POST /assist`
 

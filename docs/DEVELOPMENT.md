@@ -27,8 +27,8 @@ python scripts/check_supabase.py            # схема и права anon
 python scripts/smoke_api.py                 # сквозной сценарий на живом PostgREST
 ```
 
-Актуальные счётчики на 2026-12-15: **200** backend-тестов собрано (11
-integration deselected), **118** frontend unit-тестов (включая SMD-декодер).
+Актуальные счётчики на 2026-12-16: **222** backend-теста (11 integration
+deselected), **124** frontend unit-теста (включая SMD-декодер и проверку схем).
 Порог покрытия backend —
 не ниже 80 % (`--cov-fail-under=80`). RLS-тесты проверяют, что пользователь B
 не видит и не может менять private-карту A, не может вставлять регистры в чужой
@@ -75,7 +75,7 @@ npm audit, semgrep — 0 находок на момент аудита; прин
 
 ## Ручные проверки перед релизом
 
-- `/`, `/tools`, `/feedback`, `/library`, `/library/[mapId]`, `/library/assist`
+- `/`, `/tools`, `/feedback`, `/schematic`, `/login`
   в light и dark; 375 / 768 / 1024 / 1440 px.
 - `prefers-reduced-motion`: контент виден сразу, 3D заменено PNG.
 - Share-link открывается в чистой вкладке; форма доходит до «спасибо».

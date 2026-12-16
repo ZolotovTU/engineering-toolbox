@@ -1,4 +1,4 @@
-"""Navigation between the landing, tools and the cloud library."""
+"""Navigation between the landing, tools and the schematic check page."""
 
 from __future__ import annotations
 
@@ -37,17 +37,17 @@ def main() -> int:
         )
 
         page.goto(f"{WEB}/", wait_until="networkidle")
-        expect(page.get_by_role("link", name="Библиотека").first).to_be_visible()
+        expect(page.get_by_role("link", name="Проверка схем").first).to_be_visible()
         page.screenshot(path=str(ARTIFACTS / "landing.png"))
 
-        page.get_by_role("link", name="Библиотека").first.click()
-        page.wait_for_url("**/library", timeout=15000)
-        expect(page.get_by_text("Справочник и карты регистров доступны после входа.")).to_be_visible()
+        page.get_by_role("link", name="Проверка схем").first.click()
+        page.wait_for_url("**/schematic", timeout=15000)
+        expect(page.get_by_text("Проверка схем доступна после входа.")).to_be_visible()
 
         page.goto(f"{WEB}/tools", wait_until="networkidle")
-        expect(page.get_by_role("link", name="Библиотека")).to_be_visible()
+        expect(page.get_by_role("link", name="Проверка схем")).to_be_visible()
 
-        print("landing -> library -> tools: ok")
+        print("landing -> schematic -> tools: ok")
         print("console errors:", errors or "none")
         browser.close()
         return 0 if not errors else 1

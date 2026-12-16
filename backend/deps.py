@@ -153,6 +153,14 @@ class DocStore(Protocol):
     def get_source(self, source_id: str) -> dict[str, Any] | None: ...
 
 
+class SchematicStore(Protocol):
+    def usage_since(self, user_id: str | None, since: str) -> dict[str, Any]: ...
+
+    def reserve_check(self, payload: dict[str, Any]) -> dict[str, Any]: ...
+
+    def finalize_check(self, check_id: str, payload: dict[str, Any]) -> None: ...
+
+
 def get_auth_client() -> AuthClient:
     raise RuntimeError("Auth client is not wired")
 
@@ -175,3 +183,7 @@ def get_profile_store() -> ProfileStore:
 
 def get_rag_store() -> RagStore:
     raise RuntimeError("RAG store is not wired")
+
+
+def get_schematic_store() -> SchematicStore:
+    raise RuntimeError("Schematic store is not wired")

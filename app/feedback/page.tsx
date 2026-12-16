@@ -18,7 +18,7 @@ export default function FeedbackPage() {
         На главную
       </Link>
       <div className="mb-4">
-        <h1 className="font-mono text-lg font-medium tracking-tight">
+        <h1 className="font-mono text-lg font-medium">
           Обратная связь
         </h1>
         <p className="mt-1 font-mono text-[0.65rem] text-muted-foreground">

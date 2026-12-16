@@ -23,6 +23,17 @@ class LlmClient(Protocol):
         self, *, system: str, user: str, schema: dict[str, Any], name: str
     ) -> dict[str, Any]: ...
 
+    def complete_vision_json(
+        self,
+        *,
+        system: str,
+        user: str,
+        schema: dict[str, Any],
+        name: str,
+        image_base64: str,
+        media_type: str,
+    ) -> dict[str, Any]: ...
+
     def embed(self, texts: list[str]) -> list[list[float]]: ...
 
 
@@ -117,6 +128,108 @@ class PolzaLlmClient:
             self.last_model = model
             return parsed
 
+        raise LlmUnavailable(str(last_error) if last_error else "all attempts failed")
+
+    # ------------------------------------------------------------ vision
+
+    def complete_vision_json(
+        self,
+        *,
+        system: str,
+        user: str,
+        schema: dict[str, Any],
+        name: str,
+        image_base64: str,
+        media_type: str,
+    ) -> dict[str, Any]:
+        primary = self._settings.schematic_model
+        fallback = self._settings.schematic_fallback_model
+        if not primary:
+            raise LlmUnavailable("SCHEMATIC_MODEL is not configured")
+
+        # One primary attempt plus one fallback: at most two model calls.
+        plan = [primary] + ([fallback] if fallback and fallback != primary else [])
+        deadline = time.monotonic() + max(20, min(self._settings.schematic_timeout_seconds, 50))
+        last_error: Exception | None = None
+
+        for model in plan:
+            remaining = deadline - time.monotonic()
+            if remaining <= 1:
+                break
+            body = {
+                "model": model,
+                "max_tokens": self._settings.schematic_max_tokens,
+                "temperature": 0,
+                "messages": [
+                    {"role": "system", "content": system},
+                    {
+                        "role": "user",
+                        "content": [
+                            {"type": "text", "text": user},
+                            {
+                                "type": "image_url",
+                                "image_url": {"url": f"data:{media_type};base64,{image_base64}"},
+                            },
+                        ],
+                    },
+                ],
+                "response_format": {
+                    "type": "json_schema",
+                    "json_schema": {"name": name, "strict": True, "schema": schema},
+                },
+            }
+            effort = self._settings.schematic_reasoning_effort.strip()
+            if effort:
+                body["reasoning_effort"] = effort
+            try:
+                response = self._http.post(
+                    "/chat/completions",
+                    json=body,
+                    timeout=httpx.Timeout(min(remaining, 35.0), connect=min(5.0, remaining)),
+                )
+            except httpx.HTTPError as exc:
+                last_error = exc
+                continue
+
+            if response.status_code in {401, 403}:
+                raise LlmUnavailable("provider rejected the API key")
+            if response.status_code == 429 or response.status_code >= 500:
+                self._sleep(response, deadline)
+                last_error = LlmUnavailable(f"provider HTTP {response.status_code}")
+                continue
+            if response.status_code != 200:
+                last_error = LlmUnavailable(f"provider HTTP {response.status_code}")
+                continue
+
+            try:
+                payload = response.json()
+            except ValueError:
+                last_error = LlmInvalidOutput("provider returned non-JSON body")
+                continue
+            if not isinstance(payload, dict):
+                last_error = LlmInvalidOutput("provider returned non-object body")
+                continue
+            choices = payload.get("choices")
+            choice = choices[0] if isinstance(choices, list) and choices else None
+            message = choice.get("message") if isinstance(choice, dict) else None
+            content = message.get("content") if isinstance(message, dict) else None
+            if not isinstance(content, str) or not content.strip():
+                last_error = LlmInvalidOutput("model returned empty content")
+                continue
+            try:
+                parsed = json.loads(content)
+            except ValueError:
+                last_error = LlmInvalidOutput("model returned invalid JSON")
+                continue
+            if not isinstance(parsed, dict):
+                last_error = LlmInvalidOutput("model returned non-object JSON")
+                continue
+            self.last_usage = payload.get("usage") or {}
+            self.last_model = model
+            return parsed
+
+        if isinstance(last_error, LlmInvalidOutput):
+            raise last_error
         raise LlmUnavailable(str(last_error) if last_error else "all attempts failed")
 
     @staticmethod

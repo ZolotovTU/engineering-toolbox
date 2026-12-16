@@ -1,5 +1,10 @@
 # Отчёт по этапам и сдаче
 
+> **Исторический отчёт (2026-12-06).** На 2026-12-16 `/library`, справочник,
+> карты регистров и `/library/assist` удалены из фронтенда и заменены
+> AI-проверкой схем `/schematic`; счётчики — 124 frontend unit и 222 backend.
+> Актуальное состояние — README.md и PLAN.md (этап 18).
+
 Сводный документ по выполненным этапам. Подробные исходные отчёты:
 [SUBMISSION-REPORT.md](SUBMISSION-REPORT.md) (Production Ready),
 [IDEA-production-ready.md](IDEA-production-ready.md), `../.planning/`.

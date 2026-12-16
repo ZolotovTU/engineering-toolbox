@@ -2,8 +2,8 @@ import type { ReactNode } from "react"
 import Link from "next/link"
 import {
   Binary,
-  BookOpen,
   Cable,
+  FileImage,
   Calculator,
   Hash,
   type LucideIcon,
@@ -92,7 +92,7 @@ const FEATURES: Feature[] = [
           ["CRC-32", "FA 69 30 D3"],
         ].map(([label, value]) => (
           <div key={label} className="rounded-md border bg-card px-2 py-1.5">
-            <div className="text-[0.55rem] tracking-[0.12em] text-muted-foreground uppercase">
+            <div className="text-[0.55rem] text-muted-foreground uppercase">
               {label}
             </div>
             <div className="mt-0.5 truncate">{value}</div>
@@ -120,7 +120,7 @@ const FEATURES: Feature[] = [
     icon: Calculator,
     index: "04 / calc",
     title: "Электронные калькуляторы",
-    description: "Ом, делитель, светодиод + E24, RC и цветовая маркировка.",
+    description: "Ом, делитель, светодиод + E24, RC, цветовая маркировка, SMD-коды и схемы ОУ.",
     span: "",
     preview: (
       <div className="flex items-center justify-between gap-2 rounded-lg border bg-muted/30 px-3 py-2 font-mono text-[0.6rem]">
@@ -130,22 +130,22 @@ const FEATURES: Feature[] = [
     ),
   },
   {
-    icon: BookOpen,
-    index: "05 / library",
-    title: "Справочник и AI",
+    icon: FileImage,
+    index: "05 / schematic",
+    title: "AI-проверка схем",
     description:
-      "Корпуса, номиналы, карты регистров Modbus и ответы по документации с цитатами.",
+      "Загрузите фрагмент схемы: типовые ошибки питания, обвязки ОУ и защиты — с пояснениями и уверенностью.",
     span: "sm:col-span-2 lg:col-span-4",
-    href: "/library",
+    href: "/schematic",
     preview: (
       <div className="grid gap-2 font-mono text-[0.6rem] sm:grid-cols-2">
         <div className="flex items-center justify-between gap-2 rounded-md border bg-card px-2 py-1.5">
-          <span>E24 · IEC 60063</span>
-          <span className="text-muted-foreground">номиналы</span>
+          <span>схема → PNG/JPG</span>
+          <span className="text-muted-foreground">1 изображение</span>
         </div>
         <div className="flex items-center justify-between gap-2 rounded-md border bg-card px-2 py-1.5">
-          <span>GPIO CRL → режим</span>
-          <span className="text-success">источник</span>
+          <span>питание · ОУ · защита</span>
+          <span className="text-success">отчёт AI</span>
         </div>
       </div>
     ),
@@ -158,19 +158,19 @@ export function LandingFeatures() {
       <Reveal className="mx-auto w-full max-w-5xl px-6 py-20">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-2xl">
-            <div className="font-mono text-[0.65rem] tracking-[0.18em] text-muted-foreground uppercase">
+            <div className="font-mono text-[0.65rem] text-muted-foreground uppercase">
               02 / Инструменты
             </div>
-            <h2 className="mt-3 font-mono text-2xl font-medium tracking-[-0.03em] sm:text-3xl">
-              Четыре инструмента и библиотека
+            <h2 className="mt-3 font-mono text-2xl font-medium sm:text-3xl">
+              Пять инструментов и проверка схем
             </h2>
             <p className="mt-3 text-balance text-muted-foreground">
-              Офлайн-расчёты остаются в браузере, а справочник, карты регистров
-              и ответы по документации живут в облаке и открываются после входа.
+              Офлайн-расчёты остаются в браузере, а AI-проверка электрических
+              схем работает в облаке и открывается после входа.
             </p>
           </div>
           <div className="font-mono text-[0.65rem] text-muted-foreground">
-            4 модуля офлайн · библиотека по входу
+            5 модулей офлайн · проверка схем по входу
           </div>
         </div>
 
@@ -195,7 +195,7 @@ export function LandingFeatures() {
                 )}
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-[0.6rem] tracking-[0.18em] text-muted-foreground uppercase">
+                  <span className="font-mono text-[0.6rem] text-muted-foreground uppercase">
                     {index}
                   </span>
                   <div className="flex size-8 items-center justify-center rounded-md bg-muted text-foreground">

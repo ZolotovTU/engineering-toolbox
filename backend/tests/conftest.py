@@ -15,6 +15,7 @@ from tests.fakes import (  # noqa: E402
     FakeProfileStore,
     FakeRagStore,
     FakeRegisterStore,
+    FakeSchematicStore,
 )
 
 
@@ -26,6 +27,7 @@ def api() -> SimpleNamespace:
     docs = FakeDocStore()
     profiles = FakeProfileStore()
     rag = FakeRagStore()
+    schematic = FakeSchematicStore()
     llm = FakeLlm()
 
     app_module.app.dependency_overrides[app_module.get_auth_client] = lambda: auth
@@ -34,6 +36,7 @@ def api() -> SimpleNamespace:
     app_module.app.dependency_overrides[app_module.get_docs] = lambda: docs
     app_module.app.dependency_overrides[app_module.get_profiles] = lambda: profiles
     app_module.app.dependency_overrides[app_module.get_rag] = lambda: rag
+    app_module.app.dependency_overrides[app_module.get_schematic_store] = lambda: schematic
     app_module.app.dependency_overrides[app_module.get_llm] = lambda: llm
 
     client = TestClient(app_module.app)
@@ -45,6 +48,7 @@ def api() -> SimpleNamespace:
         docs=docs,
         profiles=profiles,
         rag=rag,
+        schematic=schematic,
         llm=llm,
         anna_id=ANNA_ID,
         client_app=app_module,
